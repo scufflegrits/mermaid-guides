@@ -35,6 +35,7 @@ renderers, but supported Mermaid versions and security settings can differ.
 - [Layout and spacing](#layout-and-spacing)
   - [Make edge-label boxes wider](#make-edge-label-boxes-wider)
 - [Styling](#styling)
+  - [Maintainable dark styles for a code architecture diagram](#maintainable-dark-styles-for-a-code-architecture-diagram)
 - [Icons, emoji, and portability](#icons-emoji-and-portability)
 - [When HTML is appropriate](#when-html-is-appropriate)
 - [Architecture building blocks](#architecture-building-blocks)
@@ -496,6 +497,10 @@ Use `markdownAutoWrap: false` when manually controlled line breaks are more impo
 compact, automatically adjusted layout. Leave it enabled when labels should adapt to different
 viewport widths and renderers.
 
+For course lists that become a tall column or a wide row, see the
+[two-column layout example](mermaid-lessons-r1.0.3.md#two-columns-for-long-lists-a-measured-example).
+It keeps layout constraints separate from actual prerequisite connections.
+
 ### Make edge-label boxes wider
 
 Mermaid does not provide a built-in per-edge minimum-width setting such as `edgeLabelWidth`. The
@@ -568,9 +573,10 @@ flowchart LR
     classDef network fill:#e8f1ff,stroke:#2457a6,color:#111
     classDef pending fill:#fff8e1,stroke:#ef6c00,stroke-width:2px,stroke-dasharray:6 4,color:#111
 
-    SW["Access Switch"]:::network --> FW["Firewall"]
+    SW["Access Switch"]:::network sw_fw@--> FW["Firewall"]
     class FW network,pending
-    linkStyle 0 stroke:#2457a6,stroke-width:2px
+    classDef connection stroke:#2457a6,stroke-width:2px
+    class sw_fw connection
 ```
 
 The same class can be assigned to several nodes separately from their declarations:
@@ -581,9 +587,13 @@ class FW network,pending
 ```
 
 When a node has multiple classes, later classes can override properties set by earlier classes.
-`classDef` styles nodes; use `linkStyle` with a zero-based link number when a connection needs
-special styling. Use connection styling sparingly because changing link order also changes those
-numbers.
+`classDef` can style nodes and named edges. For a connection that needs special styling,
+prefer an edge ID such as `sw_fw@` and a class assignment: adding unrelated edges will not
+retarget its style. Use `linkStyle default` for styling shared by all links. Numeric
+`linkStyle` indexes remain an option for older renderers, but they change when edge order changes.
+Named edges depend on the Mermaid version in the viewer; this example was rendered with
+CLI 12.0.0. See [the named-edge lesson](mermaid-lessons-r1.0.3.md#named-edge-ids-and-styling-classes)
+and the [official syntax reference](https://mermaid.js.org/syntax/flowchart.html#attaching-an-id-to-edges).
 
 Use `style` for a one-off node:
 
@@ -598,6 +608,58 @@ not depend on color alone.
 Keep styling restrained. Architecture diagrams should remain understandable in light and dark
 themes and when printed in grayscale. Labels, border patterns, and topology should carry the
 meaning; color should reinforce it.
+
+### Maintainable dark styles for a code architecture diagram
+
+Use multiline theme configuration so individual changes produce readable diffs.
+Give classes names that describe their purpose, centralize their definitions, and
+keep assignments together. The following simplified Bash framework example uses
+cyan for startup, violet for shared libraries, teal for capabilities, and green
+for readiness. These are diagram roles, not a report of current runtime status.
+
+```mermaid
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "darkMode": true,
+    "background": "#0b1120",
+    "primaryColor": "#17243b",
+    "primaryTextColor": "#e6edf7",
+    "primaryBorderColor": "#60a5fa",
+    "textColor": "#e6edf7",
+    "lineColor": "#94a3b8",
+    "edgeLabelBackground": "#111827"
+  },
+  "flowchart": {
+    "curve": "basis",
+    "nodeSpacing": 35,
+    "rankSpacing": 50
+  }
+}}%%
+flowchart TD
+    INIT["core/init.sh"] --> ENV["core/env.sh"]
+    ENV --> LIBS["Shared libraries<br/>UI, logging, sudo, command checks, backup"]
+    LIBS --> MODULES["modules/*.sh"] --> TOOLS["tools/*.sh"]
+    TOOLS --> READY["Functions ready in the shell"]
+
+    %% Central palette; text remains readable on each dark fill.
+    classDef startup fill:#12313d,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
+    classDef library fill:#29213f,stroke:#a78bfa,color:#f5f3ff,stroke-width:1.5px;
+    classDef capability fill:#113832,stroke:#2dd4bf,color:#f0fdfa,stroke-width:2px;
+    classDef ready fill:#173524,stroke:#4ade80,color:#f0fdf4,stroke-width:2px;
+
+    class INIT,ENV startup;
+    class LIBS library;
+    class MODULES,TOOLS capability;
+    class READY ready;
+```
+
+Check every node has the intended class and every assigned class is defined.
+Use explicit readable labels so color is supplementary. Also check edge labels
+and subgraph titles when adding them; node text contrast alone is insufficient.
+For exports, pass `-b '#0b1120'` as well: the CLI canvas can remain white even when
+the diagram has dark fills. See [dark export configuration](#match-a-github-or-vs-code-dark-appearance).
+
 
 ## Icons, emoji, and portability
 
@@ -1090,6 +1152,9 @@ Do not replace the Mermaid source with an exported image. Keeping both allows re
 diagram while administrators retain editable, reviewable source.
 
 ### Review generated output
+
+For a worked before/after comparison and explicit source, render, measurement, and visual
+checks, see [recording review evidence](mermaid-lessons-r1.0.3.md#record-what-a-diagram-review-actually-verified).
 
 A successful render proves that Mermaid accepted the syntax; it does not prove that the result is
 readable or that it describes the architecture correctly. Review generated SVG and PNG files for:

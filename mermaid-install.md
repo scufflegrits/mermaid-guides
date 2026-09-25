@@ -80,6 +80,72 @@ command -v node
 The `node` path should normally be below `$NVM_DIR/versions/node/`. If `nvm` is already installed,
 the shorter `nvm install 24` command installs or selects the newest available Node.js 24 release.
 
+## Quick installer: CLI, browser, and a render check
+
+After completing the Node.js setup above, save the following as `install-mermaid.sh`
+and run `bash install-mermaid.sh` as your normal user. It requires Node.js 24 or
+newer with a user-writable npm global prefix (the `nvm` setup provides this).
+It installs Mermaid CLI, explicitly downloads the browser expected by its bundled
+Puppeteer, and renders a small SVG. Re-running installs the requested CLI version again.
+
+The default pins CLI **12.0.0**, the version used for the September 25, 2026 layout
+checks. Override it with `MERMAID_CLI_VERSION=<reviewed-version>` when upgrading.
+This pins the CLI release, not its entire dependency tree; use a project lock file
+when exact dependency reproduction matters.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+(( EUID != 0 )) || die 'Run as your normal user, not with sudo.'
+command -v node >/dev/null || die 'Install Node.js with nvm first (section 2).'
+command -v npm >/dev/null || die 'npm is missing; check the Node.js installation.'
+node_major=$(node -p 'Number(process.versions.node.split(".")[0])')
+(( node_major >= 24 )) || die 'Select Node.js 24 or newer before running this script.'
+npm_prefix=$(npm prefix --global)
+[[ -d "$npm_prefix" && -w "$npm_prefix" ]] ||
+    die 'The npm global prefix is not writable; use the nvm setup in section 2.'
+
+cli_version=${MERMAID_CLI_VERSION:-12.0.0}
+# Download only the required headless browser in the explicit step below.
+PUPPETEER_SKIP_DOWNLOAD=true npm install --global "@mermaid-js/mermaid-cli@${cli_version}"
+cli_root="$(npm root --global)/@mermaid-js/mermaid-cli"
+puppeteer_bin="$cli_root/node_modules/.bin/puppeteer"
+[[ -x "$puppeteer_bin" ]] || die "Bundled Puppeteer CLI not found: $puppeteer_bin"
+"$puppeteer_bin" browsers install chrome-headless-shell
+"$puppeteer_bin" browsers list
+
+# Use the CLI just installed, even if another mmdc comes earlier on PATH.
+mmdc_bin="$npm_prefix/bin/mmdc"
+[[ -x "$mmdc_bin" ]] || die "Mermaid CLI not found: $mmdc_bin"
+verify_dir=$(mktemp -d /tmp/mermaid-install.XXXXXX)
+printf '%s\n' 'flowchart LR' '    SOURCE[Source] --> OUTPUT[Rendered SVG]' \
+    > "$verify_dir/smoke.mmd"
+if ! "$mmdc_bin" -i "$verify_dir/smoke.mmd" -o "$verify_dir/smoke.svg"; then
+    die "Render failed. See browser troubleshooting below; files retained in $verify_dir"
+fi
+[[ -s "$verify_dir/smoke.svg" ]] || die 'Render returned no SVG.'
+"$mmdc_bin" --version
+printf 'Installed CLI: %s\nReview SVG: %s\n' "$mmdc_bin" "$verify_dir/smoke.svg"
+```
+
+On a minimal Debian 13 or Ubuntu 24.04 host, first install the runtime libraries
+listed in [section 3](#install-browser-runtime-libraries-on-minimal-debian-systems).
+For readable text and optional emoji, install fonts separately:
+
+```bash
+sudo apt update
+sudo apt install fonts-liberation fonts-noto-color-emoji fontconfig
+```
+
+The script leaves system package installation explicit and keeps browser sandboxing
+enabled. It does not change the current repository or install the optional linter.
+The smoke test proves browser startup and rendering, not the layout of other diagrams.
+See the official [Mermaid CLI installation instructions](https://github.com/mermaid-js/mermaid-cli)
+and [Puppeteer configuration guide](https://pptr.dev/guides/configuration).
+
+
 ## 3. Install Mermaid CLI
 
 Install the official Mermaid CLI package globally for the active `nvm` Node.js version:
@@ -381,6 +447,35 @@ mmdc \
 
 Puppeteer guarantees compatibility with its expected bundled browser, so a system Chromium is a
 fallback rather than the preferred configuration.
+
+### Verified fallback: an installed Brave browser
+
+During the September 25, 2026 checks, `mmdc 12.0.0` was installed but its
+expected Chrome Headless Shell was absent. The existing Brave executable worked
+as a fallback through the same `executablePath` setting:
+
+```json
+{
+  "executablePath": "/opt/brave.com/brave/brave"
+}
+```
+
+Save it as a separate local configuration and pass `-p` to `mmdc`. Check the path
+on your own machine; this is a recorded local result, not a guarantee that every
+Brave/Puppeteer combination works. The tested restricted environment additionally
+needed `--no-sandbox` and execution outside the surrounding filesystem/process
+sandbox through its approval mechanism. Those are separate controls: disabling
+Chromium's own sandbox does not bypass restrictions imposed by the host or agent.
+
+| Error | What to check |
+| --- | --- |
+| `Could not find chrome-headless-shell` | Install the browser expected by the CLI's bundled Puppeteer, or explicitly select an installed browser. |
+| Missing shared library | Check the selected executable with `ldd` and install the missing OS package. |
+| `Operation not permitted` during launch | Inspect host/container restrictions and use the environment's approved execution mechanism. |
+| Launch timeout | Test the browser configuration; a timeout alone is not proof of a Mermaid syntax error. |
+
+The CLI forwards this file to Puppeteer's launch options; see the official
+[existing-browser instructions](https://github.com/mermaid-js/mermaid-cli/blob/master/docs/already-installed-chromium.md).
 
 ### Rendering works for `.mmd` but fails for Markdown
 

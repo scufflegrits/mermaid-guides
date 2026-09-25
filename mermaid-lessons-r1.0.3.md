@@ -5,7 +5,8 @@ Notes accumulated while building `architecture.mmd`, `a01.md`, and the
 maintainers learning and editing Mermaid flowcharts with nested subgraphs.
 
 The edge-ID and DREN-shape lessons below were verified during the September 15,
-2026 session. Renderer observations describe the versions tested here; check
+2026 session. The two-column and review additions record the September 25, 2026 session with
+`mmdc 12.0.0`. Renderer observations describe the versions tested here; check
 the actual viewer before treating a rendering workaround as a universal rule.
 
 ## Contents
@@ -14,6 +15,8 @@ the actual viewer before treating a rendering workaround as a universal rule.
 - [ELK algorithm variants](#elk-algorithm-variants)
 - [Known bugs / hard limitations](#known-bugs--hard-limitations)
 - [Sibling ordering is not something you control directly](#sibling-ordering-is-not-something-you-control-directly)
+- [Two columns for long lists: a measured example](#two-columns-for-long-lists-a-measured-example)
+- [Record what a diagram review actually verified](#record-what-a-diagram-review-actually-verified)
 - [Subgraph structural pitfalls](#subgraph-structural-pitfalls)
 - [Bulk-renaming IDs safely](#bulk-renaming-ids-safely)
 - [The `%%{init}%%` directive parser is fragile](#the-init-directive-parser-is-fragile)
@@ -39,8 +42,8 @@ Set via the init directive at the top of the file:
   falls back to **Dagre**, mermaid's original layout engine.
 - `"layout": "elk"` switches to the **Eclipse Layout Kernel** (`elk.layered`
   under the hood), which generally produces tighter, more orthogonal layouts
-  for graphs with nested subgraphs — this is why every diagram in this
-  directory uses it.
+  for graphs with nested subgraphs — this is why the original architecture diagrams in this
+  directory use it.
 - **Dagre can silently misplace nodes outside their own subgraph's box** when
   a subgraph has several edges arriving from outside it. We hit this
   directly: `6263-SAIL-OFFICE` was declared inside `subgraph ACCESS`, but
@@ -162,6 +165,102 @@ matters, don't fight ELK's heuristic with source reordering or invisible
 links between subgraphs — restructure the grouping (add/remove a wrapper
 subgraph) instead, and re-render to check, since the outcome isn't
 predictable from reading the source.
+
+## Two columns for long lists: a measured example
+
+On September 25, 2026, the Program training subgraph in
+[the orientation guide](../diagrams/New-Hire-Orientation-and-Access-Guide-light.md)
+was too tall. One invisible chain joined all eight courses. Invisible links still
+constrain layout: hiding their strokes does not remove their effect on ranks and
+spacing. Removing the chain entirely made the list one very wide row.
+
+Two alternating chains produced four rows with two courses per row. Read across
+the rows: 1/2, 3/4, 5/6, 7/8. These chains control presentation only; they do not
+impose a completion sequence. Keep real prerequisite edges separate.
+
+```mermaid
+flowchart TB
+    subgraph PROGRAM["Program training"]
+        PROG_1["Course 1"]
+        PROG_2["Course 2"]
+        PROG_3["Course 3"]
+        PROG_4["Course 4"]
+        PROG_5["Course 5"]
+        PROG_6["Course 6"]
+        PROG_7["Course 7"]
+        PROG_8["Course 8"]
+
+        %% Layout only; courses may be completed in any order.
+        PROG_1 layout_13@~~~ PROG_3 layout_35@~~~ PROG_5 layout_57@~~~ PROG_7
+        PROG_2 layout_24@~~~ PROG_4 layout_46@~~~ PROG_6 layout_68@~~~ PROG_8
+    end
+
+    %% Actual prerequisite relationships remain visible.
+    PROG_6 --> REQUIRED{"Courses 6, 7, and 8 complete?"}
+    PROG_7 --> REQUIRED
+    PROG_8 --> REQUIRED
+
+    linkStyle default stroke:#64748b,stroke-width:2px;
+    %% Hide the named layout edges even with a global stroke style.
+    classDef layoutOnly opacity:0;
+    class layout_13,layout_35,layout_57,layout_24,layout_46,layout_68 layoutOnly;
+```
+
+Measurements from the full orientation diagram rendered with `mmdc 12.0.0`:
+
+| Program training layout | Width | Height |
+| --- | ---: | ---: |
+| One chain of eight courses | 314 px | 891 px |
+| No layout chains | 1,749 px | 147 px |
+| Two chains of four courses | 485 px | 471 px |
+
+Values are rounded SVG coordinate units (CSS pixels), not screenshot dimensions.
+The measurements apply to that source and renderer, not necessarily this smaller
+example. The two-column result reduced height by about 47%. Courses 6–8 retained
+their original prerequisite edges. The last right-hand course shifted slightly
+to accommodate routing, so this is a compact arrangement rather than a rigid grid.
+
+Cross-boundary edges and other diagram changes can alter placement. Render again
+after adding courses or prerequisites. Keep the named layout-edge class list in
+sync with the chains, and check that no visible arrow suggests an invented order.
+See [Mermaid's invisible-link and named-edge syntax](https://mermaid.js.org/syntax/flowchart.html).
+
+## Record what a diagram review actually verified
+
+Use separate checks for separate claims:
+
+1. **Source accuracy:** compare nodes and arrows with the real workflow or code.
+   In the Bash framework diagram, the installed loader sources aliases before
+   initialization; the development loader sources its aliases afterward. Explicit
+   edges from the loader identify which script performs the loading.
+2. **Parser and renderer:** render the exact edited source with `mmdc`, retaining
+   the version and output. A valid theme JSON object alone does not validate Mermaid.
+3. **Measured layout:** inspect SVG cluster rectangles and node transforms to
+   compare dimensions and row placement. Do not assume generated IDs have a stable
+   prefix across renderer versions.
+4. **Visual review:** open the output in the intended viewer and inspect labels,
+   arrowheads, containment, contrast, and clipping. Rendering and coordinate checks
+   do not by themselves constitute visual inspection.
+
+Keep trial sources and outputs in a temporary directory. Save the source revision,
+CLI version, browser configuration, theme, and fonts when reproducing a layout
+matters. Re-render after the last edit, not just an earlier candidate. If browser
+startup fails or times out, report rendering as unverified instead of calling a
+static syntax check a successful render.
+
+For a standalone candidate source, record and render it like this:
+
+```bash
+review_dir=$(mktemp -d /tmp/mermaid-review.XXXXXX)
+cp candidate.mmd "$review_dir/source.mmd"
+mmdc --version > "$review_dir/cli-version.txt"
+mmdc -i "$review_dir/source.mmd" -o "$review_dir/review.svg" -b '#0b1120'
+printf 'Review files: %s\n' "$review_dir"
+```
+
+Add `-p /path/to/puppeteer-config.json` if using a reviewed browser configuration;
+see [browser troubleshooting](mermaid-install.md#chromium-fails-to-start).
+
 
 ## Subgraph structural pitfalls
 
