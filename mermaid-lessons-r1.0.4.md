@@ -1,8 +1,14 @@
-# Mermaid lessons — r1.0.3
+# Mermaid formatting lessons — r1.0.4
 
-Notes accumulated while building `architecture.mmd`, `a01.md`, and the
-`architecture-sail-r1.1.x.md` diagrams in this directory. Written for future
-maintainers learning and editing Mermaid flowcharts with nested subgraphs.
+Practical lessons for formatting Mermaid drawings: layout, labels, subgraphs,
+edge styling, themes, and renderer gotchas. The examples come from network
+architecture and training flowcharts, but the techniques apply to other drawings.
+For basic syntax and full export commands, use the [authoring reference](mermaid-reference.md).
+Tool installation belongs in the [setup guide](mermaid-install.md).
+
+Revision r1.0.4 brings the recent formatting observations together, clarifies
+which behaviors depend on the viewer, and condenses the export advice. Recorded
+measurements below are historical results, not new measurements for this revision.
 
 The edge-ID and DREN-shape lessons below were verified during the September 15,
 2026 session. The two-column and review additions record the September 25, 2026 session with
@@ -11,11 +17,13 @@ the actual viewer before treating a rendering workaround as a universal rule.
 
 ## Contents
 
-- [Layout engines: ELK vs. the default (Dagre)](#layout-engines-elk-vs-the-default-dagre)
+- [Layout engines: ELK and Dagre](#layout-engines-elk-and-dagre)
 - [ELK algorithm variants](#elk-algorithm-variants)
 - [Known bugs / hard limitations](#known-bugs--hard-limitations)
 - [Sibling ordering is not something you control directly](#sibling-ordering-is-not-something-you-control-directly)
 - [Two columns for long lists: a measured example](#two-columns-for-long-lists-a-measured-example)
+- [Labels, wrapping, and subgraph titles](#labels-wrapping-and-subgraph-titles)
+- [Compare the actual target renderers](#compare-the-actual-target-renderers)
 - [Record what a diagram review actually verified](#record-what-a-diagram-review-actually-verified)
 - [Subgraph structural pitfalls](#subgraph-structural-pitfalls)
 - [Bulk-renaming IDs safely](#bulk-renaming-ids-safely)
@@ -27,19 +35,24 @@ the actual viewer before treating a rendering workaround as a universal rule.
 - [Keeping multiple architecture views consistent](#keeping-multiple-architecture-views-consistent)
 - [Styling conventions used in this project](#styling-conventions-used-in-this-project)
 - [Verifying edge styling](#verifying-edge-styling)
-- [`mmdc` (mermaid-cli) notes](#mmdc-mermaid-cli-notes)
 - [Exporting to PNG: backgrounds and resolution](#exporting-to-png-backgrounds-and-resolution)
+- [Final drawing review](#final-drawing-review)
 
-## Layout engines: ELK vs. the default (Dagre)
+## Layout engines: ELK and Dagre
 
-Set via the init directive at the top of the file:
+Choose the engine explicitly when its behavior matters. The older tests below used
+Dagre as the default; Mermaid 12 documents ELK as the flowchart default. The CLI
+package version and its bundled Mermaid library version are separate, so record both
+when comparing results. See [Mermaid flowchart defaults](https://mermaid.js.org/syntax/flowchart.html).
+
+The historical examples set the engine through an init directive:
 
 ```
 %%{init: {"layout": "elk", ...}}%%
 ```
 
-- Omitting `"layout"` (or setting it to anything mermaid doesn't recognize)
-  falls back to **Dagre**, mermaid's original layout engine.
+- Do not rely on an omitted or unrecognized layout value selecting Dagre.
+  Defaults and available engines depend on the Mermaid version and integration.
 - `"layout": "elk"` switches to the **Eclipse Layout Kernel** (`elk.layered`
   under the hood), which generally produces tighter, more orthogonal layouts
   for graphs with nested subgraphs — this is why the original architecture diagrams in this
@@ -87,15 +100,14 @@ fine under `elk.mrtree`. Since every diagram here relies on subgraphs
 grouping boxes are dropped entirely — and dropping them breaks other things
 too (see below), so it's not a real workaround.
 
-Lesson: this class of error (a JS stack trace through the layout engine's own
-internals, not a mermaid `Parser.parseError`) means a renderer bug, not a
-syntax mistake in the diagram. Don't waste time debugging the `.mmd` source
-when you see this shape of error — switch layouts instead.
+In this reproduction, the internal exception pointed to a layout-engine failure.
+Reduce similar failures to a small example and compare supported engines before
+rewriting the full drawing. An internal exception alone does not identify its cause.
 
 ## Known bugs / hard limitations
 
-- **Subgraph `direction` is ignored the moment any edge crosses that
-  subgraph's boundary.** This is a documented mermaid limitation, not
+- **A subgraph can inherit the parent direction when an internal node connects
+  outside it.** This is a documented mermaid limitation, not
   specific to ELK. We tried wrapping `switch + its device subgraph` in an
   outer `direction LR` block so the device group would render to the right
   of its switch — it never worked, in either `elk` or Dagre, because the
@@ -160,11 +172,9 @@ Consequences, confirmed by direct experiment:
   directly, but because reducing the *number* of top-level siblings at that
   rank gave the crossing-minimization pass a simpler problem to solve.
 
-Bottom line: if exact left-to-right order among same-rank siblings actually
-matters, don't fight ELK's heuristic with source reordering or invisible
-links between subgraphs — restructure the grouping (add/remove a wrapper
-subgraph) instead, and re-render to check, since the outcome isn't
-predictable from reading the source.
+When sibling order matters, simplify the grouping and render each candidate.
+Add a wrapper only when the grouping makes sense to the reader. Exact placement
+may require a different drawing tool; layout helpers should not distort the meaning.
 
 ## Two columns for long lists: a measured example
 
@@ -224,6 +234,72 @@ Cross-boundary edges and other diagram changes can alter placement. Render again
 after adding courses or prerequisites. Keep the named layout-edge class list in
 sync with the chains, and check that no visible arrow suggests an invented order.
 See [Mermaid's invisible-link and named-edge syntax](https://mermaid.js.org/syntax/flowchart.html).
+
+### Keep layout helpers separate from real arrows
+
+The two-column example uses two kinds of connections. The `layout_*` edges influence
+placement; the visible edges describe actual prerequisites. Comment that distinction
+in the source, and keep the helper IDs together in their class assignment.
+
+A global `linkStyle default` can make a helper stroke visible in the tested renderer.
+The `layoutOnly` class explicitly hides the named helper edges. After changing a
+shared edge style, inspect the drawing for stray lines as well as missing arrows.
+Adding a helper also changes numeric edge indexes, which is another reason to use
+[named edge IDs](#named-edge-ids-and-styling-classes) for meaningful styles.
+
+Before reusing the two-column pattern:
+
+- Decide the reading order and distribute entries between chains accordingly.
+- Preserve the real prerequisite arrows independently of those chains.
+- Try realistic long labels; short placeholder labels can hide width problems.
+- Recheck the full drawing after changing any external connection. The chains
+  influence ranks but do not promise equal column widths or aligned rows.
+
+## Labels, wrapping, and subgraph titles
+
+A label is part of the layout: changing its text, font, or line breaks changes its
+size and can move nearby nodes and arrows. Fix label content before adding spacing
+workarounds.
+
+| Symptom | First adjustment | Gotcha |
+| --- | --- | --- |
+| A port label is too wide | Put endpoint and shared-link details on separate lines | Extra lines increase height and can change routing |
+| Deliberate lines wrap again | Set top-level `markdownAutoWrap` to `false` where supported | Long lines can make the entire diagram wider |
+| Increasing `wrappingWidth` does not widen a label | Rewrite the label so related details share a line | Wrapping width is not a minimum box width |
+| A subgraph title crowds a node | Adjust `flowchart.subGraphTitleMargin` | Padding the title with blank HTML changes its dimensions unpredictably |
+| Matching edge labels look unevenly placed | Compare the two paths and endpoint sizes | Identical text does not create identical paths or midpoint positions |
+
+Markdown Strings support bold, emphasis, and explicit newlines without requiring
+HTML line breaks. Disabling auto-wrapping is a presentation choice, not a prerequisite
+for Markdown Strings. Keep `markdownAutoWrap` at the top level of the configuration;
+flowchart-specific spacing settings belong under `flowchart`.
+
+Prefer readable labels and built-in spacing controls before fixed-width HTML,
+nonbreaking-space padding, or selectors aimed at generated SVG IDs. Use a short
+label and move detailed explanations below the drawing when the text overwhelms it.
+See [multiline labels](mermaid-reference.md#multiline-labels),
+[label width examples](mermaid-reference.md#make-edge-label-boxes-wider), and
+[Mermaid Markdown Strings](https://mermaid.js.org/syntax/flowchart.html#markdown-strings).
+
+## Compare the actual target renderers
+
+A good CLI export does not establish that an editor preview will look the same.
+The recent reviews used both embedded Markdown previews and exported diagrams;
+those viewers can differ in Mermaid version, layout support, CSS, and fonts.
+
+Compare the exact same source in each required destination. If one looks wrong,
+reduce the drawing to the affected labels, subgraph, and connections before
+changing the complete design. Change one setting at a time so its effect is visible.
+
+- Explicit colors may work in one theme but disappear against another background.
+- Missing emoji or fallback fonts can change both glyph appearance and label width.
+- HTML labels and custom CSS depend on the host's rendering and security settings.
+- A viewer that lacks named-edge or layout support may require an older syntax
+  alternative; verify that need before replacing a working pattern everywhere.
+
+Record the viewer, Mermaid version when available, theme, and font assumptions.
+Inspect the final drawing at its normal reading size as well as zoomed in. Keep
+version-specific workarounds labeled with the observed result and its limits.
 
 ## Record what a diagram review actually verified
 
@@ -405,11 +481,12 @@ Each addition was verified the same way — grep the rendered SVG's `<style>`
 block for the exact rule text (`.titlemed .cluster-label{font-size:22px;}`,
 etc.) before trusting the PNG.
 
-Also confirmed while chasing this:
+Observed in the renderer used for that investigation; recheck these limits in
+other versions:
 
 - `classDef` + `font-size:...` has **no effect on subgraph title text** —
-  only on node text. `themeCSS` is the only lever that reaches
-  `.cluster-label`.
+  only on node text in that test. The workaround that reached
+  `.cluster-label` was `themeCSS`.
 - Markdown heading syntax (`# Text`) inside a markdown-string label is
   **not** parsed as a heading — mermaid's label markdown support is limited
   to bold/italic/line-breaks, so `#` just renders as a literal character.
@@ -423,9 +500,10 @@ Also confirmed while chasing this:
 
 ## Useful syntax patterns
 
-**Bold / multi-line node labels** via backtick-delimited markdown strings
-(requires `"markdownAutoWrap": false, "htmlLabels": false` in the init
-flowchart config to avoid unwanted wrapping/rendering quirks):
+**Bold / multi-line node labels** via backtick-delimited Markdown Strings.
+The examples used disabled auto-wrapping and SVG text labels as rendering choices;
+these settings are not requirements for Markdown Strings. See
+[labels and wrapping](#labels-wrapping-and-subgraph-titles).
 
 ```
 CORE["`**6263-SAIL-CORE**
@@ -570,7 +648,9 @@ Read the syntax as follows:
 
 With names, adding or reordering other edges does not retarget the styling.
 Names do **not** lock the diagram's visual layout. Keep IDs unique within each
-diagram and update class assignments if an ID is renamed or removed.
+diagram and update class assignments if an ID is renamed or removed. After editing,
+check that every assigned edge ID still exists and every referenced class is defined.
+An ID without a class assignment gives the connection a name but no special appearance.
 
 Only edges that need an explicit reference need names. In r1.1.3, all nine
 red-styled edges were named; ordinary and invisible connections stayed as they
@@ -710,94 +790,63 @@ The r1.1.3 check found two red solid edges in the overview, two red solid edges
 plus one red dashed edge in the VPN view, and four red solid edges in the detailed
 view. No numeric `linkStyle` statements were needed afterward.
 
-## `mmdc` (mermaid-cli) notes
-
-- `mmdc -i file.mmd -o out.png -b white` — `-b white` avoids a transparent
-  background, which is easier to read when eyeballing renders.
-- `mmdc` also accepts a `.md` file directly and extracts fenced `mermaid`
-  code blocks from it. When given markdown input, it renames
-  the output: `-o out.png` actually produces `out-1.png` (index suffix, one
-  per chart found), and in testing it sometimes wrote to the current working
-  directory rather than the directory implied by `-o`'s path — always check
-  where the file actually landed rather than assuming.
-- A `Parser.parseError` with a line/column number means a real syntax
-  mistake in the `.mmd`/`.md` source (e.g. unbalanced `subgraph`/`end`) —
-  fix the source. A raw JS `TypeError` stack trace through the layout
-  engine's internals (as with `elk.mrtree`) means a renderer bug — changing
-  the `.mmd` source won't help; change the layout engine instead.
-
 ## Exporting to PNG: backgrounds and resolution
 
-`mmdc` has two separate flags that both matter here — `-b`/`--backgroundColor`
-sets the page background only, while `-t`/`--theme` switches mermaid's whole
-color theme (node fills, subgraph/cluster backgrounds, text color, etc. that
-are driven by theme variables). Using only `-b` on a dark color without also
-switching the theme leaves cluster boxes and default text rendered in their
-light-theme colors on top of a dark page, which reads poorly.
+Treat background, theme, and explicit styles as separate controls:
 
-```bash
-# light background (default theme)
-mmdc -i architecture-sail.md -o architecture-light.png -b white -t default
+| Control | What it changes | What to inspect |
+| --- | --- | --- |
+| `-b` / `--backgroundColor` | Export canvas | Transparent output can be unreadable against a different destination background |
+| `-t` / `--theme` | Theme-driven colors | A dark canvas alone does not give nodes and titles a dark theme |
+| `classDef` colors | Explicit node and edge styling | Hard-coded fills remain hard-coded when the theme changes |
+| `-s` / `--scale` | PNG pixel density | Sharper output does not fix overlaps or tiny text in an oversized diagram |
 
-# dark background (dark theme)
-mmdc -i architecture-sail.md -o architecture-dark.png -b "#1e1e1e" -t dark
-```
+In the recorded architecture exports, `-t dark` changed the cluster backgrounds
+and titles, while the pale green and blue `classDef` node fills stayed unchanged.
+Those fills remained readable with their explicit dark text. When designing a
+palette, check fill and text together, then check borders, arrows, edge labels,
+and subgraph titles. A readable node palette alone is insufficient.
 
-Add `-s` (see [Higher resolution](#higher-resolution) below) to either
-command for a high-quality export — the two flag groups combine cleanly,
-verified directly (both light and dark HQ exports of this project's diagram
-came out at the identical 2352×4596 for `-s 3`):
+The historical scale comparison took a 784×1532 PNG to 2352×4596 with `-s 3`.
+Both light and dark exports had those same dimensions. That is a measurement of
+one drawing, not a promise about other sources or browser versions. Use scale
+2 or 3 as a starting point and inspect the image at its intended display size.
+Viewport width and height can affect layout; they are not substitutes for pixel
+scale. Use SVG when the destination supports vector images.
 
-```bash
-mmdc -i architecture-sail.md -o architecture-light-hq.png -b white -t default -s 3
-mmdc -i architecture-sail.md -o architecture-dark-hq.png -b "#1e1e1e" -t dark -s 3
-```
+For repeatable export commands, use the
+[PNG settings](mermaid-reference.md#control-png-resolution-and-background) and
+[dark appearance](mermaid-reference.md#match-a-github-or-vs-code-dark-appearance)
+sections of the reference. The [Mermaid CLI documentation](https://github.com/mermaid-js/mermaid-cli)
+describes Markdown conversion and theme options.
 
-Verified directly against this project's diagram (grep the output, don't
-just eyeball it — see the directive-parser lesson above for why):
+### Avoid reviewing the wrong output
 
-- `-t dark` correctly switches subgraph/cluster boxes and their titles to
-  dark-theme colors (dark fill, light text) — this part is theme-variable
-  driven and adapts automatically.
-- **Nodes styled with an explicit `classDef` (the `confirmed`/`host`
-  fills used throughout this project) keep their exact hard-coded colors
-  under `-t dark`**, because `classDef fill:#e8f5e9,...` is a literal color,
-  not a theme variable — it does not get swapped by `-t`. In this project
-  that turned out fine: the pale green/blue node fills stay legible and
-  high-contrast against a dark page background rather than looking broken,
-  but a diagram relying on theme-driven node colors (no `classDef`) would
-  look different under `-t dark` than under the default theme.
-- `-b` accepts any CSS color string or the literal word `transparent`
-  (e.g. `-b transparent` for an export meant to sit on an arbitrary page
-  background) — it is not limited to a fixed palette.
-- Markdown (`.md`) input works the same way for both — `mmdc` extracts the
-  fenced `mermaid` block first, then applies `-t`/`-b` to that render, same
-  as feeding it a raw `.mmd` file.
+Markdown input can generate several numbered images. In earlier testing, some
+outputs also appeared somewhere other than the assumed directory. Check the
+actual files produced, and use a fresh output directory or distinct basename for
+each comparison. A stale image can make an ineffective source change look successful.
 
-### Higher resolution
+Render the current embedded Mermaid block or regenerate its standalone copy first.
+Compare exports from the same source and settings; changing theme, browser, and
+layout simultaneously makes the cause of a visual difference hard to identify.
 
-`mmdc` auto-fits the canvas to the diagram's actual content regardless of
-the `-w`/`-H` defaults (800×600) — every render in this project has come out
-far taller than 600px without either flag being set, so **`-w`/`-H` are not
-the lever for image quality here**, only for capping/forcing a specific
-canvas size.
+### Distinguish source errors from rendering failures
 
-The actual lever is `-s`/`--scale` (Puppeteer's device-scale-factor,
-default `1`) — it multiplies the output pixel dimensions directly, with no
-change to layout or aspect ratio. Verified directly: `-s 3` against this
-project's diagram took a 784×1532 PNG to exactly 2352×4596 (3×) — same
-content, sharper raster.
+A parser error should prompt a source check at the reported location, including
+unbalanced `subgraph`/`end` pairs. An internal layout exception calls for a minimal
+reproduction and comparison with another supported engine; a JavaScript `TypeError`
+alone does not prove that the source is correct or that changing it cannot help.
+A browser launch failure provides no evidence about diagram layout. Use the
+[browser troubleshooting guide](mermaid-install.md#chromium-fails-to-start) for that case.
 
-```bash
-mmdc -i architecture-sail.md -o architecture-hq.png -b white -s 3
-```
+## Final drawing review
 
-`-s 3` or `-s 4` is a reasonable default for anything meant to be zoomed
-into or printed; going much higher mainly costs file size (a 3x scale here
-was already ~450KB vs ~107KB at 1x) for diminishing visual benefit on a
-diagram this size.
+Before accepting a formatting change:
 
-For genuinely lossless quality regardless of zoom level, export **SVG**
-instead of PNG (`-o architecture.svg`, or `-e svg`) — it's vector, so it
-scales without ever pixelating, at the cost of not being a universally
-paste-able raster image the way PNG is.
+- Confirm that visible arrows still express the intended relationships.
+- Check helper edges remain invisible and styled edges retain their assignments.
+- Read every label for wrapping, clipping, and accidental changes to displayed text.
+- Check subgraph containment, title spacing, and both ends of bidirectional arrows.
+- Inspect the chosen palette against each required background.
+- Review the final source in the intended viewer, then record what was actually verified.

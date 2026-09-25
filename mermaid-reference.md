@@ -500,7 +500,7 @@ compact, automatically adjusted layout. Leave it enabled when labels should adap
 viewport widths and renderers.
 
 For course lists that become a tall column or a wide row, see the
-[two-column layout example](mermaid-lessons-r1.0.3.md#two-columns-for-long-lists-a-measured-example).
+[two-column layout example](mermaid-lessons-r1.0.4.md#two-columns-for-long-lists-a-measured-example).
 It keeps layout constraints separate from actual prerequisite connections.
 
 ### Make edge-label boxes wider
@@ -594,7 +594,7 @@ prefer an edge ID such as `sw_fw@` and a class assignment: adding unrelated edge
 retarget its style. Use `linkStyle default` for styling shared by all links. Numeric
 `linkStyle` indexes remain an option for older renderers, but they change when edge order changes.
 Named edges depend on the Mermaid version in the viewer; this example was rendered with
-CLI 12.0.0. See [the named-edge lesson](mermaid-lessons-r1.0.3.md#named-edge-ids-and-styling-classes)
+CLI 12.0.0. See [the named-edge lesson](mermaid-lessons-r1.0.4.md#named-edge-ids-and-styling-classes)
 and the [official syntax reference](https://mermaid.js.org/syntax/flowchart.html#attaching-an-id-to-edges).
 
 Use `style` for a one-off node:
@@ -1144,7 +1144,7 @@ diagram while administrators retain editable, reviewable source.
 ### Review generated output
 
 For a worked before/after comparison and explicit source, render, measurement, and visual
-checks, see [recording review evidence](mermaid-lessons-r1.0.3.md#record-what-a-diagram-review-actually-verified).
+checks, see [recording review evidence](mermaid-lessons-r1.0.4.md#record-what-a-diagram-review-actually-verified).
 
 A successful render proves that Mermaid accepted the syntax; it does not prove that the result is
 readable or that it describes the architecture correctly. Review generated SVG and PNG files for:
