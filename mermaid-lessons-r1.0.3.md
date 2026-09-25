@@ -169,7 +169,7 @@ predictable from reading the source.
 ## Two columns for long lists: a measured example
 
 On September 25, 2026, the Program training subgraph in
-[the orientation guide](../diagrams/New-Hire-Orientation-and-Access-Guide-light.md)
+[the orientation guide](flowchart/New-Hire-Orientation-and-Access-Guide-light.md)
 was too tall. One invisible chain joined all eight courses. Invisible links still
 constrain layout: hiding their strokes does not remove their effect on ranks and
 spacing. Removing the chain entirely made the list one very wide row.
@@ -233,12 +233,12 @@ Use separate checks for separate claims:
    In the Bash framework diagram, the installed loader sources aliases before
    initialization; the development loader sources its aliases afterward. Explicit
    edges from the loader identify which script performs the loading.
-2. **Parser and renderer:** render the exact edited source with `mmdc`, retaining
+1. **Parser and renderer:** render the exact edited source with `mmdc`, retaining
    the version and output. A valid theme JSON object alone does not validate Mermaid.
-3. **Measured layout:** inspect SVG cluster rectangles and node transforms to
+1. **Measured layout:** inspect SVG cluster rectangles and node transforms to
    compare dimensions and row placement. Do not assume generated IDs have a stable
    prefix across renderer versions.
-4. **Visual review:** open the output in the intended viewer and inspect labels,
+1. **Visual review:** open the output in the intended viewer and inspect labels,
    arrowheads, containment, contrast, and clipping. Rendering and coordinate checks
    do not by themselves constitute visual inspection.
 
@@ -260,7 +260,6 @@ printf 'Review files: %s\n' "$review_dir"
 
 Add `-p /path/to/puppeteer-config.json` if using a reviewed browser configuration;
 see [browser troubleshooting](mermaid-install.md#chromium-fails-to-start).
-
 
 ## Subgraph structural pitfalls
 
@@ -694,11 +693,11 @@ intended connections received the style.
 
 1. Render each affected diagram with the installed CLI. When editing a Markdown
    document containing three Mermaid blocks, expect three output diagrams.
-2. Inspect the image for line placement, labels, arrowheads, and node containment.
-3. Inspect SVG edge paths to confirm which edges received the style. In the
+1. Inspect the image for line placement, labels, arrowheads, and node containment.
+1. Inspect SVG edge paths to confirm which edges received the style. In the
    r1.1.3 exports, named IDs appeared as `data-id="detail_isr_wan"`, with styles
    such as `stroke:#c62828;stroke-width:4px`.
-4. Check the dashed tunnel separately for `stroke-dasharray:6 4`, and check both
+1. Check the dashed tunnel separately for `stroke-dasharray:6 4`, and check both
    arrowhead markers for the matching red color. Confirm unrelated edges stay
    neutral.
 

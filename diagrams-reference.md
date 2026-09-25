@@ -69,7 +69,7 @@ By default Graph-Easy lays edges out left-to-right, which is fine for a
 short chain but reads awkwardly once edge labels get long — a
 multi-hop architecture diagram with descriptive link labels (protocol,
 encapsulation, etc.) wants to read top-to-bottom instead, the same shape
-as the diagram in [`diagrams/test.md`](test.md). Add a `graph { flow: down; }`
+as the diagram in [`flowchart/test.md`](flowchart/test.md). Add a `graph { flow: down; }`
 attribute line ahead of the node/edge list to switch orientation; the rest
 of the syntax is unchanged:
 
@@ -112,7 +112,7 @@ echo 'graph { flow: down; }
 ```
 
 This is the same L2TPv3-over-WAN topology used as the worked example in
-`diagrams/test.md` — there it was hand-built with a short Python script for
+`flowchart/test.md` — there it was hand-built with a short Python script for
 exact alignment; here Graph-Easy lays it out automatically. Trade-offs
 against the hand-built version: auto-layout gets box width and spacing
 right for free, but Graph-Easy quotes any edge label containing spaces,
@@ -272,30 +272,14 @@ where its text renderer works as expected.
 
 ## 3. Mermaid
 
-- Package: no `apt` package — install via npm.
+Mermaid CLI renders diagram source to SVG, PNG, or PDF. Use the
+[installation and setup guide](mermaid-install.md) for Node.js, npm, the compatible
+Puppeteer browser, and troubleshooting. Keep installation instructions there.
 
-- Install:
-
-  ```bash
-  npm install -g @mermaid-js/mermaid-cli
-  ```
-
-  This installs `mmdc` under your npm global prefix (`~/.local` per this
-  user's environment, so no `sudo` needed). `mmdc` renders through a
-  bundled headless Chromium (via Puppeteer); on this host the `npm install`
-  pulled everything it needed with no extra Chromium/sandbox setup required
-  — if a bare `apt`-only system hits a Puppeteer launch error, `sudo apt install chromium` and pointing `PUPPETEER_EXECUTABLE_PATH` at it is the
-  usual fix, but wasn't necessary here.
-
-- Unlike every other tool on this page, Mermaid is diagram-as-code that
-  renders to **SVG/PNG only** — there is no ASCII/text output mode. Two
-  ways to use it:
-
-  1. **Let GitHub or Claude Artifacts render it** — paste the syntax into a
-     `mermaid`-tagged fenced code block in the markdown file. No local
-     install needed to *view* it, only to author/preview it.
-  1. **Render locally** with `mmdc` to produce an SVG/PNG for embedding as
-     an image, or just to preview before committing the syntax.
+For the CLI workflow described here, Mermaid produces image output rather than ASCII or
+box-drawing text. GitHub can render fenced Mermaid blocks without a local installation;
+use `mmdc` when you need local image exports. See the
+[authoring and export reference](mermaid-reference.md) for more options.
 
 **Verified on Debian 13** (`@mermaid-js/mermaid-cli` 11.16.0), using the
 same L2TPv3-over-WAN topology as the worked example elsewhere on this page:
@@ -337,13 +321,13 @@ These were not confirmed installable via `apt-cache policy`/`apt-cache search` o
 tested procedures. Prefer Graph-Easy or PlantUML above unless one of these
 solves a specific need neither covers.
 
-| Tool             | Type                                                                                    | Debian 13 packaging                                                                   | ASCII/UTF support                                                            |
+| Tool | Type | Debian 13 packaging | ASCII/UTF support |
 | ---------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **Diagon**       | CLI (sequence, tree, flowchart, graph)                                                  | No `apt` package found; build from [GitHub](https://github.com/ArthurSonzogni/Diagon) | ASCII + Unicode styles                                                       |
-| **Asciio**       | Interactive terminal editor (draw with mouse/keyboard)                                  | No `apt` package found; check CPAN (`App::Asciio`)                                    | Pure ASCII                                                                   |
-| **ascii-draw**   | GUI app for ASCII diagrams                                                              | No `apt` package found; check Flatpak/Snap                                            | ASCII                                                                        |
-| **Vim + DrawIt** | Editor plugin for manual ASCII drawing                                                  | No `apt` package found; install as a Vim plugin manually                              | Manual ASCII drawing                                                         |
-| **ditaa**        | Reverse direction: renders hand-drawn ASCII art (`+`/`-`/`\|` box markup) into a bitmap | Real `apt` candidate (`ditaa` `0.10+ds1-1.4`); not installed on this host             | Consumes ASCII/Unicode as *input*, outputs PNG only — not a text-output tool |
+| **Diagon** | CLI (sequence, tree, flowchart, graph) | No `apt` package found; build from [GitHub](https://github.com/ArthurSonzogni/Diagon) | ASCII + Unicode styles |
+| **Asciio** | Interactive terminal editor (draw with mouse/keyboard) | No `apt` package found; check CPAN (`App::Asciio`) | Pure ASCII |
+| **ascii-draw** | GUI app for ASCII diagrams | No `apt` package found; check Flatpak/Snap | ASCII |
+| **Vim + DrawIt** | Editor plugin for manual ASCII drawing | No `apt` package found; install as a Vim plugin manually | Manual ASCII drawing |
+| **ditaa** | Reverse direction: renders hand-drawn ASCII art (`+`/`-`/`\|` box markup) into a bitmap | Real `apt` candidate (`ditaa` `0.10+ds1-1.4`); not installed on this host | Consumes ASCII/Unicode as *input*, outputs PNG only — not a text-output tool |
 
 `graphviz` itself (`sudo apt install graphviz`) is worth having independent of
 the above — it's the standard DOT toolchain for PNG/SVG output, and pairs

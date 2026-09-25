@@ -1,0 +1,21 @@
+# Mermaid documentation
+
+Start with the guide for the task you are doing:
+
+| Document | Purpose |
+| --- | --- |
+| [Installation and setup](mermaid-install.md) | Node.js, CLI, Puppeteer browser, fonts, verification, linter, and installation troubleshooting |
+| [Authoring and export reference](mermaid-reference.md) | Syntax, infrastructure examples, layout, styling, export options, and official reference links |
+| [Lessons learned](mermaid-lessons-r1.0.3.md) | Observed renderer limitations, layout experiments, and review evidence |
+| [Text diagram tools](diagrams-reference.md) | Graph-Easy and PlantUML examples, plus comparison with Mermaid image output |
+
+Worked diagrams live in [architecture/](architecture/) and [flowchart/](flowchart/).
+The [dark theme configuration](mermaid-github-dark.json) is explained in the
+[export reference](mermaid-reference.md#match-a-github-or-vs-code-dark-appearance).
+The [Puppeteer configuration](puppeteer-config.json) disables browser sandboxing;
+use it only under the conditions described in
+[browser troubleshooting](mermaid-install.md#chromium-fails-to-start).
+
+Installation procedures belong in `mermaid-install.md`; other guides link to them.
+The former `mermaid-setup.md` has been consolidated there, and the links from
+`mermaid-reference-links.md` are included in the authoring reference's Further reading section.

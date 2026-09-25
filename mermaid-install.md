@@ -1,11 +1,26 @@
-# Mermaid Installation Guide
+# Mermaid Installation and Setup Guide
 
 This guide installs the tools needed to validate and export Mermaid diagrams on Linux. It is
-standalone: no other document in this repository is required.
+standalone: no other document in this repository is required. This is the canonical guide for
+Node.js, Mermaid CLI, Puppeteer, fonts, syntax validation, and browser troubleshooting.
+For diagram authoring and export options, see the [authoring reference](mermaid-reference.md).
 
 Mermaid diagrams embedded in GitHub-flavored Markdown do not require a local installation when
 viewed on GitHub. Install the tools below when you need local syntax checks or SVG, PNG, and PDF
 exports.
+
+## Contents
+
+- [What gets installed](#what-gets-installed)
+- [Check an existing installation](#1-check-for-an-existing-installation)
+- [Install Node.js](#2-install-nodejs-with-nvm)
+- [Quick installer](#quick-installer-cli-browser-and-a-render-check)
+- [Manual CLI and browser installation](#3-install-mermaid-cli)
+- [Verify the installation](#4-verify-the-installation)
+- [Optional linter](#5-install-and-run-the-optional-linter)
+- [Optional emoji fonts](#6-optional-emoji-font-support)
+- [Troubleshooting](#troubleshooting)
+- [Updating or removing tools](#updating-or-removing-the-tools)
 
 ## What gets installed
 
@@ -145,8 +160,10 @@ The smoke test proves browser startup and rendering, not the layout of other dia
 See the official [Mermaid CLI installation instructions](https://github.com/mermaid-js/mermaid-cli)
 and [Puppeteer configuration guide](https://pptr.dev/guides/configuration).
 
-
 ## 3. Install Mermaid CLI
+
+Use this manual procedure if you did not run the quick installer. If its SVG render succeeded,
+continue with [verification](#4-verify-the-installation).
 
 Install the official Mermaid CLI package globally for the active `nvm` Node.js version:
 
@@ -316,6 +333,21 @@ find . -type f -name '*.md' -exec grep -l '^```mermaid$' {} + | sort
 Inspect the printed temporary directory, then remove that exact directory when it is no longer
 needed. Resolve the path before removing it; do not use a broad wildcard or recursively remove
 `/tmp` itself.
+
+### Review verification results
+
+For each Markdown input, confirm that the command succeeded, the output Markdown exists,
+and one image was generated for each Mermaid block. Inspect stderr for parse, browser,
+or resource-loading errors. When checking an exit status interactively, capture `$?`
+immediately after `mmdc`; a later `echo` or other command replaces that status.
+
+The batch procedure returns a combined failure status. To keep an interactive shell open,
+replace its final `exit "${verification_failed}"` with `test "${verification_failed}" -eq 0`.
+
+Open the generated images and check labels, arrows, subgraph placement, fonts, and contrast.
+Compare the diagram against the configuration or workflow it documents; a successful render
+does not establish architectural accuracy. See the
+[output review checklist](mermaid-reference.md#review-generated-output).
 
 ## 5. Install and run the optional linter
 
@@ -555,6 +587,8 @@ nvm use system
 ## Further reading
 
 - [Mermaid CLI repository and usage](https://github.com/mermaid-js/mermaid-cli)
+- [Puppeteer installation and browser downloads](https://pptr.dev/guides/installation)
+- [Puppeteer configuration](https://pptr.dev/guides/configuration)
 - [nvm installation and usage](https://github.com/nvm-sh/nvm)
 - [Mermaid documentation](https://mermaid.js.org/)
 - [Diagram authoring and export reference](mermaid-reference.md)
