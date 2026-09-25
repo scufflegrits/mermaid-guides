@@ -99,34 +99,134 @@ remain different where their legends require it.
 
 ## Starter template
 
-This template shows a small bidirectional data path. It uses named edges, so check
-support in the intended viewer. Replace the example labels and topology with the
-real relationships; add layout helpers only after inspecting an actual layout.
+This example shows two sites, a carrier connection, a management path, and a planned
+backup server. It demonstrates stable IDs, named edges, separate role/status classes,
+and a shared dark palette. Replace the example topology with verified relationships;
+these connections do not specify firewall rules, VLANs, redundancy, or actual capacity.
+
+Named-edge syntax was checked with `mmdc 12.0.0`; also check the intended Markdown
+viewer. Copy the whole block so its configuration and style assignments travel with it.
 
 ```mermaid
-flowchart LR
-    %% Declare nodes inside their owning group.
-    subgraph SG_SITE_A["Site A"]
+%% Keep configuration multiline so palette and spacing edits are easy to review.
+%% Explicit class colors below supplement the theme; changing only the theme
+%% will not recolor those classes. Match the export canvas with -b '#0b1120'.
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "darkMode": true,
+    "background": "#0b1120",
+    "primaryColor": "#17243b",
+    "primaryTextColor": "#e6edf7",
+    "primaryBorderColor": "#60a5fa",
+    "textColor": "#e6edf7",
+    "lineColor": "#94a3b8",
+    "edgeLabelBackground": "#111827",
+    "clusterBkg": "#111827",
+    "clusterBorder": "#475569",
+    "titleColor": "#e6edf7"
+  },
+  "flowchart": {
+    "curve": "linear",
+    "nodeSpacing": 35,
+    "rankSpacing": 55
+  }
+}}%%
+flowchart TB
+    %% 1. Ownership: declare each full node label once inside its site.
+    %% Change quoted labels freely; keep IDs stable for edges and class assignments.
+    %% SG_ identifies a boundary, not another device or a security guarantee.
+    subgraph SG_SITE_A["Site A - application services"]
+        SITE_A_ADMIN_01["Admin workstation"]
         SITE_A_SW_01["Access switch"]
-        SITE_A_RTR_01["WAN router"]
+        SITE_A_FW_01["Edge firewall / router"]
+        SITE_A_APP_01["Application server"]
+        SITE_A_DB_01[("Application database")]
     end
+
+    %% The carrier is outside both sites; its internal topology is out of scope.
     WAN_CARRIER["Carrier network"]
 
-    %% Physical data connections; labels describe the shared links.
-    SITE_A_SW_01 edge_site_a_sw_rtr_data@<-->|"Routed transit"| SITE_A_RTR_01
-    SITE_A_RTR_01 edge_site_a_rtr_carrier@<-->|"WAN uplink"| WAN_CARRIER
+    subgraph SG_SITE_B["Site B - backup services"]
+        SITE_B_FW_01["Edge firewall / router"]
+        SITE_B_SW_01["Access switch"]
+        SITE_B_BACKUP_01["Backup server - PLANNED"]
+    end
 
-    %% Node roles: explicit fill and text colors stay readable together.
-    classDef nodeNetwork fill:#e8f1ff,stroke:#2457a6,color:#111111,stroke-width:2px;
-    classDef nodeExternal fill:#f2f2f2,stroke:#555555,color:#111111,stroke-width:2px;
+    %% 2. Data path: solid double arrows mean bidirectional connectivity.
+    %% Labels describe link purpose, not measured speed or verified access policy.
+    %% Name edges that share styles; names survive unrelated edge insertions.
+    SITE_A_APP_01 edge_site_a_app_sw_data@<-->|"Service network"| SITE_A_SW_01
+    SITE_A_DB_01 edge_site_a_db_sw_data@<-->|"Database network"| SITE_A_SW_01
+    SITE_A_SW_01 edge_site_a_sw_fw_data@<-->|"LAN transit"| SITE_A_FW_01
+    SITE_A_FW_01 edge_site_a_fw_carrier_data@<-->|"WAN uplink"| WAN_CARRIER
+    WAN_CARRIER edge_carrier_site_b_fw_data@<-->|"WAN uplink"| SITE_B_FW_01
+    SITE_B_FW_01 edge_site_b_fw_sw_data@<-->|"LAN transit"| SITE_B_SW_01
 
-    %% Edge roles: data connections use a shared appearance.
-    classDef edgeData stroke:#64748b,stroke-width:2px;
+    %% 3. Logical management path: dotted arrow identifies the initiating host.
+    %% It does not imply a separate cable or the absence of return traffic.
+    SITE_A_ADMIN_01 edge_site_a_admin_fw_management@-.->|"HTTPS / SSH management"| SITE_A_FW_01
 
-    class SITE_A_SW_01,SITE_A_RTR_01 nodeNetwork;
+    %% 4. Planned connection: the dashed line and label both indicate future work.
+    %% Do not imply that backups already run merely because this node is present.
+    SITE_B_SW_01 edge_site_b_sw_backup_planned@---|"Planned attachment"| SITE_B_BACKUP_01
+
+    %% 5. Layout helpers: none are needed here. Add them only after rendering.
+    %% Keep any future ~~~ links in the owning group, name them layout_*, and
+    %% assign classDef layoutOnly opacity:0; if global strokes make them visible.
+    %% A layout link must never substitute for an actual prerequisite or data path.
+
+    %% 6. Node roles: fill and text are paired for contrast on the dark canvas.
+    %% Status is separate below; role classes deliberately leave dash patterns unset.
+    classDef nodeNetwork fill:#172b46,stroke:#60a5fa,color:#eff6ff,stroke-width:2px;
+    classDef nodeServer fill:#113832,stroke:#2dd4bf,color:#f0fdfa,stroke-width:2px;
+    classDef nodeStorage fill:#29213f,stroke:#a78bfa,color:#f5f3ff,stroke-width:2px;
+    classDef nodeOperator fill:#12313d,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
+    classDef nodeExternal fill:#202b3d,stroke:#94a3b8,color:#e2e8f0,stroke-width:2px;
+
+    %% Status changes the border pattern without replacing the server's role colors.
+    %% When commissioned, remove both this class assignment and the PLANNED label.
+    classDef statePending stroke-dasharray:6 4;
+
+    %% Edge meaning: preserve labels and patterns so meaning does not rely on color.
+    classDef edgeData stroke:#94a3b8,stroke-width:2px;
+    classDef edgeManagement stroke:#22d3ee,stroke-width:2px;
+    classDef edgePlanned stroke:#fbbf24,stroke-width:2px,stroke-dasharray:6 4;
+    classDef groupSite fill:#111827,stroke:#475569,stroke-width:1px;
+
+    %% 7. Assignments: keep these synchronized when deleting or renaming elements.
+    %% A node may have a role and status; do not define competing fill/text rules.
+    class SITE_A_SW_01,SITE_A_FW_01,SITE_B_FW_01,SITE_B_SW_01 nodeNetwork;
+    class SITE_A_APP_01,SITE_B_BACKUP_01 nodeServer;
+    class SITE_A_DB_01 nodeStorage;
+    class SITE_A_ADMIN_01 nodeOperator;
     class WAN_CARRIER nodeExternal;
-    class edge_site_a_sw_rtr_data,edge_site_a_rtr_carrier edgeData;
+    class SITE_B_BACKUP_01 statePending;
+    class SG_SITE_A,SG_SITE_B groupSite;
+
+    class edge_site_a_app_sw_data,edge_site_a_db_sw_data,edge_site_a_sw_fw_data edgeData;
+    class edge_site_a_fw_carrier_data,edge_carrier_site_b_fw_data,edge_site_b_fw_sw_data edgeData;
+    class edge_site_a_admin_fw_management edgeManagement;
+    class edge_site_b_sw_backup_planned edgePlanned;
 ```
+
+**Legend:** solid double arrows show bidirectional data connectivity; the dotted cyan
+arrow shows management initiation; the dashed amber line shows a planned attachment.
+The backup server's dashed border and `PLANNED` label describe its status, not its role.
+Site boxes group ownership; they do not establish network isolation.
+
+To adapt the template:
+
+1. Replace site names, devices, and labels; add addresses or interfaces only when useful.
+1. Update real connections and their labels before adjusting layout. A connection to
+   a site box means something different from a connection to its firewall.
+1. Add each new element to the appropriate class assignments. If a planned component
+   becomes active, update its label, status assignment, and planned edge together.
+1. Render the complete diagram. Cross-site links can override local subgraph direction;
+   do not assume that adding `direction TB` will force a site's internal arrangement.
+1. Inspect labels, arrowheads, dashed status borders, and containment in the target
+   viewer. Export with `-b '#0b1120'` for a matching dark canvas; see the
+   [export reference](mermaid-reference.md#match-a-github-or-vs-code-dark-appearance).
 
 ## Review before sharing
 
