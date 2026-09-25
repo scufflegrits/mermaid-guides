@@ -4,6 +4,7 @@ Practical lessons for formatting Mermaid drawings: layout, labels, subgraphs,
 edge styling, themes, and renderer gotchas. The examples come from network
 architecture and training flowcharts, but the techniques apply to other drawings.
 For basic syntax and full export commands, use the [authoring reference](mermaid-reference.md).
+For consistent new source, follow the [code conventions and starter template](mermaid-best-practices.md).
 Tool installation belongs in the [setup guide](mermaid-install.md).
 
 Revision r1.0.4 brings the recent formatting observations together, clarifies

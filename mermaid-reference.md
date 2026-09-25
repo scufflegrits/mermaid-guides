@@ -5,6 +5,9 @@ with Mermaid. Its primary example is embedded in
 [`architecture/architecture.md`](architecture/architecture.md). Standalone `.mmd` files in
 this guide are generated working copies; they are not included in the repository.
 
+For new diagrams, follow the [code conventions](mermaid-best-practices.md) for IDs,
+classes, and source organization. Older examples below retain their original names.
+
 For Node.js, CLI, browser, font, and linter setup, use the
 [installation and setup guide](mermaid-install.md).
 
