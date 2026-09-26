@@ -499,12 +499,12 @@ needed `--no-sandbox` and execution outside the surrounding filesystem/process
 sandbox through its approval mechanism. Those are separate controls: disabling
 Chromium's own sandbox does not bypass restrictions imposed by the host or agent.
 
-| Error | What to check |
-| --- | --- |
-| `Could not find chrome-headless-shell` | Install the browser expected by the CLI's bundled Puppeteer, or explicitly select an installed browser. |
-| Missing shared library | Check the selected executable with `ldd` and install the missing OS package. |
-| `Operation not permitted` during launch | Inspect host/container restrictions and use the environment's approved execution mechanism. |
-| Launch timeout | Test the browser configuration; a timeout alone is not proof of a Mermaid syntax error. |
+| Error                                   | What to check                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `Could not find chrome-headless-shell`  | Install the browser expected by the CLI's bundled Puppeteer, or explicitly select an installed browser. |
+| Missing shared library                  | Check the selected executable with `ldd` and install the missing OS package.                            |
+| `Operation not permitted` during launch | Inspect host/container restrictions and use the environment's approved execution mechanism.             |
+| Launch timeout                          | Test the browser configuration; a timeout alone is not proof of a Mermaid syntax error.                 |
 
 The CLI forwards this file to Puppeteer's launch options; see the official
 [existing-browser instructions](https://github.com/mermaid-js/mermaid-cli/blob/master/docs/already-installed-chromium.md).

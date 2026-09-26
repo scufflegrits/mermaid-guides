@@ -321,13 +321,13 @@ These were not confirmed installable via `apt-cache policy`/`apt-cache search` o
 tested procedures. Prefer Graph-Easy or PlantUML above unless one of these
 solves a specific need neither covers.
 
-| Tool | Type | Debian 13 packaging | ASCII/UTF support |
+| Tool             | Type                                                                                    | Debian 13 packaging                                                                   | ASCII/UTF support                                                            |
 | ---------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **Diagon** | CLI (sequence, tree, flowchart, graph) | No `apt` package found; build from [GitHub](https://github.com/ArthurSonzogni/Diagon) | ASCII + Unicode styles |
-| **Asciio** | Interactive terminal editor (draw with mouse/keyboard) | No `apt` package found; check CPAN (`App::Asciio`) | Pure ASCII |
-| **ascii-draw** | GUI app for ASCII diagrams | No `apt` package found; check Flatpak/Snap | ASCII |
-| **Vim + DrawIt** | Editor plugin for manual ASCII drawing | No `apt` package found; install as a Vim plugin manually | Manual ASCII drawing |
-| **ditaa** | Reverse direction: renders hand-drawn ASCII art (`+`/`-`/`\|` box markup) into a bitmap | Real `apt` candidate (`ditaa` `0.10+ds1-1.4`); not installed on this host | Consumes ASCII/Unicode as *input*, outputs PNG only — not a text-output tool |
+| **Diagon**       | CLI (sequence, tree, flowchart, graph)                                                  | No `apt` package found; build from [GitHub](https://github.com/ArthurSonzogni/Diagon) | ASCII + Unicode styles                                                       |
+| **Asciio**       | Interactive terminal editor (draw with mouse/keyboard)                                  | No `apt` package found; check CPAN (`App::Asciio`)                                    | Pure ASCII                                                                   |
+| **ascii-draw**   | GUI app for ASCII diagrams                                                              | No `apt` package found; check Flatpak/Snap                                            | ASCII                                                                        |
+| **Vim + DrawIt** | Editor plugin for manual ASCII drawing                                                  | No `apt` package found; install as a Vim plugin manually                              | Manual ASCII drawing                                                         |
+| **ditaa**        | Reverse direction: renders hand-drawn ASCII art (`+`/`-`/`\|` box markup) into a bitmap | Real `apt` candidate (`ditaa` `0.10+ds1-1.4`); not installed on this host             | Consumes ASCII/Unicode as *input*, outputs PNG only — not a text-output tool |
 
 `graphviz` itself (`sudo apt install graphviz`) is worth having independent of
 the above — it's the standard DOT toolchain for PNG/SVG output, and pairs

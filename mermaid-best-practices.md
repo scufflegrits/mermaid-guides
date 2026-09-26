@@ -10,17 +10,17 @@ those names unless a rename is part of the requested change.
 Mermaid IDs are references to drawing elements, not program variables. Keep the ID
 stable when changing a displayed label, device model, address, or course title.
 
-| Element | Convention | Example |
-| --- | --- | --- |
-| Node ID | Uppercase words separated by underscores; scope, role, then optional number | `SITE_A_SW_01`, `SITE_A_RTR_01`, `TRAINING_COURSE_01` |
-| Subgraph ID | `SG_` followed by an uppercase descriptive scope | `SG_SITE_A`, `SG_TRAINING` |
-| Edge ID | `edge_` followed by lowercase endpoint roles and optional purpose | `edge_site_a_sw_rtr_data` |
-| Invisible layout edge | `layout_` followed by its endpoint roles | `layout_course_01_03` |
-| Node role class | `node` followed by a descriptive role in camelCase | `nodeNetwork`, `nodeServer`, `nodeProcess` |
-| Node status class | `state` followed by a status in camelCase | `statePending`, `stateUnavailable` |
-| Edge class | `edge` followed by the connection meaning in camelCase | `edgeData`, `edgeManagement`, `edgeEncrypted` |
-| Subgraph class | `group` followed by the grouping role in camelCase | `groupSite`, `groupPhase` |
-| Layout class | Use `layoutOnly` for invisible layout helpers | `class layout_course_01_03 layoutOnly;` |
+| Element               | Convention                                                                  | Example                                               |
+| --------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Node ID               | Uppercase words separated by underscores; scope, role, then optional number | `SITE_A_SW_01`, `SITE_A_RTR_01`, `TRAINING_COURSE_01` |
+| Subgraph ID           | `SG_` followed by an uppercase descriptive scope                            | `SG_SITE_A`, `SG_TRAINING`                            |
+| Edge ID               | `edge_` followed by lowercase endpoint roles and optional purpose           | `edge_site_a_sw_rtr_data`                             |
+| Invisible layout edge | `layout_` followed by its endpoint roles                                    | `layout_course_01_03`                                 |
+| Node role class       | `node` followed by a descriptive role in camelCase                          | `nodeNetwork`, `nodeServer`, `nodeProcess`            |
+| Node status class     | `state` followed by a status in camelCase                                   | `statePending`, `stateUnavailable`                    |
+| Edge class            | `edge` followed by the connection meaning in camelCase                      | `edgeData`, `edgeManagement`, `edgeEncrypted`         |
+| Subgraph class        | `group` followed by the grouping role in camelCase                          | `groupSite`, `groupPhase`                             |
+| Layout class          | Use `layoutOnly` for invisible layout helpers                               | `class layout_course_01_03 layoutOnly;`               |
 
 Use ASCII letters, digits, and underscores for IDs, beginning with a letter.
 Avoid bare `end` and punctuation-heavy IDs even where a particular parser accepts
@@ -127,16 +127,16 @@ remain different where their legends require it.
 Diagrams written before these conventions use shorter class names. Keep them unless a
 rename is part of the change; when it is, use these equivalents.
 
-| Older name | Convention | Note |
-| --- | --- | --- |
-| `host` | `nodeServer` | |
-| `network` | `nodeNetwork` | |
-| `note` | `nodeNote` | Used for legend and annotation nodes |
-| `pending` | `statePending` plus a role class | The older class also set fill and text colors |
-| `confirmed` | A role class, plus a status class only if verification is shown | The older class mixed device role with verification status |
-| `encryptedPath` | `edgeEncrypted` | |
-| `ipsecTunnel` | `edgeIpsecTunnel` | |
-| `titlebig`, `titlemed`, `titlesm` | `groupTitleLarge`, `groupTitleMedium`, `groupTitleSmall` | Update the matching `themeCSS` selectors too |
+| Older name                        | Convention                                                      | Note                                                       |
+| --------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
+| `host`                            | `nodeServer`                                                    |                                                            |
+| `network`                         | `nodeNetwork`                                                   |                                                            |
+| `note`                            | `nodeNote`                                                      | Used for legend and annotation nodes                       |
+| `pending`                         | `statePending` plus a role class                                | The older class also set fill and text colors              |
+| `confirmed`                       | A role class, plus a status class only if verification is shown | The older class mixed device role with verification status |
+| `encryptedPath`                   | `edgeEncrypted`                                                 |                                                            |
+| `ipsecTunnel`                     | `edgeIpsecTunnel`                                               |                                                            |
+| `titlebig`, `titlemed`, `titlesm` | `groupTitleLarge`, `groupTitleMedium`, `groupTitleSmall`        | Update the matching `themeCSS` selectors too               |
 
 ## Starter template
 

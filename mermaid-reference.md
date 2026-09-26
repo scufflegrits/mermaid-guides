@@ -125,12 +125,12 @@ of nodes, links, labels, and optional subgraphs.
 
 Choose a direction that matches the main traffic or dependency flow:
 
-| Declaration | Direction | Typical use |
-|---|---|---|
-| `flowchart TD` | Top to bottom | Access, distribution, and WAN layers |
+| Declaration    | Direction     | Typical use                            |
+| -------------- | ------------- | -------------------------------------- |
+| `flowchart TD` | Top to bottom | Access, distribution, and WAN layers   |
 | `flowchart BT` | Bottom to top | Reverse dependency or escalation views |
-| `flowchart LR` | Left to right | Site-to-site paths and request flows |
-| `flowchart RL` | Right to left | Reverse flows |
+| `flowchart LR` | Left to right | Site-to-site paths and request flows   |
+| `flowchart RL` | Right to left | Reverse flows                          |
 
 `TD` and `TB` both mean top to bottom.
 
@@ -254,13 +254,13 @@ direction as a layout preference, not an absolute placement command.
 
 ### Common link types
 
-| Source | Appearance | Meaning |
-|---|---|---|
-| `A --> B` | One-way arrow | Dependency or directional flow |
-| `A <--> B` | Double-ended arrow | Bidirectional communication |
-| `A --- B` | Line without arrows | Physical or neutral association |
-| `A -.-> B` | Dotted arrow | Optional, management, or callout relationship |
-| `A ==> B` | Thick arrow | Primary or emphasized path |
+| Source     | Appearance          | Meaning                                       |
+| ---------- | ------------------- | --------------------------------------------- |
+| `A --> B`  | One-way arrow       | Dependency or directional flow                |
+| `A <--> B` | Double-ended arrow  | Bidirectional communication                   |
+| `A --- B`  | Line without arrows | Physical or neutral association               |
+| `A -.-> B` | Dotted arrow        | Optional, management, or callout relationship |
+| `A ==> B`  | Thick arrow         | Primary or emphasized path                    |
 
 Use arrows according to what the diagram claims. A double-ended arrow is appropriate when the
 diagram represents bidirectional Ethernet or IP communication. It does not prove that policy,
@@ -460,14 +460,14 @@ flowchart TD
 
 Key flowchart settings:
 
-| Setting | Purpose |
-|---|---|
-| `nodeSpacing` | Space between nodes on the same rank |
-| `rankSpacing` | Space between levels or ranks |
-| `wrappingWidth` | Preferred maximum width used when automatically wrapping labels |
-| `subGraphTitleMargin.top` | Space above subgraph titles |
-| `subGraphTitleMargin.bottom` | Space below subgraph titles |
-| `curve` | Link routing style such as `basis`, `linear`, or `step` |
+| Setting                      | Purpose                                                         |
+| ---------------------------- | --------------------------------------------------------------- |
+| `nodeSpacing`                | Space between nodes on the same rank                            |
+| `rankSpacing`                | Space between levels or ranks                                   |
+| `wrappingWidth`              | Preferred maximum width used when automatically wrapping labels |
+| `subGraphTitleMargin.top`    | Space above subgraph titles                                     |
+| `subGraphTitleMargin.bottom` | Space below subgraph titles                                     |
+| `curve`                      | Link routing style such as `basis`, `linear`, or `step`         |
 
 `markdownAutoWrap` is a global Mermaid setting rather than a flowchart-only setting:
 
@@ -657,12 +657,12 @@ the diagram has dark fills. See [dark export configuration](#match-a-github-or-v
 
 Unicode symbols are simple and require no icon-pack registration:
 
-| Symbol | Suggested meaning |
-|---|---|
-| `📻` | Radio or radio endpoint |
-| `💻` | Laptop or administrator workstation |
-| `☁` | WAN, carrier, Internet, or cloud domain |
-| `📡` | Antenna or wireless service |
+| Symbol | Suggested meaning                       |
+| ------ | --------------------------------------- |
+| `📻`   | Radio or radio endpoint                 |
+| `💻`   | Laptop or administrator workstation     |
+| `☁`    | WAN, carrier, Internet, or cloud domain |
+| `📡`   | Antenna or wireless service             |
 
 Emoji appearance varies by operating system, browser, and renderer. Pair an icon with a text label
 so meaning does not depend on the artwork.
@@ -979,10 +979,10 @@ be supplied explicitly when an automation script should not rely on the filename
 
 ### Choose SVG or PNG
 
-| Format | Best use | Characteristics |
-|---|---|---|
-| SVG | GitHub, browsers, documentation sites, printing, and later resizing | Vector output remains sharp at any size; text may remain selectable; some applications restrict SVG uploads |
-| PNG | Microsoft Teams, email, tickets, presentations, and broad application compatibility | Raster output is widely accepted; increase scale before export to avoid blurry text |
+| Format | Best use                                                                            | Characteristics                                                                                             |
+| ------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| SVG    | GitHub, browsers, documentation sites, printing, and later resizing                 | Vector output remains sharp at any size; text may remain selectable; some applications restrict SVG uploads |
+| PNG    | Microsoft Teams, email, tickets, presentations, and broad application compatibility | Raster output is widely accepted; increase scale before export to avoid blurry text                         |
 
 Keep the SVG as the archival export when practical, then generate PNG for applications that do not
 accept SVG. The Mermaid source remains the authoritative editable version.

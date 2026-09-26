@@ -219,11 +219,11 @@ flowchart TB
 
 Measurements from the full orientation diagram rendered with `mmdc 12.0.0`:
 
-| Program training layout | Width | Height |
-| --- | ---: | ---: |
-| One chain of eight courses | 314 px | 891 px |
-| No layout chains | 1,749 px | 147 px |
-| Two chains of four courses | 485 px | 471 px |
+| Program training layout    |    Width | Height |
+| -------------------------- | -------: | -----: |
+| One chain of eight courses |   314 px | 891 px |
+| No layout chains           | 1,749 px | 147 px |
+| Two chains of four courses |   485 px | 471 px |
 
 Values are rounded SVG coordinate units (CSS pixels), not screenshot dimensions.
 The measurements apply to that source and renderer, not necessarily this smaller
@@ -262,13 +262,13 @@ A label is part of the layout: changing its text, font, or line breaks changes i
 size and can move nearby nodes and arrows. Fix label content before adding spacing
 workarounds.
 
-| Symptom | First adjustment | Gotcha |
-| --- | --- | --- |
-| A port label is too wide | Put endpoint and shared-link details on separate lines | Extra lines increase height and can change routing |
-| Deliberate lines wrap again | Set top-level `markdownAutoWrap` to `false` where supported | Long lines can make the entire diagram wider |
-| Increasing `wrappingWidth` does not widen a label | Rewrite the label so related details share a line | Wrapping width is not a minimum box width |
-| A subgraph title crowds a node | Adjust `flowchart.subGraphTitleMargin` | Padding the title with blank HTML changes its dimensions unpredictably |
-| Matching edge labels look unevenly placed | Compare the two paths and endpoint sizes | Identical text does not create identical paths or midpoint positions |
+| Symptom                                           | First adjustment                                            | Gotcha                                                                 |
+| ------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| A port label is too wide                          | Put endpoint and shared-link details on separate lines      | Extra lines increase height and can change routing                     |
+| Deliberate lines wrap again                       | Set top-level `markdownAutoWrap` to `false` where supported | Long lines can make the entire diagram wider                           |
+| Increasing `wrappingWidth` does not widen a label | Rewrite the label so related details share a line           | Wrapping width is not a minimum box width                              |
+| A subgraph title crowds a node                    | Adjust `flowchart.subGraphTitleMargin`                      | Padding the title with blank HTML changes its dimensions unpredictably |
+| Matching edge labels look unevenly placed         | Compare the two paths and endpoint sizes                    | Identical text does not create identical paths or midpoint positions   |
 
 Markdown Strings support bold, emphasis, and explicit newlines without requiring
 HTML line breaks. Disabling auto-wrapping is a presentation choice, not a prerequisite
@@ -574,15 +574,15 @@ In the r1.1.2 snapshot discussed during this session, line 233 defined
 `6263RTR <--> 6263RTR_WAN` with its ciphertext label. It was the **19th edge**
 in the detailed diagram, so its index was **18**. The earlier count was:
 
-| Edge indexes | Connections |
-| --- | --- |
-| 0 | Invisible LAB–OFFICE link |
-| 1–3 | Three invisible links chaining four NOC PVE hosts |
-| 4–5 | NOC switch to PVE and PBS groups |
-| 6–7 | Two invisible links chaining three VMS hosts |
-| 8–15 | CORE–LAB-RACK, LAB-RACK–VMS, CORE–NOC, CORE–LAB, CORE–OFFICE, CORE–MS, MS–BRIDGE, BRIDGE–AVNSIL |
-| 16–17 | CORE–ISR data and management connections |
-| 18 | ISR–WAN ciphertext connection |
+| Edge indexes | Connections                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| 0            | Invisible LAB–OFFICE link                                                                       |
+| 1–3          | Three invisible links chaining four NOC PVE hosts                                               |
+| 4–5          | NOC switch to PVE and PBS groups                                                                |
+| 6–7          | Two invisible links chaining three VMS hosts                                                    |
+| 8–15         | CORE–LAB-RACK, LAB-RACK–VMS, CORE–NOC, CORE–LAB, CORE–OFFICE, CORE–MS, MS–BRIDGE, BRIDGE–AVNSIL |
+| 16–17        | CORE–ISR data and management connections                                                        |
+| 18           | ISR–WAN ciphertext connection                                                                   |
 
 The old `linkStyle 18,53,54,55` selected four edges by position. Inserting or
 removing earlier connections, including invisible ones, can shift those
@@ -638,14 +638,14 @@ flowchart LR
 
 Read the syntax as follows:
 
-| Part | Meaning |
-| --- | --- |
-| `ISR`, `WAN` | Node IDs used to connect the devices |
-| `isr_wan@` | Names this edge `isr_wan`; `@` introduces the edge syntax |
-| `<-->` | One connection with arrowheads at both ends |
-| `"Gig 0/0/0 / ciphertext"` | Visible edge label |
-| `classDef encryptedPath ...` | Defines the style; does not apply it by itself |
-| `class isr_wan encryptedPath` | Applies the style to the named edge |
+| Part                          | Meaning                                                   |
+| ----------------------------- | --------------------------------------------------------- |
+| `ISR`, `WAN`                  | Node IDs used to connect the devices                      |
+| `isr_wan@`                    | Names this edge `isr_wan`; `@` introduces the edge syntax |
+| `<-->`                        | One connection with arrowheads at both ends               |
+| `"Gig 0/0/0 / ciphertext"`    | Visible edge label                                        |
+| `classDef encryptedPath ...`  | Defines the style; does not apply it by itself            |
+| `class isr_wan encryptedPath` | Applies the style to the named edge                       |
 
 With names, adding or reordering other edges does not retarget the styling.
 Names do **not** lock the diagram's visual layout. Keep IDs unique within each
@@ -714,10 +714,10 @@ font. Inspect the actual result after changing a shape or label.
 
 The three views answer different questions:
 
-| View | Purpose |
-| --- | --- |
-| Overview | Buildings, backbone devices, and the path to CJSIL |
-| VPN logical view | Connectivity plus the separate IPsec and L2TPv3 endpoint pairs |
+| View              | Purpose                                                               |
+| ----------------- | --------------------------------------------------------------------- |
+| Overview          | Buildings, backbone devices, and the path to CJSIL                    |
+| VPN logical view  | Connectivity plus the separate IPsec and L2TPv3 endpoint pairs        |
 | Detailed topology | Individual devices, host groups, WAN representations, and port labels |
 
 Use the same encryption convention across all three views: thick red solid
@@ -800,12 +800,12 @@ view. No numeric `linkStyle` statements were needed afterward.
 
 Treat background, theme, and explicit styles as separate controls:
 
-| Control | What it changes | What to inspect |
-| --- | --- | --- |
-| `-b` / `--backgroundColor` | Export canvas | Transparent output can be unreadable against a different destination background |
-| `-t` / `--theme` | Theme-driven colors | A dark canvas alone does not give nodes and titles a dark theme |
-| `classDef` colors | Explicit node and edge styling | Hard-coded fills remain hard-coded when the theme changes |
-| `-s` / `--scale` | PNG pixel density | Sharper output does not fix overlaps or tiny text in an oversized diagram |
+| Control                    | What it changes                | What to inspect                                                                 |
+| -------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
+| `-b` / `--backgroundColor` | Export canvas                  | Transparent output can be unreadable against a different destination background |
+| `-t` / `--theme`           | Theme-driven colors            | A dark canvas alone does not give nodes and titles a dark theme                 |
+| `classDef` colors          | Explicit node and edge styling | Hard-coded fills remain hard-coded when the theme changes                       |
+| `-s` / `--scale`           | PNG pixel density              | Sharper output does not fix overlaps or tiny text in an oversized diagram       |
 
 In the recorded architecture exports, `-t dark` changed the cluster backgrounds
 and titles, while the pale green and blue `classDef` node fills stayed unchanged.
