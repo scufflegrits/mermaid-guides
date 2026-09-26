@@ -11,7 +11,7 @@ Start with the guide for the task you are doing:
 | [Text diagram tools](diagrams-reference.md) | Graph-Easy and PlantUML examples, plus comparison with Mermaid image output |
 
 Worked diagrams live in [architecture/](architecture/) and [flowchart/](flowchart/).
-The [dark theme configuration](mermaid-github-dark.json) is explained in the
+Each diagram carries its own palette in an inline `%%{init}%%` block; see the
 [export reference](mermaid-reference.md#match-a-github-or-vs-code-dark-appearance).
 The [Puppeteer configuration](puppeteer-config.json) disables browser sandboxing;
 use it only under the conditions described in

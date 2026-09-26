@@ -1071,58 +1071,25 @@ will be mistaken for the current export.
 
 The built-in dark theme may not exactly match VS Code because the editor or Markdown extension can
 use a different Mermaid version, CSS, fonts, and theme integration. For a closer and repeatable
-GitHub/VS Code-like appearance, this repository provides
-[`mermaid-github-dark.json`](mermaid-github-dark.json). It uses Mermaid's customizable `base`
-theme with explicit dark canvas, node, subgraph, border, connection, label, and text colors.
+appearance, define the palette in the diagram's own `%%{init}%%` block with Mermaid's customizable
+`base` theme, as the [starter template](mermaid-best-practices.md#starter-template) does. The
+diagram then looks the same in a Markdown preview and in an export, and no external configuration
+file has to travel with it.
 
-Its contents are:
-
-```json
-{
-  "theme": "base",
-  "darkMode": true,
-  "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji'",
-  "themeVariables": {
-    "darkMode": true,
-    "background": "#0d1117",
-    "primaryColor": "#161b22",
-    "primaryTextColor": "#f0f6fc",
-    "primaryBorderColor": "#388bfd",
-    "secondaryColor": "#21262d",
-    "secondaryTextColor": "#f0f6fc",
-    "secondaryBorderColor": "#30363d",
-    "tertiaryColor": "#0d1117",
-    "tertiaryTextColor": "#f0f6fc",
-    "tertiaryBorderColor": "#30363d",
-    "lineColor": "#58a6ff",
-    "textColor": "#f0f6fc",
-    "mainBkg": "#161b22",
-    "nodeBorder": "#388bfd",
-    "clusterBkg": "#0d1117",
-    "clusterBorder": "#30363d",
-    "defaultLinkColor": "#58a6ff",
-    "titleColor": "#f0f6fc",
-    "edgeLabelBackground": "#0d1117",
-    "nodeTextColor": "#f0f6fc"
-  }
-}
-```
-
-Apply the configuration without also passing `--theme`; the JSON file selects the required `base`
-theme:
+Export a diagram whose own block defines a dark palette with only a matching canvas color.
+Do not pass `--theme` or `--configFile`; they compete with the diagram's own configuration:
 
 ```bash
 mmdc \
-  --input architecture/architecture.md \
-  --output exports/architecture-github-dark.md \
+  --input diagram.md \
+  --output exports/diagram-dark.md \
   --artefacts exports \
   --outputFormat png \
-  --configFile mermaid-github-dark.json \
   --scale 2 \
-  --backgroundColor '#0d1117'
+  --backgroundColor '#0b1120'
 ```
 
-The expected image is `exports/architecture-github-dark-1.png`. Treat the palette as a
+The expected image is `exports/diagram-dark-1.png`. Treat the palette as a
 controlled approximation rather than a promise of pixel-identical VS Code output. Font
 availability, emoji fonts, Mermaid releases, and renderer-specific CSS can still change spacing
 and glyph appearance.
