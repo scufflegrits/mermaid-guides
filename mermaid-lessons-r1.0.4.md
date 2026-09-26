@@ -745,27 +745,32 @@ Keep the legend short, but explain what would otherwise be ambiguous:
 
 ## Styling conventions used in this project
 
-Carried over from `Architecture-L2TPv3.mmd` and reused for the CDP-derived
-diagrams:
+New diagrams use the class names from the
+[naming conventions](mermaid-best-practices.md#naming). The CDP-derived diagrams in
+`architecture/` predate those conventions and still use older names; see
+[older class names](mermaid-best-practices.md#older-class-names) when editing them.
+Their palette, expressed with the current names:
 
 ```
-classDef confirmed fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#111
-classDef host      fill:#eef4ff,stroke:#496a9f,stroke-width:1px,color:#111
-classDef pending   fill:#fff8e1,stroke:#ef6c00,stroke-width:2px,stroke-dasharray:6 4,color:#111
+classDef nodeNetwork fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#111;
+classDef nodeServer fill:#eef4ff,stroke:#496a9f,stroke-width:1px,color:#111;
+classDef statePending stroke-dasharray:6 4;
+classDef edgeEncrypted stroke:#c62828,stroke-width:4px;
+classDef edgeIpsecTunnel stroke:#c62828,stroke-width:2.5px,stroke-dasharray:6 4;
 ```
 
-- `confirmed` (green): originally used for CDP-observed switches. In r1.1.3 it
-  also styles network devices and WAN representations; the name alone is not
-  proof that every device, address, or tunnel has been verified.
-- `host` (blue): servers/hosts, visually distinct from network switches.
-- `pending` (amber, dashed): available for planned/TBD items; not currently
-  applied in r1.1.3.
-- `network` (green): network nodes in the overview and VPN view.
-- `encryptedPath` (red, 4px): IPsec-protected traffic connections in all views.
-- `ipsecTunnel` (red, dashed, 2.5px): logical IPsec relationship in the VPN view.
+- `nodeNetwork` (green): switches, network devices, and WAN representations. The
+  older `confirmed` name implied that each device had been verified; the role
+  name does not, so show verification separately if it matters.
+- `nodeServer` (blue): servers and hosts, visually distinct from network devices.
+- `statePending` (dashed border): planned or TBD items, combined with a role class.
+  The older `pending` class also set an amber fill and text color; the status class
+  now changes only the border pattern. Not currently applied in r1.1.3.
+- `edgeEncrypted` (red, 4px): IPsec-protected traffic connections in all views.
+- `edgeIpsecTunnel` (red, dashed, 2.5px): logical IPsec relationship in the VPN view.
 
-Choose class names that describe their actual use. Keep device role and
-verification status distinct when both need to be shown.
+Keep device role and verification status in separate classes when both need to
+be shown.
 
 ## Verifying edge styling
 

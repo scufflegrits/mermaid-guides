@@ -131,6 +131,7 @@ rename is part of the change; when it is, use these equivalents.
 | --- | --- | --- |
 | `host` | `nodeServer` | |
 | `network` | `nodeNetwork` | |
+| `note` | `nodeNote` | Used for legend and annotation nodes |
 | `pending` | `statePending` plus a role class | The older class also set fill and text colors |
 | `confirmed` | A role class, plus a status class only if verification is shown | The older class mixed device role with verification status |
 | `encryptedPath` | `edgeEncrypted` | |

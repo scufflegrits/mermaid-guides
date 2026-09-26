@@ -89,9 +89,9 @@ Place Mermaid source in a fenced code block whose language is `mermaid`:
 ````markdown
 ```mermaid
 flowchart LR
-    USER["Administrator"] --> SW["Access Switch"]
-    SW --> FW["Firewall"]
-    FW --> WAN(("WAN"))
+    SITE_A_ADMIN_01["Administrator"] --> SITE_A_SW_01["Access Switch"]
+    SITE_A_SW_01 --> SITE_A_FW_01["Firewall"]
+    SITE_A_FW_01 --> WAN_CARRIER(("WAN"))
 ```
 ````
 
@@ -99,19 +99,20 @@ Rendered result:
 
 ```mermaid
 flowchart LR
-    USER["Administrator"] --> SW["Access Switch"]
-    SW --> FW["Firewall"]
-    FW --> WAN(("WAN"))
+    SITE_A_ADMIN_01["Administrator"] --> SITE_A_SW_01["Access Switch"]
+    SITE_A_SW_01 --> SITE_A_FW_01["Firewall"]
+    SITE_A_FW_01 --> WAN_CARRIER(("WAN"))
 ```
 
 In this source:
 
 - `flowchart LR` selects a flowchart laid out from left to right.
-- `USER`, `SW`, `FW`, and `WAN` are stable node IDs used by later relationships.
-- Text inside brackets is the displayed label; the doubled parentheses around `WAN` select a
-  circular shape.
+- `SITE_A_ADMIN_01`, `SITE_A_SW_01`, `SITE_A_FW_01`, and `WAN_CARRIER` are stable node IDs used
+  by later relationships.
+- Text inside brackets is the displayed label; the doubled parentheses around `WAN_CARRIER` select
+  a circular shape.
 - `-->` creates a directional connection. After a node is declared, later connections can refer to
-  its ID alone, as `SW` and `FW` do here.
+  its ID alone, as `SITE_A_SW_01` and `SITE_A_FW_01` do here.
 
 The source describes relationships. Mermaid calculates the final positions.
 
@@ -142,43 +143,28 @@ Every node has an ID used by Mermaid source and an optional displayed label:
 
 ```mermaid
 flowchart LR
-    ASW["Cisco 9200"]
-    ARTR["Cisco ISR4321"]
-    ASW <--> ARTR
+    SITE_A_SW_01["Cisco 9200"]
+    SITE_A_RTR_01["Cisco ISR4321"]
+    SITE_A_SW_01 <--> SITE_A_RTR_01
 ```
 
 In this example:
 
-- `ASW` and `ARTR` are stable internal IDs.
+- `SITE_A_SW_01` and `SITE_A_RTR_01` are stable internal IDs.
 - `Cisco 9200` and `Cisco ISR4321` are the displayed labels.
-
-Use short, meaningful IDs without spaces. Good conventions include:
-
-- A site prefix: `A_SW`, `B_FW`, `DC_RTR`
-- A role suffix: `ASW`, `ARTR`, `BFW`
-- Numbered repeated devices: `RADIO1`, `RADIO2`, `RADIO3`
 
 Changing a displayed label does not require changing every link that references the node.
 
-Mermaid does not provide predefined IDs for network devices; you choose them. The following
-reference is a suggested convention for keeping IDs short and understandable:
+Mermaid does not provide predefined IDs for network devices; you choose them. This collection
+uses uppercase words separated by underscores, in the order scope, role, then number:
+`SITE_A_SW_01`, `SITE_B_FW_01`, `WAN_CARRIER`. Subgraph IDs start with `SG_`. The
+[naming conventions](mermaid-best-practices.md#naming) give the full scheme, including edge and
+class names.
 
-| ID or pattern | Meaning | Example displayed device |
-|---|---|---|
-| `A_SW` or `ASW` | Site A switch | Cisco Catalyst 9200 |
-| `A_RTR` or `ARTR` | Site A router | Cisco ISR4321 |
-| `A_FW` or `AFW` | Site A firewall | Palo Alto PA-440 |
-| `B_SW` or `BSW` | Site B switch | Access switch |
-| `B_RTR` or `BRTR` | Site B router | Branch router |
-| `B_FW` or `BFW` | Site B firewall | Branch firewall |
-| `DC_RTR` | Data-center router | Core router |
-| `WAN` | WAN or Internet cloud | Internet |
-| `RADIO1`, `RADIO2` | Numbered instances of a repeated device | Radio 1, Radio 2 |
-
-Choose either the underscore form (`A_SW`) or compact form (`ASW`) and use it consistently. Avoid
-IDs that can be confused with product-family names. For example, Cisco uses `ASR` for Aggregation
-Services Router, so `A_RTR` is clearer when you mean “Site A router.” IDs must be unique within a
-diagram and should remain stable even if the displayed device name changes.
+Spell out a role rather than using a bare abbreviation that can be confused with a product
+family. For example, Cisco uses `ASR` for Aggregation Services Router, so `SITE_A_RTR_01` is
+clearer than `ASR` when you mean "Site A router." IDs must be unique within a diagram and should
+remain stable even if the displayed device name changes.
 
 ### Useful node shapes
 
@@ -200,7 +186,7 @@ sites too. Shape should communicate meaning rather than decoration.
 Recent Mermaid releases include an expanded `cloud` shape:
 
 ```text
-WAN@{ shape: cloud, label: "WAN" }
+WAN_CARRIER@{ shape: cloud, label: "WAN" }
 ```
 
 Before using newer syntax, verify that every target renderer supports the required Mermaid
@@ -214,10 +200,10 @@ the `%%` through the end of that line:
 ```mermaid
 flowchart LR
     %% User traffic enters through the access switch.
-    USER["Administrator"] --> SW["Access Switch"]
+    SITE_A_ADMIN_01["Administrator"] --> SITE_A_SW_01["Access Switch"]
 
     %% Keep the firewall in the path even if its displayed label changes.
-    SW --> FW["Firewall"]
+    SITE_A_SW_01 --> SITE_A_FW_01["Firewall"]
 ```
 
 Use comments to record intent, assumptions, or maintenance notes that help someone edit the source.
@@ -231,33 +217,33 @@ boundary:
 
 ```mermaid
 flowchart TD
-    subgraph SITE_A["Site A"]
-        SW["Access Switch"]
-        RTR["Router"]
-        SW <--> RTR
+    subgraph SG_SITE_A["Site A"]
+        SITE_A_SW_01["Access Switch"]
+        SITE_A_RTR_01["Router"]
+        SITE_A_SW_01 <--> SITE_A_RTR_01
     end
 ```
 
 Give the subgraph an explicit ID and title:
 
 ```text
-subgraph SITE_A["Site A"]
+subgraph SG_SITE_A["Site A"]
 ```
 
-The ID `SITE_A` can be referenced by styles or external links. The text `Site A` is what readers
+The ID `SG_SITE_A` can be referenced by styles or external links. The text `Site A` is what readers
 see.
 
 A subgraph can have its own direction:
 
 ```mermaid
 flowchart LR
-    subgraph SITE_B["Site B"]
+    subgraph SG_SITE_B["Site B"]
         direction TB
-        WAN_IF["WAN Interface"]
-        FW["Firewall"]
-        SW["Access Switch"]
-        WAN_IF <--> FW
-        FW <--> SW
+        SITE_B_WAN_IF_01["WAN Interface"]
+        SITE_B_FW_01["Firewall"]
+        SITE_B_SW_01["Access Switch"]
+        SITE_B_WAN_IF_01 <--> SITE_B_FW_01
+        SITE_B_FW_01 <--> SITE_B_SW_01
     end
 ```
 
@@ -286,8 +272,8 @@ Put a label between pipe characters:
 
 ```mermaid
 flowchart LR
-    RADIO1["Radio 1"] <-->|"VLAN101"| SW["Cisco 9200"]
-    SW <-->|"Access VLAN 12"| RTR["Cisco ISR4321"]
+    SITE_A_RADIO_01["Radio 1"] <-->|"VLAN101"| SITE_A_SW_01["Cisco 9200"]
+    SITE_A_SW_01 <-->|"Access VLAN 12"| SITE_A_RTR_01["Cisco ISR4321"]
 ```
 
 Useful connection labels include:
@@ -309,7 +295,7 @@ between backticks inside the quoted node or edge label:
 
 ```mermaid
 flowchart LR
-    SW["`Cisco 9200
+    SITE_A_SW_01["`Cisco 9200
 Gi1/0/21: access VLAN 12`"] <-->|"`PT transit subnet
 12.12.12.0/29`"| RTR["`Gi0/1/1: access VLAN 12
 Cisco ISR4321`"]
@@ -318,7 +304,7 @@ Cisco ISR4321`"]
 Markdown Strings also support emphasis:
 
 ```text
-NODE["`**Firewall**
+SITE_A_FW_01["`**Firewall**
 Management: 10.31.31.10`"]
 ```
 
@@ -334,7 +320,7 @@ To preserve only the line breaks written in the source, disable Markdown auto-wr
 ```mermaid
 %%{init: {"markdownAutoWrap": false, "flowchart": {"wrappingWidth": 420}}}%%
 flowchart LR
-    SW["Cisco 9200"] <-->|"`Physical connection : Ethernet access VLAN 12
+    SITE_A_SW_01["Cisco 9200"] <-->|"`Physical connection : Ethernet access VLAN 12
 PT transit subnet : 12.12.12.0/29`"| RTR["Cisco ISR4321"]
 ```
 
@@ -349,14 +335,14 @@ Show a VLAN on the link when it identifies the Layer-2 relationship:
 
 ```mermaid
 flowchart TD
-    RADIO["📻 Radio"] <-->|"VLAN101"| SW["Access Switch"]
+    SITE_A_RADIO_01["📻 Radio"] <-->|"VLAN101"| SITE_A_SW_01["Access Switch"]
 ```
 
 Show a subnet inside a node when it describes an interface or routed boundary:
 
 ```mermaid
 flowchart TD
-    WAN_IF["`CT / WAN Interface
+    SITE_A_WAN_IF_01["`CT / WAN Interface
 IP: 199.209.146.182
 Subnet: 255.255.255.240
 Gateway: 199.209.146.177`"]
@@ -376,15 +362,15 @@ the VPN:
 
 ```mermaid
 flowchart LR
-    subgraph SITE_A["Site A"]
-        V101["VLAN101"] --> ASW["`**Cisco C9200L**
+    subgraph SG_SITE_A["Site A"]
+        SITE_A_VLAN_101["VLAN101"] --> SITE_A_SW_01["`**Cisco C9200L**
 VLAN gateways / inter-VLAN routing`"]
-        V102["VLAN102"] --> ASW
-        V103["VLAN103"] --> ASW
-        ASW <-->|"`Access VLAN 12
+        SITE_A_VLAN_102["VLAN102"] --> SITE_A_SW_01
+        SITE_A_VLAN_103["VLAN103"] --> SITE_A_SW_01
+        SITE_A_SW_01 <-->|"`Access VLAN 12
 12.12.12.0/29`"| ISR["ISR4321"]
     end
-    ISR <-->|"Routed IPsec VTI"| REMOTE["Site B routed subnets"]
+    SITE_A_RTR_01 <-->|"Routed IPsec VTI"| SITE_B_SUBNETS["Site B routed subnets"]
 ```
 
 In this pattern:
@@ -407,7 +393,7 @@ easier to read:
 
 ```mermaid
 flowchart TD
-    SW["`**Cisco C9200L-24T-4G**
+    SITE_A_SW_01["`**Cisco C9200L-24T-4G**
 Vlan12: 12.12.12.6/29
 Gi1/0/21: access VLAN 12`"] <-->|"PT transit subnet: 12.12.12.0/29"| RTR["`Gi0/1/1: access VLAN 12
 **Cisco ISR4321**
@@ -424,15 +410,15 @@ A simple circle with a cloud character is widely portable:
 
 ```mermaid
 flowchart LR
-    A["Site A WAN"] <--> WAN(("☁")) <--> B["Site B WAN"]
+    SITE_A_WAN_IF_01["Site A WAN"] <--> WAN_CARRIER(("☁")) <--> SITE_B_WAN_IF_01["Site B WAN"]
 ```
 
 Label the tunnel on its connection:
 
 ```mermaid
 flowchart LR
-    A["ISR4321"] <-->|"IPsec tunnel: routed L3 VTI"| WAN(("☁"))
-    WAN <-->|"IPsec tunnel: routed L3 VTI"| B["PA-440"]
+    SITE_A_RTR_01["ISR4321"] <-->|"IPsec tunnel: routed L3 VTI"| WAN_CARRIER(("☁"))
+    WAN_CARRIER <-->|"IPsec tunnel: routed L3 VTI"| SITE_B_FW_01["PA-440"]
 ```
 
 Do not imply that the cloud is a device unless it represents an actual service or routed domain.
@@ -444,18 +430,18 @@ Use numbered IDs and labels for repeated endpoints:
 
 ```mermaid
 flowchart TD
-    R1["`📻
+    SITE_A_RADIO_01["`📻
 Radio 1`"] <-->|"VLAN101"| SW["Access Switch"]
-    R2["`📻
-Radio 2`"] <-->|"VLAN102"| SW
-    R3["`📻
-Radio 3`"] <-->|"VLAN103"| SW
+    SITE_A_RADIO_02["`📻
+Radio 2`"] <-->|"VLAN102"| SITE_A_SW_01
+    SITE_A_RADIO_03["`📻
+Radio 3`"] <-->|"VLAN103"| SITE_A_SW_01
 ```
 
 If dozens of identical endpoints exist, show a representative group instead of every device:
 
 ```text
-RADIOS["Radio endpoints (x24)"]
+SITE_A_RADIO_GROUP["Radio endpoints (x24)"]
 ```
 
 ## Layout and spacing
@@ -466,9 +452,9 @@ manual HTML offsets:
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 60, "subGraphTitleMargin": {"top": 0, "bottom": 20}}}}%%
 flowchart TD
-    subgraph SITE["Site"]
-        A["Endpoint A"] --> SW["Switch"]
-        B["Endpoint B"] --> SW
+    subgraph SG_SITE_A["Site"]
+        SITE_A_ENDPOINT_01["Endpoint A"] --> SITE_A_SW_01["Switch"]
+        SITE_A_ENDPOINT_02["Endpoint B"] --> SITE_A_SW_01
     end
 ```
 
@@ -495,7 +481,7 @@ Key flowchart settings:
   }
 }}%%
 flowchart LR
-    A["Site A"] <-->|"`IPsec Tunnel : Routed L3 VTI`"| B["Site B"]
+    SITE_A["Site A"] <-->|"`IPsec Tunnel : Routed L3 VTI`"| SITE_B["Site B"]
 ```
 
 Use `markdownAutoWrap: false` when manually controlled line breaks are more important than a
@@ -522,22 +508,22 @@ character `│` to separate the sections visually:
 
 ```mermaid
 flowchart TD
-    ASW["Cisco C9200"] <-->|"`Cisco C9200 Gi1/0/21 : Access VLAN 12
+    SITE_A_SW_01["Cisco C9200"] <-->|"`Cisco C9200 Gi1/0/21 : Access VLAN 12
 │
 PT Transit Subnet : 12.12.12.0/29
 │
-Cisco ISR4321 Gi0/1/1 : Access VLAN 12`"| ARTR["Cisco ISR4321"]
+Cisco ISR4321 Gi0/1/1 : Access VLAN 12`"| SITE_A_RTR_01["Cisco ISR4321"]
 ```
 
 For a dedicated management connection:
 
 ```mermaid
 flowchart TD
-    ASW["Cisco C9200"] <-->|"`Cisco C9200 Gi1/0/13 : Access VLAN 31
+    SITE_A_SW_01["Cisco C9200"] <-->|"`Cisco C9200 Gi1/0/13 : Access VLAN 31
 │
 Management Network : 10.31.31.0/24
 │
-Cisco ISR4321 GE MGMT / GigabitEthernet0`"| ARTR["Cisco ISR4321"]
+Cisco ISR4321 GE MGMT / GigabitEthernet0`"| SITE_A_RTR_01["Cisco ISR4321"]
 ```
 
 Use the Unicode box-drawing character `│` (U+2502). Unlike the ordinary pipe (`|`), it will not
@@ -570,45 +556,46 @@ renderer.
 
 ## Styling
 
-Use `classDef NAME property:value,...` to define a reusable node style. Assign it inline with
-`:::NAME` or afterward with `class NODE1,NODE2 NAME`:
+Use `classDef NAME property:value,...;` to define a reusable style. Assign it inline with
+`:::NAME` or afterward with `class ID1,ID2 NAME;`:
 
 ```mermaid
 flowchart LR
-    classDef network fill:#e8f1ff,stroke:#2457a6,color:#111
-    classDef pending fill:#fff8e1,stroke:#ef6c00,stroke-width:2px,stroke-dasharray:6 4,color:#111
+    SITE_A_SW_01["Access Switch"] edge_site_a_sw_fw_data@--> SITE_A_FW_01["Firewall - TBD"]
 
-    SW["Access Switch"]:::network sw_fw@--> FW["Firewall"]
-    class FW network,pending
-    classDef connection stroke:#2457a6,stroke-width:2px
-    class sw_fw connection
+    classDef nodeNetwork fill:#e8f1ff,stroke:#2457a6,color:#111111,stroke-width:2px;
+    classDef statePending stroke-dasharray:6 4;
+    classDef edgeData stroke:#2457a6,stroke-width:2px;
+
+    class SITE_A_SW_01,SITE_A_FW_01 nodeNetwork;
+    class SITE_A_FW_01 statePending;
+    class edge_site_a_sw_fw_data edgeData;
 ```
 
-The same class can be assigned to several nodes separately from their declarations:
+A node can carry a role class and a status class. Here `nodeNetwork` sets fill, border, and text
+colors, while `statePending` adds only a dashed border, so neither class overrides the other. When
+two classes do set the same property, the later class can win; avoid that overlap rather than
+depending on it. Keep `TBD` or a similar word in the label so status does not depend on the border
+alone.
 
-```text
-class SW,RTR network
-class FW network,pending
-```
-
-When a node has multiple classes, later classes can override properties set by earlier classes.
 `classDef` can style nodes and named edges. For a connection that needs special styling,
-prefer an edge ID such as `sw_fw@` and a class assignment: adding unrelated edges will not
-retarget its style. Use `linkStyle default` for styling shared by all links. Numeric
+give it an edge ID such as `edge_site_a_sw_fw_data@` and assign a class: adding unrelated edges
+will not retarget its style. Use `linkStyle default` for styling shared by all links. Numeric
 `linkStyle` indexes remain an option for older renderers, but they change when edge order changes.
 Named edges depend on the Mermaid version in the viewer; this example was rendered with
-CLI 12.0.0. See [the named-edge lesson](mermaid-lessons-r1.0.4.md#named-edge-ids-and-styling-classes)
-and the [official syntax reference](https://mermaid.js.org/syntax/flowchart.html#attaching-an-id-to-edges).
+CLI 12.0.0. See [the named-edge lesson](mermaid-lessons-r1.0.4.md#named-edge-ids-and-styling-classes),
+the [class naming conventions](mermaid-best-practices.md#naming), and the
+[official syntax reference](https://mermaid.js.org/syntax/flowchart.html#attaching-an-id-to-edges).
 
 Use `style` for a one-off node:
 
 ```text
-style WAN font-size:48px
+style WAN_CARRIER font-size:48px
 ```
 
-The primary architecture uses `confirmed`, `pending`, and `note` classes. Pending nodes combine an
-orange color with a dashed border, while their labels retain explicit `TBD` text, so status does
-not depend on color alone.
+The primary architecture predates these conventions and still uses the older `confirmed`,
+`pending`, and `note` classes; see [older class names](mermaid-best-practices.md#older-class-names)
+for their current equivalents.
 
 Keep styling restrained. Architecture diagrams should remain understandable in light and dark
 themes and when printed in grayscale. Labels, border patterns, and topology should carry the
@@ -625,6 +612,7 @@ for readiness. These are diagram roles, not a report of current runtime status.
 ```mermaid
 %%{init: {
   "theme": "base",
+  "layout": "elk",
   "themeVariables": {
     "darkMode": true,
     "background": "#0b1120",
@@ -642,21 +630,21 @@ for readiness. These are diagram roles, not a report of current runtime status.
   }
 }}%%
 flowchart TD
-    INIT["core/init.sh"] --> ENV["core/env.sh"]
-    ENV --> LIBS["Shared libraries<br/>UI, logging, sudo, command checks, backup"]
-    LIBS --> MODULES["modules/*.sh"] --> TOOLS["tools/*.sh"]
-    TOOLS --> READY["Functions ready in the shell"]
+    CORE_INIT["core/init.sh"] --> CORE_ENV["core/env.sh"]
+    CORE_ENV --> SHARED_LIBS["Shared libraries<br/>UI, logging, sudo, command checks, backup"]
+    SHARED_LIBS --> MODULE_SCRIPTS["modules/*.sh"] --> TOOL_SCRIPTS["tools/*.sh"]
+    TOOL_SCRIPTS --> SHELL_READY["Functions ready in the shell"]
 
     %% Central palette; text remains readable on each dark fill.
-    classDef startup fill:#12313d,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
-    classDef library fill:#29213f,stroke:#a78bfa,color:#f5f3ff,stroke-width:1.5px;
-    classDef capability fill:#113832,stroke:#2dd4bf,color:#f0fdfa,stroke-width:2px;
-    classDef ready fill:#173524,stroke:#4ade80,color:#f0fdf4,stroke-width:2px;
+    classDef nodeStartup fill:#12313d,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
+    classDef nodeLibrary fill:#29213f,stroke:#a78bfa,color:#f5f3ff,stroke-width:1.5px;
+    classDef nodeCapability fill:#113832,stroke:#2dd4bf,color:#f0fdfa,stroke-width:2px;
+    classDef nodeReady fill:#173524,stroke:#4ade80,color:#f0fdf4,stroke-width:2px;
 
-    class INIT,ENV startup;
-    class LIBS library;
-    class MODULES,TOOLS capability;
-    class READY ready;
+    class CORE_INIT,CORE_ENV nodeStartup;
+    class SHARED_LIBS nodeLibrary;
+    class MODULE_SCRIPTS,TOOL_SCRIPTS nodeCapability;
+    class SHELL_READY nodeReady;
 ```
 
 Check every node has the intended class and every assigned class is defined.
@@ -705,7 +693,7 @@ Markdown previewers display the markup literally instead of interpreting it. Mer
 Strings support bold text in subgraph labels and are the portable replacement:
 
 ```text
-subgraph SITE_A["`**Site A**`"]
+subgraph SG_SITE_A["`**Site A**`"]
 ```
 
 Mermaid controls the title's placement. Accept its calculated alignment instead of using a
@@ -721,11 +709,11 @@ versions of one diagram.
 
 ```mermaid
 flowchart LR
-    subgraph SITE_A["`**Site A**`"]
-        A["Site A infrastructure"]
+    subgraph SG_SITE_A["`**Site A**`"]
+        SITE_A_INFRA["Site A infrastructure"]
     end
-    subgraph SITE_B["`**Site B**`"]
-        B["Site B infrastructure"]
+    subgraph SG_SITE_B["`**Site B**`"]
+        SITE_B_INFRA["Site B infrastructure"]
     end
 ```
 
@@ -733,8 +721,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    ACT["Site A WAN Interface"] <-->|"Routed L3 IPsec"| WAN(("☁"))
-    WAN <-->|"Routed L3 IPsec"| BCT["Site B WAN Interface"]
+    SITE_A_WAN_IF_01["Site A WAN Interface"] <-->|"Routed L3 IPsec"| WAN_CARRIER(("☁"))
+    WAN_CARRIER <-->|"Routed L3 IPsec"| SITE_B_WAN_IF_01["Site B WAN Interface"]
 ```
 
 Connect the cloud to the actual WAN-interface nodes when the tunnel terminates on those devices.
@@ -744,18 +732,18 @@ Connecting to a site subgraph instead communicates only that the path reaches th
 
 ```mermaid
 flowchart TD
-    RADIO["📻 Radio"] <--> SW["Access Switch"]
-    SW <--> RTR["Router or Firewall"]
-    RTR <--> WAN_IF["WAN Interface"]
+    SITE_A_RADIO_01["📻 Radio"] <--> SITE_A_SW_01["Access Switch"]
+    SITE_A_SW_01 <--> SITE_A_RTR_01["Router or Firewall"]
+    SITE_A_RTR_01 <--> SITE_A_WAN_IF_01["WAN Interface"]
 ```
 
 ### 4. Add operational annotations
 
 ```mermaid
 flowchart TD
-    RADIO["📻 Radio"] <-->|"VLAN101"| SW["Cisco 9200"]
-    SW <-->|"`Access VLAN 12
-PT transit: 12.12.12.0/29`"| RTR["Cisco ISR4321"]
+    SITE_A_RADIO_01["📻 Radio"] <-->|"VLAN101"| SITE_A_SW_01["Cisco 9200"]
+    SITE_A_SW_01 <-->|"`Access VLAN 12
+PT transit: 12.12.12.0/29`"| SITE_A_RTR_01["Cisco ISR4321"]
 ```
 
 ### 5. Add prose that explains behavior
@@ -776,40 +764,29 @@ implementation steps.
 
 ## Reusable templates
 
+These skeletons follow the [naming conventions](mermaid-best-practices.md#naming) and set the
+ELK layout explicitly. Add classes, a legend, and a palette as described in the conventions guide
+before sharing a finished diagram.
+
 ### Two-site network
 
-````markdown
-```mermaid
-flowchart LR
-    subgraph SITE_A["Site A"]
-        A_USERS["Users"] <--> A_SW["Access Switch"]
-        A_SW <--> A_EDGE["Edge Router"]
-    end
-
-    WAN(("WAN"))
-
-    subgraph SITE_B["Site B"]
-        B_EDGE["Firewall"] <--> B_SW["Access Switch"]
-        B_SW <--> B_USERS["Users"]
-    end
-
-    A_EDGE <-->|"IPsec"| WAN
-    WAN <-->|"IPsec"| B_EDGE
-```
-````
+Use the [starter template](mermaid-best-practices.md#starter-template) in the conventions guide.
+It shows two sites, a carrier, a management path, a planned component, and a complete dark
+palette with role and status classes.
 
 ### Service dependency diagram
 
 ````markdown
 ```mermaid
+%%{init: {"layout": "elk"}}%%
 flowchart LR
-    USERS["Users"] --> LB["Load Balancer"]
-    LB --> APP1["Application 1"]
-    LB --> APP2["Application 2"]
-    APP1 --> DB[("Database")]
-    APP2 --> DB
-    APP1 -.-> MON["Monitoring"]
-    APP2 -.-> MON
+    SVC_USERS["Users"] --> SVC_LB_01["Load Balancer"]
+    SVC_LB_01 --> SVC_APP_01["Application 1"]
+    SVC_LB_01 --> SVC_APP_02["Application 2"]
+    SVC_APP_01 --> SVC_DB_01[("Database")]
+    SVC_APP_02 --> SVC_DB_01
+    SVC_APP_01 -.-> SVC_MON_01["Monitoring"]
+    SVC_APP_02 -.-> SVC_MON_01
 ```
 ````
 
@@ -817,13 +794,14 @@ flowchart LR
 
 ````markdown
 ```mermaid
+%%{init: {"layout": "elk"}}%%
 flowchart TD
-    ADMIN["Administrator"] --> JUMP["Jump Host"]
-    JUMP -->|"SSH"| RTR["Router"]
-    JUMP -->|"HTTPS"| FW["Firewall"]
-    JUMP -->|"SSH / WinRM"| SERVERS["Servers"]
-    RTR -.->|"Syslog / SNMP"| NMS["Monitoring"]
-    FW -.->|"Syslog / API"| NMS
+    MGMT_ADMIN_01["Administrator"] --> MGMT_JUMP_01["Jump Host"]
+    MGMT_JUMP_01 -->|"SSH"| SITE_A_RTR_01["Router"]
+    MGMT_JUMP_01 -->|"HTTPS"| SITE_A_FW_01["Firewall"]
+    MGMT_JUMP_01 -->|"SSH / WinRM"| SITE_A_SERVERS["Servers"]
+    SITE_A_RTR_01 -.->|"Syslog / SNMP"| MGMT_NMS_01["Monitoring"]
+    SITE_A_FW_01 -.->|"Syslog / API"| MGMT_NMS_01
 ```
 ````
 
@@ -973,8 +951,8 @@ a new standalone diagram. A minimal standalone file looks like this:
 
 ```text
 flowchart TD
-    SITE_A["Site A"] <--> WAN(("WAN"))
-    WAN <--> SITE_B["Site B"]
+    SITE_A["Site A"] <--> WAN_CARRIER(("WAN"))
+    WAN_CARRIER <--> SITE_B["Site B"]
 ```
 
 Export it as SVG:
@@ -1347,7 +1325,7 @@ A --- B                              Plain line
 A -.-> B                             Dotted arrow
 A <-->|"VLAN101"| B                 Labeled double-ended arrow
 
-subgraph SITE["Site"]               Begin boundary
+subgraph SG_SITE["Site"]               Begin boundary
     direction TB                     Set preferred internal direction
     A --> B
 end                                  End boundary
@@ -1355,8 +1333,9 @@ end                                  End boundary
 NODE["`Line 1
 Line 2`"]                            Native multiline Markdown String
 
-classDef network fill:#eef,stroke:#448 Define reusable node style
-class NODE network                    Assign a class
+A edge_a_b_data@--> B                Named edge, for styling by class
+classDef nodeNetwork fill:#eef,stroke:#448; Define reusable node style
+class NODE nodeNetwork;               Assign a class
 style NODE font-weight:bold          Apply one-off style
 ```
 
