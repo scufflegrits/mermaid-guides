@@ -85,44 +85,52 @@ This is the format for one league. The AL and NL each run an identical bracket, 
 }}%%
 flowchart LR
 
-  %% Seeds: purple = division winners, teal = wild cards.
-  %% Order is chosen so each seed sits next to its opponent.
-  subgraph SG_SEEDS["Seeds"]
-    SEED_01["Seed 1<br/>Division winner"]:::nodeDivisionWinner
-    SEED_04["Seed 4<br/>Wild card"]:::nodeWildCard
-    SEED_05["Seed 5<br/>Wild card"]:::nodeWildCard
-    SEED_02["Seed 2<br/>Division winner"]:::nodeDivisionWinner
-    SEED_03["Seed 3<br/>Division winner"]:::nodeDivisionWinner
-    SEED_06["Seed 6<br/>Wild card"]:::nodeWildCard
+  %% SG_BRACKET: invisible white wrapper around the whole
+  %% bracket. Its label is a single space so no title shows.
+  %% The white fill keeps the space between groups (and the
+  %% gray connecting lines) readable on a dark page.
+  subgraph SG_BRACKET[" "]
+    direction LR
+
+    %% Seeds: purple = division winners, teal = wild cards.
+    %% Order is chosen so each seed sits next to its opponent.
+    subgraph SG_SEEDS["Seeds"]
+      SEED_01["Seed 1<br/>Division winner"]:::nodeDivisionWinner
+      SEED_04["Seed 4<br/>Wild card"]:::nodeWildCard
+      SEED_05["Seed 5<br/>Wild card"]:::nodeWildCard
+      SEED_02["Seed 2<br/>Division winner"]:::nodeDivisionWinner
+      SEED_03["Seed 3<br/>Division winner"]:::nodeDivisionWinner
+      SEED_06["Seed 6<br/>Wild card"]:::nodeWildCard
+    end
+
+    %% Round 1: seeds 3-6 play; seeds 1 and 2 have a bye.
+    subgraph SG_WILD_CARD_SERIES["Wild Card Series"]
+      WILD_CARD_04_05["4 hosts 5<br/>Best of 3"]:::nodeWildCardSeries
+      WILD_CARD_03_06["3 hosts 6<br/>Best of 3"]:::nodeWildCardSeries
+    end
+
+    %% Round 2: fixed bracket, no reseeding.
+    subgraph SG_DIVISION_SERIES["Division Series"]
+      DIVISION_SERIES_01["1 vs 4/5 winner<br/>Best of 5"]:::nodeDivisionSeries
+      DIVISION_SERIES_02["2 vs 3/6 winner<br/>Best of 5"]:::nodeDivisionSeries
+    end
+
+    %% Round 3: the pennant.
+    LEAGUE_CHAMPIONSHIP["League Championship<br/>Best of 7"]:::nodeLeagueChampionship
+
+    %% Round 4: against the other league's champion.
+    WORLD_SERIES["World Series<br/>Best of 7<br/>vs other league's champ"]:::nodeWorldSeries
+
+    %% Seeds 1 and 2 skip straight to the Division Series.
+    SEED_04 & SEED_05 --> WILD_CARD_04_05
+    SEED_03 & SEED_06 --> WILD_CARD_03_06
+    SEED_01 -- "bye" --> DIVISION_SERIES_01
+    WILD_CARD_04_05 --> DIVISION_SERIES_01
+    SEED_02 -- "bye" --> DIVISION_SERIES_02
+    WILD_CARD_03_06 --> DIVISION_SERIES_02
+    DIVISION_SERIES_01 & DIVISION_SERIES_02 --> LEAGUE_CHAMPIONSHIP
+    LEAGUE_CHAMPIONSHIP --> WORLD_SERIES
   end
-
-  %% Round 1: seeds 3-6 play; seeds 1 and 2 have a bye.
-  subgraph SG_WILD_CARD_SERIES["Wild Card Series"]
-    WILD_CARD_04_05["4 hosts 5<br/>Best of 3"]:::nodeWildCardSeries
-    WILD_CARD_03_06["3 hosts 6<br/>Best of 3"]:::nodeWildCardSeries
-  end
-
-  %% Round 2: fixed bracket, no reseeding.
-  subgraph SG_DIVISION_SERIES["Division Series"]
-    DIVISION_SERIES_01["1 vs 4/5 winner<br/>Best of 5"]:::nodeDivisionSeries
-    DIVISION_SERIES_02["2 vs 3/6 winner<br/>Best of 5"]:::nodeDivisionSeries
-  end
-
-  %% Round 3: the pennant.
-  LEAGUE_CHAMPIONSHIP["League Championship<br/>Best of 7"]:::nodeLeagueChampionship
-
-  %% Round 4: against the other league's champion.
-  WORLD_SERIES["World Series<br/>Best of 7<br/>vs other league's champ"]:::nodeWorldSeries
-
-  %% Seeds 1 and 2 skip straight to the Division Series.
-  SEED_04 & SEED_05 --> WILD_CARD_04_05
-  SEED_03 & SEED_06 --> WILD_CARD_03_06
-  SEED_01 -- "bye" --> DIVISION_SERIES_01
-  WILD_CARD_04_05 --> DIVISION_SERIES_01
-  SEED_02 -- "bye" --> DIVISION_SERIES_02
-  WILD_CARD_03_06 --> DIVISION_SERIES_02
-  DIVISION_SERIES_01 & DIVISION_SERIES_02 --> LEAGUE_CHAMPIONSHIP
-  LEAGUE_CHAMPIONSHIP --> WORLD_SERIES
 
   %% Styles (named CSS colors, same palette as the full diagram).
   classDef nodeDivisionWinner fill:lavender,stroke:slateblue,stroke-width:0.5px,color:darkslateblue
@@ -133,6 +141,9 @@ flowchart LR
   classDef nodeWorldSeries fill:cornsilk,stroke:darkgoldenrod,stroke-width:0.5px,color:saddlebrown
   classDef groupStage fill:white,stroke:silver,stroke-width:0.5px
   class SG_SEEDS,SG_WILD_CARD_SERIES,SG_DIVISION_SERIES groupStage
+  %% Invisible SG_BRACKET wrapper: white fill, no border.
+  classDef groupWrapper fill:white,stroke:none
+  class SG_BRACKET groupWrapper
 ```
 
 ## The 2026 field
@@ -206,6 +217,9 @@ This diagram follows each league from final standings through seeding and every 
 %%   dark page.
 %% - "flowchart" pins curved lines, Mermaid's default spacing
 %%   and HTML labels (needed for <b> and <br/>).
+%% - "wrappingWidth": 400 widens the point where node text
+%%   wraps (default 200), so each game line stays on one
+%%   row instead of turning series boxes tall and narrow.
 %% ----------------------------------------------------------
 %%{init: {
   "theme": "base",
@@ -226,7 +240,8 @@ This diagram follows each league from final standings through seeding and every 
     "curve": "basis",
     "nodeSpacing": 50,
     "rankSpacing": 50,
-    "htmlLabels": true
+    "htmlLabels": true,
+    "wrappingWidth": 400
   }
 }}%%
 
