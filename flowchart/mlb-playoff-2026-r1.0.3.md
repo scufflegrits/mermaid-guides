@@ -218,7 +218,10 @@ This diagram follows each league from final standings through seeding and every 
 %% (World Series: Hi = better regular-season record).
 %% After each game, also update the series status line
 %% (e.g. "TB leads 2-0") and, when a series ends, replace the
-%% matchup placeholder in the next round (e.g. "TB/NYY").
+%% matchup placeholder in the next round (e.g. "TB/NYY")
+%% and mark the eliminated team "out" in its seed node.
+%% Render after every edit; if the bracket stacks top to
+%% bottom, the "dagre" layout setting below was lost.
 %% ============================================================
 
 %% ----------------------------------------------------------
@@ -504,7 +507,7 @@ flowchart TB
 
 ## Updating this document
 
-Each game in the full bracket is a single line inside its series box. After a game, replace the scheduled line with the result (for example, change `G2 · Mon 10/5 · @TB` to `G2 · Mon 10/5 · TB 4-2`) and update the series status in both the diagram and the Division Series table. Remove unplayed "if necessary" games once a series ends. Replace the matchup placeholder in the next round (such as `TB/NYY`) with the advancing team. When the next-round matchup is set, replace `@Hi`/`@Lo` with the appropriate hosts. Update the snapshot cutoff at the top and the bracket's opening comment together; check dates against MLB if its schedule changes.
+Each game in the full bracket is a single line inside its series box. After a game, replace the scheduled line with the result (for example, change `G2 · Mon 10/5 · @TB` to `G2 · Mon 10/5 · TB 4-2`) and update the series status in both the diagram and the Division Series table. Remove unplayed "if necessary" games once a series ends. Replace the matchup placeholder in the next round (such as `TB/NYY`) with the advancing team. When the next-round matchup is set, replace `@Hi`/`@Lo` with the appropriate hosts. Mark an eliminated team "out" in its seed node. Update the snapshot cutoff at the top and the bracket's opening comment together; check dates against MLB if its schedule changes.
 
 ## Sources
 

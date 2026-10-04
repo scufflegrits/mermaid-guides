@@ -69,7 +69,7 @@ would silently switch engines if the setting were omitted.
 Exception: pin `"layout": "dagre"` when the diagram depends on a subgraph
 `direction`, such as a left-to-right bracket nested inside a top-to-bottom page.
 ELK ignores subgraph `direction` and lays the subgraph out in the diagram's overall
-direction; with `mmdc 12.0.0`, the [2026 MLB bracket](flowchart/mlb-playoff-2026-r1.0.2.md)
+direction; with `mmdc 12.0.0`, the [2026 MLB bracket](flowchart/mlb-playoff-2026-r1.0.3.md)
 stacked its rounds top to bottom under ELK. Explain the choice in a comment above the
 `%%{init}%%` block.
 
@@ -84,6 +84,13 @@ Keep multiline configuration readable. Add settings to solve a demonstrated
 problem, and record the intended renderer when relying on version-specific features.
 Use `%%` comments on their own lines to explain a layout constraint or unusual
 relationship. Comments should explain intent rather than repeat the syntax.
+Never leave a bare `%%` line: it can break parsing (see the
+[formatting lessons](mermaid-lessons-r1.0.6.md#known-bugs--hard-limitations)).
+Use `%% ---` as a separator instead.
+
+Mermaid now prefers YAML front matter (a `config:` block between `---` lines at
+the very top of the diagram) over `%%{init}%%`. The init directive still works,
+including on GitHub, so migrating existing diagrams is optional and low priority.
 
 ## Labels and relationships
 
@@ -294,11 +301,14 @@ To adapt the template:
 - Check that every class assignment names an existing element and defined class.
 - Recheck assignments after removing or renaming an edge or node.
 - Verify arrows, labels, and legends describe the real workflow or topology.
+- Check for bare `%%` comment lines: `grep -nE '^\s*%%\s*$' file.md` prints nothing.
 - Render in the target viewer and inspect wrapping, containment, arrowheads, and contrast.
+- For a diagram that may be read on a dark page, export with `-b transparent` and
+  check the PNG composited over a dark color.
 - Confirm styles and `themeCSS` rules in the rendered SVG rather than by eye; see
   [verifying a render](#verify-a-render).
 
-See the [formatting lessons](mermaid-lessons-r1.0.5.md) for observed layout gotchas
+See the [formatting lessons](mermaid-lessons-r1.0.6.md) for observed layout gotchas
 and the [authoring reference](mermaid-reference.md) for fuller syntax examples.
 Official references: [flowchart syntax, IDs, and classes](https://mermaid.js.org/syntax/flowchart.html)
 and [theme configuration](https://mermaid.js.org/config/theming.html).
@@ -308,7 +318,7 @@ and [theme configuration](https://mermaid.js.org/config/theming.html).
 ### Rename an ID
 
 A plain find-and-replace can rewrite label and title text as well as the ID; the
-[formatting lessons](mermaid-lessons-r1.0.5.md#bulk-renaming-ids-safely) record both
+[formatting lessons](mermaid-lessons-r1.0.6.md#bulk-renaming-ids-safely) record both
 cases. This script changes an ID only inside Mermaid blocks, only as a whole token,
 and never inside a quoted label:
 

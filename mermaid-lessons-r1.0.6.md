@@ -1,4 +1,4 @@
-# Mermaid formatting lessons — r1.0.5
+# Mermaid formatting lessons — r1.0.6
 
 Practical lessons for formatting Mermaid drawings: layout, labels, subgraphs,
 edge styling, themes, and renderer gotchas. The examples come from network
@@ -7,7 +7,10 @@ For basic syntax and full export commands, use the [authoring reference](mermaid
 For consistent new source, follow the [code conventions and starter template](mermaid-best-practices.md).
 Tool installation belongs in the [setup guide](mermaid-install.md).
 
-Revision r1.0.5 adds the counter-case to the ELK recommendation: ELK ignores a
+Revision r1.0.6 adds the MLB bracket follow-up: ELK ignores `flowchart.curve`,
+Dagre's `step` curves, a parser failure caused by a bare `%%` line, HTML-label
+wrapping width, the white wrapper subgraph for dark pages, and YAML front matter.
+Revision r1.0.5 added the counter-case to the ELK recommendation: ELK ignores a
 subgraph's `direction`, and GitHub renders every diagram with Dagre. Revision r1.0.4
 brought the earlier formatting observations together, clarified which behaviors depend
 on the viewer, and condensed the export advice. Recorded measurements below are
@@ -16,7 +19,8 @@ historical results, not new measurements for this revision.
 The edge-ID and DREN-shape lessons below were verified during the September 15,
 2026 session. The two-column and review additions record the September 25, 2026 session with
 `mmdc 12.0.0`. The subgraph-direction and GitHub layout lessons record the
-October 4, 2026 session, also with `mmdc 12.0.0`. Renderer observations describe the versions tested here; check
+October 4, 2026 session, also with `mmdc 12.0.0`; the r1.0.6 additions come from
+the same bracket work (`mmdc 12.0.0`, bundled Mermaid 12.1). Renderer observations describe the versions tested here; check
 the actual viewer before treating a rendering workaround as a universal rule.
 
 ## Contents
@@ -81,6 +85,22 @@ The historical examples set the engine through an init directive:
   subgraph direction, so that diagram pins `"layout": "dagre"`. This is the
   exception recorded in the
   [code conventions](mermaid-best-practices.md#source-organization).
+- **ELK ignores `flowchart.curve`.** It routes every edge orthogonally, with
+  right-angle turns and small rounded corners, whatever `curve` says. Rendering
+  the MLB bracket with the `mmdc 12` default and with `"layout": "elk"` gave
+  identical right-angle edges; with `"layout": "dagre"` the same source drew
+  `"curve": "basis"` as gentle curves. VS Code's preview also renders those files
+  with Dagre. Curved lines in one viewer and right angles in another usually mean
+  the two viewers chose different engines, not that the curve setting failed.
+- **Right angles under Dagre come from `"curve": "step"`**, with `stepBefore`
+  and `stepAfter` moving where the turn happens. Dagre's step routing is cruder
+  than ELK's: in the MLB bracket, two edges (the "3 hosts 6" edge and seed 2's
+  "bye" edge) shared a segment, and some arrowheads met boxes at awkward angles.
+  Keep `"basis"` with Dagre unless right angles matter more than clean routing.
+- **A Dagre-pinned diagram that suddenly renders stacked has fallen back to
+  ELK.** If an `mmdc` export of the MLB bracket ever shows its rounds top to
+  bottom, check that `"layout": "dagre"` is still in the init block and that the
+  block still parses.
 - **GitHub does not support ELK.** As of October 2026, GitHub's Markdown
   renderer ignores `"layout": "elk"` and lays out every diagram with Dagre
   ([community discussion](https://github.com/orgs/community/discussions/138426)).
@@ -130,6 +150,19 @@ rewriting the full drawing. An internal exception alone does not identify its ca
 
 ## Known bugs / hard limitations
 
+- **A comment line containing only `%%` can break parsing.** Comment stripping
+  merges the lines that follow it, and the render fails with an error such as
+  `Parse error on line 1 ... Expecting 'NEWLINE', 'SPACE', 'GRAPH'`. The error
+  points at line 1, not at the bare comment, so it looks like a broken diagram
+  declaration. Always put text after `%%` (for example `%% ---`) and check a file
+  with:
+
+  ```bash
+  grep -nE '^\s*%%\s*$' file.md
+  ```
+
+  No output means no bare comment lines.
+
 - **A subgraph can inherit the parent direction when an internal node connects
   outside it.** This is a documented mermaid limitation, not
   specific to ELK. We tried wrapping `switch + its device subgraph` in an
@@ -143,6 +176,7 @@ rewriting the full drawing. An internal exception alone does not identify its ca
   overrides in any diagram where cross-boundary edges are unavoidable** —
   which is essentially always, since the whole point of a subgraph is
   usually to group nodes that also connect to the outside.
+
 - **Flattening subgraphs that are also edge endpoints breaks the diagram
   semantically**, not just cosmetically. If a subgraph ID is used directly as
   an edge target (e.g. `CORE <--> PVE` where `PVE` is a subgraph containing
@@ -292,6 +326,14 @@ workarounds.
 | Increasing `wrappingWidth` does not widen a label | Rewrite the label so related details share a line           | Wrapping width is not a minimum box width                              |
 | A subgraph title crowds a node                    | Adjust `flowchart.subGraphTitleMargin`                      | Padding the title with blank HTML changes its dimensions unpredictably |
 | Matching edge labels look unevenly placed         | Compare the two paths and endpoint sizes                    | Identical text does not create identical paths or midpoint positions   |
+
+With HTML labels on, node text wraps at about 200px by default. In the full MLB
+bracket, game lines such as `G2 · Sun 10/4 · @MIL · live` broke mid-line and made
+each series box tall and narrow. Setting `"flowchart": { "wrappingWidth": 400 }`
+kept each game on one row and cut the diagram's height by about 40%. This worked
+for node labels; the table's "does not widen" row describes edge labels, whose
+space is limited by the calculated edge. `"htmlLabels": true` is also what lets
+`<b>` and `<br/>` in those labels render.
 
 Markdown Strings support bold, emphasis, and explicit newlines without requiring
 HTML line breaks. Disabling auto-wrapping is a presentation choice, not a prerequisite
@@ -836,10 +878,35 @@ Those fills remained readable with their explicit dark text. When designing a
 palette, check fill and text together, then check borders, arrows, edge labels,
 and subgraph titles. A readable node palette alone is insufficient.
 
+### Make a diagram readable on a dark page
+
+A transparent export or a GitHub dark-mode page shows the page color wherever the
+diagram leaves the canvas unpainted. In the MLB bracket diagrams:
+
+- The `background` theme variable alone did not reliably paint the canvas.
+- Gray edges (`lineColor` `#696969`) nearly disappeared against a dark page.
+- Subgraph titles use dark text, so an unfilled container hid its own title.
+
+The fix was a borderless white wrapper subgraph around all content
+(`SG_BRACKET`, class `groupWrapper` with `fill:white,stroke:none`, label `" "` so
+no title shows), plus white fills on every container class (`groupStage`,
+`groupLeague`, `groupLegend`). Node colors come from `classDef` lines with named
+CSS colors, not from `themeVariables`.
+
+To check contrast, export with `-b transparent` and composite the PNG over a dark
+color instead of judging it on a white image viewer background, for example with
+ImageMagick:
+
+```bash
+magick out.png -background '#0d1117' -flatten out-on-dark.png   # ImageMagick 6: convert
+```
+
+### Resolution
+
 The historical scale comparison took a 784×1532 PNG to 2352×4596 with `-s 3`.
 Both light and dark exports had those same dimensions. That is a measurement of
 one drawing, not a promise about other sources or browser versions. Use scale
-2 or 3 as a starting point and inspect the image at its intended display size.
+2 or 3 as a starting point, and `-s 4` for print-quality PNGs; inspect the image at its intended display size.
 Viewport width and height can affect layout; they are not substitutes for pixel
 scale. Use SVG when the destination supports vector images.
 

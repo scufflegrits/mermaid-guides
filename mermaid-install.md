@@ -499,6 +499,11 @@ needed `--no-sandbox` and execution outside the surrounding filesystem/process
 sandbox through its approval mechanism. Those are separate controls: disabling
 Chromium's own sandbox does not bypass restrictions imposed by the host or agent.
 
+In a sandbox with no browser installed at all, the npm package `@sparticuz/chromium`
+ships a usable Chromium binary. Point `executablePath` at the binary it extracts and
+add `--no-sandbox` to `args`, with the same caution as above. This was reported from a
+separate sandboxed session and has not been tested on this host.
+
 | Error                                   | What to check                                                                                           |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `Could not find chrome-headless-shell`  | Install the browser expected by the CLI's bundled Puppeteer, or explicitly select an installed browser. |

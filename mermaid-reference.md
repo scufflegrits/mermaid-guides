@@ -206,6 +206,11 @@ flowchart LR
     SITE_A_SW_01 --> SITE_A_FW_01["Firewall"]
 ```
 
+Always put text after `%%`. A comment line containing only `%%` can make the parser merge the
+lines that follow it and fail with `Parse error on line 1`; use `%% ---` for a visual separator.
+`grep -nE '^\s*%%\s*$' file.md` should print nothing. See the
+[lessons](mermaid-lessons-r1.0.6.md#known-bugs--hard-limitations).
+
 Use comments to record intent, assumptions, or maintenance notes that help someone edit the source.
 Comments do not appear in the rendered diagram. Put information that readers need to see in node or
 connection labels, or in the surrounding Markdown text.
@@ -489,7 +494,7 @@ compact, automatically adjusted layout. Leave it enabled when labels should adap
 viewport widths and renderers.
 
 For course lists that become a tall column or a wide row, see the
-[two-column layout example](mermaid-lessons-r1.0.5.md#two-columns-for-long-lists-a-measured-example).
+[two-column layout example](mermaid-lessons-r1.0.6.md#two-columns-for-long-lists-a-measured-example).
 It keeps layout constraints separate from actual prerequisite connections.
 
 ### Make edge-label boxes wider
@@ -583,7 +588,7 @@ give it an edge ID such as `edge_site_a_sw_fw_data@` and assign a class: adding 
 will not retarget its style. Use `linkStyle default` for styling shared by all links. Numeric
 `linkStyle` indexes remain an option for older renderers, but they change when edge order changes.
 Named edges depend on the Mermaid version in the viewer; this example was rendered with
-CLI 12.0.0. See [the named-edge lesson](mermaid-lessons-r1.0.5.md#named-edge-ids-and-styling-classes),
+CLI 12.0.0. See [the named-edge lesson](mermaid-lessons-r1.0.6.md#named-edge-ids-and-styling-classes),
 the [class naming conventions](mermaid-best-practices.md#naming), and the
 [official syntax reference](https://mermaid.js.org/syntax/flowchart.html#attaching-an-id-to-edges).
 
@@ -997,7 +1002,8 @@ accept SVG. The Mermaid source remains the authoritative editable version.
 mmdc -i architecture.mmd -o architecture.png --scale 2
 ```
 
-Use scale `2` for normal high-resolution sharing and consider `3` for large presentations. Larger
+Use scale `2` for normal high-resolution sharing, consider `3` for large presentations, and `4`
+for print-quality PNGs. Larger
 values increase pixel dimensions and file size.
 
 Choose an explicit background:
@@ -1094,7 +1100,7 @@ diagram while administrators retain editable, reviewable source.
 ### Review generated output
 
 For a worked before/after comparison and explicit source, render, measurement, and visual
-checks, see [recording review evidence](mermaid-lessons-r1.0.5.md#record-what-a-diagram-review-actually-verified).
+checks, see [recording review evidence](mermaid-lessons-r1.0.6.md#record-what-a-diagram-review-actually-verified).
 
 A successful render proves that Mermaid accepted the syntax; it does not prove that the result is
 readable or that it describes the architecture correctly. Review generated SVG and PNG files for:
@@ -1187,7 +1193,7 @@ is explicitly required.
 GitHub supports Mermaid in Markdown, but other applications may use different Mermaid versions or
 security policies. GitHub also ignores `"layout": "elk"` and lays out every diagram with Dagre, so
 a diagram rendered locally with `mmdc 12` (which defaults to ELK) can look different there; see the
-[layout engine lessons](mermaid-lessons-r1.0.5.md#layout-engines-elk-and-dagre). Before publishing
+[layout engine lessons](mermaid-lessons-r1.0.6.md#layout-engines-elk-and-dagre). Before publishing
 broadly:
 
 1. Render the diagram in GitHub, or locally with Dagre.
@@ -1242,6 +1248,12 @@ nodes or labels. You can configure another curve globally, but doing so affects 
 Rearranging node order or shortening labels may produce a better result without changing every
 link.
 
+The `curve` setting applies only to Dagre. ELK routes every link at right angles and ignores
+`curve`, so the same source can show curves in a Dagre viewer (GitHub, VS Code's preview) and right
+angles in an ELK render (`mmdc 12`'s default). To get right angles while keeping Dagre, use
+`"curve": "step"` (or `stepBefore` / `stepAfter`), and check for links that share segments. See the
+[layout engine lessons](mermaid-lessons-r1.0.6.md#layout-engines-elk-and-dagre).
+
 ### A label wraps even after increasing `wrappingWidth`
 
 `wrappingWidth` is a preferred wrapping limit, not a reserved amount of space. Mermaid can assign
@@ -1285,6 +1297,9 @@ label.
 
 External links to nodes inside a subgraph can cause the parent graph's direction to control the
 layout. Simplify cross-boundary links or accept Mermaid's calculated placement.
+
+ELK ignores subgraph `direction` entirely. If the diagram depends on one, pin `"layout": "dagre"`;
+see the [code conventions](mermaid-best-practices.md#source-organization).
 
 ### The diagram is too wide
 
