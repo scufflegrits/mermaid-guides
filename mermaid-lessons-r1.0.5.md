@@ -1,4 +1,4 @@
-# Mermaid formatting lessons — r1.0.4
+# Mermaid formatting lessons — r1.0.5
 
 Practical lessons for formatting Mermaid drawings: layout, labels, subgraphs,
 edge styling, themes, and renderer gotchas. The examples come from network
@@ -7,13 +7,16 @@ For basic syntax and full export commands, use the [authoring reference](mermaid
 For consistent new source, follow the [code conventions and starter template](mermaid-best-practices.md).
 Tool installation belongs in the [setup guide](mermaid-install.md).
 
-Revision r1.0.4 brings the recent formatting observations together, clarifies
-which behaviors depend on the viewer, and condenses the export advice. Recorded
-measurements below are historical results, not new measurements for this revision.
+Revision r1.0.5 adds the counter-case to the ELK recommendation: ELK ignores a
+subgraph's `direction`, and GitHub renders every diagram with Dagre. Revision r1.0.4
+brought the earlier formatting observations together, clarified which behaviors depend
+on the viewer, and condensed the export advice. Recorded measurements below are
+historical results, not new measurements for this revision.
 
 The edge-ID and DREN-shape lessons below were verified during the September 15,
 2026 session. The two-column and review additions record the September 25, 2026 session with
-`mmdc 12.0.0`. Renderer observations describe the versions tested here; check
+`mmdc 12.0.0`. The subgraph-direction and GitHub layout lessons record the
+October 4, 2026 session, also with `mmdc 12.0.0`. Renderer observations describe the versions tested here; check
 the actual viewer before treating a rendering workaround as a universal rule.
 
 ## Contents
@@ -67,6 +70,26 @@ The historical examples set the engine through an init directive:
   contained in its subgraph again. If a subgraph's box looks like it isn't
   actually enclosing all its members, check whether `elk` got dropped from
   the init line before doing anything else.
+- **ELK ignores a subgraph's `direction`.** It lays every subgraph out in the
+  diagram's overall direction. The
+  [2026 MLB bracket](flowchart/mlb-playoff-2026-r1.0.2.md) is a `flowchart TB`
+  page holding a bracket subgraph set to `direction LR`, with the rules and
+  legend stacked below it. Under ELK the bracket's rounds stacked top to bottom
+  and its labels wrapped heavily. Removing the `~~~` link that stacks the
+  blocks changed nothing. Setting the whole chart to `flowchart LR` fixed the
+  bracket but moved the rules and legend to its right. Dagre honored the
+  subgraph direction, so that diagram pins `"layout": "dagre"`. This is the
+  exception recorded in the
+  [code conventions](mermaid-best-practices.md#source-organization).
+- **GitHub does not support ELK.** As of October 2026, GitHub's Markdown
+  renderer ignores `"layout": "elk"` and lays out every diagram with Dagre
+  ([community discussion](https://github.com/orgs/community/discussions/138426)).
+  A diagram that relies on ELK to keep nodes inside their subgraphs can still
+  show the misplacement described above when read on GitHub. Render a
+  GitHub-bound diagram with Dagre as well, by passing `mmdc -c` a config file
+  containing `{"layout": "dagre"}`, and judge it under the engine its readers'
+  viewer actually uses. To see which Mermaid version a viewer runs, render a
+  block containing only `info`.
 
 ## ELK algorithm variants
 

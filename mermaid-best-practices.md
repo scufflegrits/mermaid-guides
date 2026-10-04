@@ -298,7 +298,7 @@ To adapt the template:
 - Confirm styles and `themeCSS` rules in the rendered SVG rather than by eye; see
   [verifying a render](#verify-a-render).
 
-See the [formatting lessons](mermaid-lessons-r1.0.4.md) for observed layout gotchas
+See the [formatting lessons](mermaid-lessons-r1.0.5.md) for observed layout gotchas
 and the [authoring reference](mermaid-reference.md) for fuller syntax examples.
 Official references: [flowchart syntax, IDs, and classes](https://mermaid.js.org/syntax/flowchart.html)
 and [theme configuration](https://mermaid.js.org/config/theming.html).
@@ -308,7 +308,7 @@ and [theme configuration](https://mermaid.js.org/config/theming.html).
 ### Rename an ID
 
 A plain find-and-replace can rewrite label and title text as well as the ID; the
-[formatting lessons](mermaid-lessons-r1.0.4.md#bulk-renaming-ids-safely) record both
+[formatting lessons](mermaid-lessons-r1.0.5.md#bulk-renaming-ids-safely) record both
 cases. This script changes an ID only inside Mermaid blocks, only as a whole token,
 and never inside a quoted label:
 

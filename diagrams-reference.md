@@ -281,7 +281,7 @@ box-drawing text. GitHub can render fenced Mermaid blocks without a local instal
 use `mmdc` when you need local image exports. See the
 [authoring and export reference](mermaid-reference.md) for more options.
 
-**Verified on Debian 13** (`@mermaid-js/mermaid-cli` 11.16.0), using the
+**Verified on Debian 13** (`@mermaid-js/mermaid-cli` 12.0.0, re-verified October 4, 2026), using the
 same L2TPv3-over-WAN topology as the worked example elsewhere on this page:
 
 ```bash
