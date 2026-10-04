@@ -66,6 +66,20 @@ connections at right angles; Dagre has been observed placing a node outside its 
 subgraph box. `mmdc 12` already defaults to ELK, but a viewer with an older default
 would silently switch engines if the setting were omitted.
 
+Exception: pin `"layout": "dagre"` when the diagram depends on a subgraph
+`direction`, such as a left-to-right bracket nested inside a top-to-bottom page.
+ELK ignores subgraph `direction` and lays the subgraph out in the diagram's overall
+direction; with `mmdc 12.0.0`, the [2026 MLB bracket](flowchart/mlb-playoff-2026.md)
+stacked its rounds top to bottom under ELK. Explain the choice in a comment above the
+`%%{init}%%` block.
+
+GitHub's Markdown renderer does not support ELK as of October 2026: it ignores
+`"layout": "elk"` and lays out every diagram with dagre
+([community discussion](https://github.com/orgs/community/discussions/138426)).
+For a diagram meant to be read on GitHub, also render it with dagre
+(`mmdc -c` with a config file containing `{"layout": "dagre"}`) and check that the
+drawing still holds up.
+
 Keep multiline configuration readable. Add settings to solve a demonstrated
 problem, and record the intended renderer when relying on version-specific features.
 Use `%%` comments on their own lines to explain a layout constraint or unusual
