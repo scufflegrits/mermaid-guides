@@ -13,7 +13,7 @@ Start with the guide for the task you are doing:
 Worked diagrams live in [architecture/](architecture/) and [flowchart/](flowchart/).
 For a large, multi-section diagram (nested subgraphs with their own directions, an
 in-diagram rules row, and a legend built from sample nodes), see the
-[2026 MLB playoff bracket](flowchart/mlb-playoff-2026-r1.0.2.md). It pins Dagre
+[2026 MLB playoff bracket](flowchart/mlb-playoff-2026-r1.0.3.md). It pins Dagre
 rather than ELK, for the reason given in the
 [code conventions](mermaid-best-practices.md#source-organization).
 Each diagram carries its own palette in an inline `%%{init}%%` block; see the

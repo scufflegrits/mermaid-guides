@@ -72,7 +72,7 @@ The historical examples set the engine through an init directive:
   the init line before doing anything else.
 - **ELK ignores a subgraph's `direction`.** It lays every subgraph out in the
   diagram's overall direction. The
-  [2026 MLB bracket](flowchart/mlb-playoff-2026-r1.0.2.md) is a `flowchart TB`
+  [2026 MLB bracket](flowchart/mlb-playoff-2026-r1.0.3.md) is a `flowchart TB`
   page holding a bracket subgraph set to `direction LR`, with the rules and
   legend stacked below it. Under ELK the bracket's rounds stacked top to bottom
   and its labels wrapped heavily. Removing the `~~~` link that stacks the

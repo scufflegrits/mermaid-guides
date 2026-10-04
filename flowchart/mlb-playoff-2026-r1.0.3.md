@@ -1,10 +1,10 @@
 # MLB Playoffs 2026: Structure, Rules and Bracket
 
-*Last updated Sunday, Oct. 4, 2026. Results through Division Series Game 1; NLDS Game 2 (Padres at Brewers) in progress.*
+*Snapshot updated Sunday, Oct. 4, 2026. Results are complete through Saturday, Oct. 3. Games dated Oct. 4 or later are shown as scheduled, even if they have since started or finished.*
 
 ## How MLB is organized
 
-Major League Baseball has 30 teams split into two leagues, the **American League (AL)** and the **National League (NL)**. Each league has three divisions (East, Central and West) of five teams each, and every team plays a 162-game regular season.
+Major League Baseball has 30 teams split into two leagues, the **American League (AL)** and the **National League (NL)**. Each league has three divisions (East, Central and West) of five teams each. Teams are scheduled to play 162 regular-season games; a final record can total 161 if a postponed game is not made up.
 
 | League | East                                       | Central                                     | West                                         |
 | ------ | ------------------------------------------ | ------------------------------------------- | -------------------------------------------- |
@@ -15,24 +15,24 @@ Major League Baseball has 30 teams split into two leagues, the **American League
 
 Each league sends six teams to the postseason, 12 in total.
 
-**Division winners (seeds 1–3).** The team with the best record in each division wins it. The three division winners are seeded 1 through 3 by record.
+**Division winners (seeds 1–3).** The team with the best record in each division wins it. The three division winners are seeded 1 through 3 by regular-season winning percentage, with tiebreakers where needed.
 
-**Wild cards (seeds 4–6).** The wild cards are the three teams with the best records among everyone else in the league, regardless of division. They are seeded 4 through 6 by record.
+**Wild cards (seeds 4–6).** The wild cards are the three teams with the best records among everyone else in the league, regardless of division. They are seeded 4 through 6 by regular-season winning percentage, with tiebreakers where needed.
 
 Division winners always outrank wild cards. A division winner with a worse record than a wild card still gets the higher seed. In 2026 the Astros won the AL West at 81-81 and were seeded third, ahead of the 93-68 Yankees.
 
-**Tiebreakers.** Since 2022, ties in the standings are settled by formula, starting with head-to-head record, rather than by a one-game playoff.
+**Tiebreakers.** Since 2022, ties that affect a postseason berth or seed are settled by regular-season results, starting with head-to-head record, rather than by a one-game playoff.
 
 ## The rounds
 
 1. **Wild Card Series (best of 3).** Seed 3 hosts seed 6, and seed 4 hosts seed 5. The higher seed hosts every game. Seeds 1 and 2 get a bye.
 1. **Division Series (best of 5).** Seed 1 plays the 4/5 winner, and seed 2 plays the 3/6 winner. The bracket is fixed, so MLB does not reseed after the first round. The higher seed hosts Games 1, 2 and 5 (a 2-2-1 format).
 1. **League Championship Series (best of 7).** The two Division Series winners in each league play for the pennant: the ALCS decides the AL champion and the NLCS decides the NL champion. The higher seed hosts Games 1, 2, 6 and 7 (a 2-3-2 format).
-1. **World Series (best of 7).** The AL champion plays the NL champion. The team with the better regular-season record hosts Games 1, 2, 6 and 7, and seeds play no role here.
+1. **World Series (best of 7).** The AL champion plays the NL champion. The team with the better regular-season record hosts Games 1, 2, 6 and 7, regardless of league seed. If their records match, MLB applies its tiebreaker rules.
 
 ## Why it matters
 
-Winning a division guarantees a playoff spot and a top-three seed. A first-round bye lets the top two seeds skip a short, high-variance series and rest their pitchers, which is a big advantage. The wild cards still have a real shot, though, since any team that qualifies can win it all.
+Winning a division guarantees a playoff spot and a top-three seed. The top two division winners in each league advance directly to the Division Series, avoiding elimination in the best-of-three opener and gaining rest. Wild-card teams can still win the pennant and World Series.
 
 ## The bracket at a glance
 
@@ -148,11 +148,29 @@ flowchart LR
 
 ## The 2026 field
 
-**American League.** The Rays (98-64) and Guardians (85-77) earned the byes as the top two seeds, and the Astros (81-81) took the third seed as AL West champions. The wild cards were the Yankees (93-68), Red Sox (87-75) and White Sox (84-78).
+| Seed | American League   | National League  | Qualification        |
+| ---- | ----------------- | ---------------- | -------------------- |
+| 1    | Rays (98-64)      | Brewers (103-59) | Division winner; bye |
+| 2    | Guardians (85-77) | Dodgers (100-62) | Division winner; bye |
+| 3    | Astros (81-81)    | Braves (94-68)   | Division winner      |
+| 4    | Yankees (93-68)   | Padres (91-71)   | First wild card      |
+| 5    | Red Sox (87-75)   | Cubs (89-73)     | Second wild card     |
+| 6    | White Sox (84-78) | Phillies (88-74) | Third wild card      |
 
-**National League.** The Brewers (103-59) and Dodgers (100-62) earned the byes, and the Braves (94-68) took the third seed as NL East champions. The wild cards were the Padres (91-71), Cubs (89-73) and Phillies (88-74). The D-backs (86-76) missed the last spot by two games.
+The Astros' division title gave them the AL's third seed despite the Yankees' better record. The D-backs (86-76) missed the NL's last wild-card spot by two games.
 
 **Wild Card Series results.** The Yankees swept the Red Sox, the White Sox swept the Astros and the Padres swept the Cubs, all 2-0. The Braves beat the Phillies 2-1 in the only series to need a third game.
+
+### Division Series after Game 1
+
+| League | Matchup (seed)                 | Game 1 result | Series after Oct. 3 | Game 2 date and host |
+| ------ | ------------------------------ | ------------- | ------------------- | -------------------- |
+| AL     | Rays (1) vs Yankees (4)        | TB 1, NYY 0   | TB leads 1-0        | Mon, Oct. 5 · TB     |
+| AL     | Guardians (2) vs White Sox (6) | CWS 3, CLE 0  | CWS leads 1-0       | Mon, Oct. 5 · CLE    |
+| NL     | Brewers (1) vs Padres (4)      | MIL 3, SD 2   | MIL leads 1-0       | Sun, Oct. 4 · MIL    |
+| NL     | Dodgers (2) vs Braves (3)      | LAD 5, ATL 3  | LAD leads 1-0       | Sun, Oct. 4 · LAD    |
+
+This table and the bracket below use the snapshot cutoff above. For subsequent results, use [MLB's postseason schedule](https://www.mlb.com/postseason).
 
 ## Key dates
 
@@ -168,7 +186,7 @@ Games 4 and 5 of the Division Series, and Games 5 through 7 of the LCS and World
 
 ## Full 2026 bracket
 
-This diagram follows each league from final standings through seeding and every round to the World Series. Each series box lists every game, played or scheduled.
+This diagram follows each league from final standings through seeding and every round to the World Series. Each series box lists completed results through Oct. 3 and the remaining scheduled games.
 
 **Reading the game lines:**
 
@@ -179,12 +197,15 @@ This diagram follows each league from final standings through seeding and every 
 | `G4* · Thu 10/8 · @NYY`  | Played only if necessary                                     |
 | `@Hi` / `@Lo`            | Higher / lower seed hosts (World Series: Hi = better record) |
 
+**Team codes:** AL: BOS = Red Sox, CLE = Guardians, CWS = White Sox, HOU = Astros, NYY = Yankees, TB = Rays. NL: ATL = Braves, CHC = Cubs, LAD = Dodgers, MIL = Brewers, PHI = Phillies, SD = Padres. A game score lists the winner first; `@` identifies the home team for an upcoming game.
+
 ```mermaid
 %% ============================================================
 %% 2026 MLB POSTSEASON: FROM REGULAR SEASON TO WORLD SERIES
 %% Populated with final 2026 regular-season records.
-%% Updated Sunday, Oct. 4, 2026: Wild Card Series final,
-%% Division Series Game 1 final, NLDS Game 2 in progress.
+%% Snapshot updated Sunday, Oct. 4, 2026: Wild Card Series
+%% final and Division Series Game 1 final; later games are
+%% shown as scheduled, regardless of current live status.
 %% Every remaining game is pre-filled from MLB's official
 %% postseason schedule (dates are subject to change).
 %% ------------------------------------------------------------
@@ -345,7 +366,7 @@ flowchart TB
 
       %% Stage 4: NLDS, best of 5 (in progress).
       subgraph SG_NL_DIVISION_SERIES["Division Series"]
-        NL_DIVISION_SERIES_01["Best of 5<br/>Brewers vs Padres · MIL leads 1-0<br/>G1 · Sat 10/3 · MIL 3-2<br/>G2 · Sun 10/4 · @MIL · live<br/>G3 · Tue 10/6 · @SD<br/>G4* · Wed 10/7 · @SD<br/>G5* · Fri 10/9 · @MIL"]:::nodeDivisionSeries
+        NL_DIVISION_SERIES_01["Best of 5<br/>Brewers vs Padres · MIL leads 1-0<br/>G1 · Sat 10/3 · MIL 3-2<br/>G2 · Sun 10/4 · @MIL<br/>G3 · Tue 10/6 · @SD<br/>G4* · Wed 10/7 · @SD<br/>G5* · Fri 10/9 · @MIL"]:::nodeDivisionSeries
         NL_DIVISION_SERIES_02["Best of 5<br/>Dodgers vs Braves · LAD leads 1-0<br/>G1 · Sat 10/3 · LAD 5-3<br/>G2 · Sun 10/4 · @LAD<br/>G3 · Tue 10/6 · @ATL<br/>G4* · Wed 10/7 · @ATL<br/>G5* · Fri 10/9 · @LAD"]:::nodeDivisionSeries
       end
 
@@ -483,10 +504,12 @@ flowchart TB
 
 ## Updating this document
 
-Each game in the full bracket is a single line inside its series box. After a game, replace the upcoming line with the result (for example, change `G2 · Mon 10/5 · @TB` to `G2 · Mon 10/5 · TB 4-2`) and update the series status line. Delete any "if necessary" games that aren't played. When a series ends, replace the placeholder in the next round (such as `TB/NYY`) with the winner, and swap `@Hi`/`@Lo` for team codes once the matchup is set. Also refresh the "Last updated" line at the top.
+Each game in the full bracket is a single line inside its series box. After a game, replace the scheduled line with the result (for example, change `G2 · Mon 10/5 · @TB` to `G2 · Mon 10/5 · TB 4-2`) and update the series status in both the diagram and the Division Series table. Remove unplayed "if necessary" games once a series ends. Replace the matchup placeholder in the next round (such as `TB/NYY`) with the advancing team. When the next-round matchup is set, replace `@Hi`/`@Lo` with the appropriate hosts. Update the snapshot cutoff at the top and the bracket's opening comment together; check dates against MLB if its schedule changes.
 
 ## Sources
 
-- [MLB.com: 2026 postseason schedule, results and how to watch](https://www.mlb.com/news/2026-mlb-playoff-and-world-series-schedule)
-- [MLB.com postseason hub](https://www.mlb.com/postseason)
-- [Baseball Nut: standings and live bracket](https://baseballnut.app/standings)
+- [MLB.com: 2026 postseason schedule and results](https://www.mlb.com/news/2026-mlb-playoff-and-world-series-schedule)
+- [MLB.com: postseason bracket and latest games](https://www.mlb.com/postseason)
+- [MLB.com: final 2026 standings](https://www.mlb.com/standings/2026)
+- [MLB.com: postseason format](https://www.mlb.com/news/mlb-playoff-format-faq)
+- [MLB.com: standings tiebreaker rules](https://www.mlb.com/news/mlb-playoff-tiebreaker-rules)
