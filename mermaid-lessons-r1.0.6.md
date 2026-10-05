@@ -76,7 +76,7 @@ The historical examples set the engine through an init directive:
   the init line before doing anything else.
 - **ELK ignores a subgraph's `direction`.** It lays every subgraph out in the
   diagram's overall direction. The
-  [2026 MLB bracket](flowchart/mlb-playoff-2026-r1.0.3.md) is a `flowchart TB`
+  [2026 MLB bracket](flowchart/mlb-playoff-2026-r1.0.4.md) is a `flowchart TB`
   page holding a bracket subgraph set to `direction LR`, with the rules and
   legend stacked below it. Under ELK the bracket's rounds stacked top to bottom
   and its labels wrapped heavily. Removing the `~~~` link that stacks the
@@ -97,6 +97,16 @@ The historical examples set the engine through an init directive:
   than ELK's: in the MLB bracket, two edges (the "3 hosts 6" edge and seed 2's
   "bye" edge) shared a segment, and some arrowheads met boxes at awkward angles.
   Keep `"basis"` with Dagre unless right angles matter more than clean routing.
+- **`"curve": "monotoneX"` gives straight lines where they can be straight.**
+  It passes through Dagre's route points without overshooting, so a straight run
+  stays straight and only the bends curve. `"linear"` joins the same points with
+  sharp kinks. MLB bracket r1.0.4 uses `monotoneX` in both diagrams.
+- **Route a skipped round through a pass-through node.** In the MLB bracket, the
+  seed 1 and seed 2 "bye" lines jumped across the Wild Card column and crossed the
+  3/6 winner's line on the way into the Division Series box. Adding a dashed
+  `bye` node to the Wild Card subgraph, declared in bracket order (bye, 4/5, bye,
+  3/6), let Dagre order those lines with the series. Every crossing right of the
+  seeding column disappeared.
 - **A Dagre-pinned diagram that suddenly renders stacked has fallen back to
   ELK.** If an `mmdc` export of the MLB bracket ever shows its rounds top to
   bottom, check that `"layout": "dagre"` is still in the init block and that the

@@ -69,7 +69,7 @@ would silently switch engines if the setting were omitted.
 Exception: pin `"layout": "dagre"` when the diagram depends on a subgraph
 `direction`, such as a left-to-right bracket nested inside a top-to-bottom page.
 ELK ignores subgraph `direction` and lays the subgraph out in the diagram's overall
-direction; with `mmdc 12.0.0`, the [2026 MLB bracket](flowchart/mlb-playoff-2026-r1.0.3.md)
+direction; with `mmdc 12.0.0`, the [2026 MLB bracket](flowchart/mlb-playoff-2026-r1.0.4.md)
 stacked its rounds top to bottom under ELK. Explain the choice in a comment above the
 `%%{init}%%` block.
 

@@ -58,7 +58,11 @@ This is the format for one league. The AL and NL each run an identical bracket, 
 %% - Subgraph titles use dark text, so the group classDefs
 %%   fill containers white to keep titles readable on a
 %%   dark page.
-%% - "flowchart" pins curved lines, Mermaid's default spacing
+%% - "curve": "monotoneX" draws a line straight wherever its
+%%   route is straight and curves it only where it bends.
+%%   ("basis" curves every bend more widely; "linear" leaves
+%%   sharp kinks.)
+%% - "flowchart" also pins Mermaid's default spacing
 %%   and HTML labels (needed for <b> and <br/>).
 %% ----------------------------------------------------------
 %%{init: {
@@ -77,7 +81,7 @@ This is the format for one league. The AL and NL each run an identical bracket, 
     "clusterBorder": "#c0c0c0"
   },
   "flowchart": {
-    "curve": "basis",
+    "curve": "monotoneX",
     "nodeSpacing": 50,
     "rankSpacing": 50,
     "htmlLabels": true
@@ -104,8 +108,14 @@ flowchart LR
     end
 
     %% Round 1: seeds 3-6 play; seeds 1 and 2 have a bye.
+    %% Each bye is a dashed pass-through node in this round's
+    %% column, listed in bracket order, so every Division
+    %% Series line arrives from the same column without
+    %% crossing another line.
     subgraph SG_WILD_CARD_SERIES["Wild Card Series"]
+      BYE_01["bye"]:::nodeBye
       WILD_CARD_04_05["4 hosts 5<br/>Best of 3"]:::nodeWildCardSeries
+      BYE_02["bye"]:::nodeBye
       WILD_CARD_03_06["3 hosts 6<br/>Best of 3"]:::nodeWildCardSeries
     end
 
@@ -121,12 +131,13 @@ flowchart LR
     %% Round 4: against the other league's champion.
     WORLD_SERIES["World Series<br/>Best of 7<br/>vs other league's champ"]:::nodeWorldSeries
 
-    %% Seeds 1 and 2 skip straight to the Division Series.
+    %% Seeds 1 and 2 pass through their bye to the Division
+    %% Series ("---" draws a line without an arrowhead).
     SEED_04 & SEED_05 --> WILD_CARD_04_05
     SEED_03 & SEED_06 --> WILD_CARD_03_06
-    SEED_01 -- "bye" --> DIVISION_SERIES_01
+    SEED_01 --- BYE_01 --> DIVISION_SERIES_01
     WILD_CARD_04_05 --> DIVISION_SERIES_01
-    SEED_02 -- "bye" --> DIVISION_SERIES_02
+    SEED_02 --- BYE_02 --> DIVISION_SERIES_02
     WILD_CARD_03_06 --> DIVISION_SERIES_02
     DIVISION_SERIES_01 & DIVISION_SERIES_02 --> LEAGUE_CHAMPIONSHIP
     LEAGUE_CHAMPIONSHIP --> WORLD_SERIES
@@ -139,6 +150,7 @@ flowchart LR
   classDef nodeDivisionSeries fill:whitesmoke,stroke:dimgray,stroke-width:0.5px,color:black
   classDef nodeLeagueChampionship fill:aliceblue,stroke:steelblue,stroke-width:0.5px,color:midnightblue
   classDef nodeWorldSeries fill:cornsilk,stroke:darkgoldenrod,stroke-width:0.5px,color:saddlebrown
+  classDef nodeBye fill:white,stroke:silver,stroke-width:0.5px,stroke-dasharray:3 3,color:dimgray
   classDef groupStage fill:white,stroke:silver,stroke-width:0.5px
   class SG_SEEDS,SG_WILD_CARD_SERIES,SG_DIVISION_SERIES groupStage
   %% Invisible SG_BRACKET wrapper: white fill, no border.
@@ -239,7 +251,11 @@ This diagram follows each league from final standings through seeding and every 
 %% - Subgraph titles use dark text, so the group classDefs
 %%   fill containers white to keep titles readable on a
 %%   dark page.
-%% - "flowchart" pins curved lines, Mermaid's default spacing
+%% - "curve": "monotoneX" draws a line straight wherever its
+%%   route is straight and curves it only where it bends.
+%%   ("basis" curves every bend more widely; "linear" leaves
+%%   sharp kinks.)
+%% - "flowchart" also pins Mermaid's default spacing
 %%   and HTML labels (needed for <b> and <br/>).
 %% - "wrappingWidth": 400 widens the point where node text
 %%   wraps (default 200), so each game line stays on one
@@ -261,7 +277,7 @@ This diagram follows each league from final standings through seeding and every 
     "clusterBorder": "#c0c0c0"
   },
   "flowchart": {
-    "curve": "basis",
+    "curve": "monotoneX",
     "nodeSpacing": 50,
     "rankSpacing": 50,
     "htmlLabels": true,
@@ -304,9 +320,8 @@ flowchart TB
       subgraph SG_AL_SEEDING["Seeding"]
         AL_DIVISION_WINNERS["Division winners<br/>Rays, Guardians, Astros"]:::nodeDivisionWinner
         AL_WILD_CARD_POOL["Best 3 of the rest<br/>Yankees, Red Sox, White Sox"]:::nodeWildCard
-        %% Seeds 1 and 2 got a bye past the Wild Card Series.
-        AL_SEED_01["1 · Rays 98-64<br/>bye"]:::nodeDivisionWinner
-        AL_SEED_02["2 · Guardians 85-77<br/>bye"]:::nodeDivisionWinner
+        AL_SEED_01["1 · Rays 98-64"]:::nodeDivisionWinner
+        AL_SEED_02["2 · Guardians 85-77"]:::nodeDivisionWinner
         AL_SEED_03["3 · Astros 81-81<br/>out"]:::nodeDivisionWinner
         %% Seeds 4 and 5 share a node because they played each
         %% other.
@@ -316,8 +331,13 @@ flowchart TB
 
       %% Stage 3: Wild Card Series, best of 3 (complete).
       %% First to 2 wins advances. <b> marks the winner.
+      %% The dashed "bye" nodes carry seeds 1 and 2 through this
+      %% round; their order (bye, 4/5, bye, 3/6) keeps the
+      %% bracket lines from crossing.
       subgraph SG_AL_WILD_CARD["Wild Card Series · final"]
+        AL_BYE_01["bye"]:::nodeBye
         AL_WILD_CARD_04_05["Best of 3<br/><b>Yankees</b> def. Red Sox 2-0<br/>G1 · Tue 9/29 · NYY 9-0<br/>G2 · Wed 9/30 · NYY 9-2"]:::nodeWildCardSeries
+        AL_BYE_02["bye"]:::nodeBye
         AL_WILD_CARD_03_06["Best of 3<br/><b>White Sox</b> def. Astros 2-0<br/>G1 · Tue 9/29 · CWS 6-3<br/>G2 · Wed 9/30 · CWS 7-3"]:::nodeWildCardSeries
       end
 
@@ -353,8 +373,8 @@ flowchart TB
       subgraph SG_NL_SEEDING["Seeding"]
         NL_DIVISION_WINNERS["Division winners<br/>Brewers, Dodgers, Braves"]:::nodeDivisionWinner
         NL_WILD_CARD_POOL["Best 3 of the rest<br/>Padres, Cubs, Phillies"]:::nodeWildCard
-        NL_SEED_01["1 · Brewers 103-59<br/>bye"]:::nodeDivisionWinner
-        NL_SEED_02["2 · Dodgers 100-62<br/>bye"]:::nodeDivisionWinner
+        NL_SEED_01["1 · Brewers 103-59"]:::nodeDivisionWinner
+        NL_SEED_02["2 · Dodgers 100-62"]:::nodeDivisionWinner
         NL_SEED_03["3 · Braves 94-68"]:::nodeDivisionWinner
         NL_SEED_04_05["4 · Padres 91-71<br/>5 · Cubs 89-73 · out"]:::nodeWildCard
         NL_SEED_06["6 · Phillies 88-74<br/>out"]:::nodeWildCard
@@ -363,7 +383,9 @@ flowchart TB
       %% Stage 3: Wild Card Series, best of 3 (complete).
       %% Braves-Phillies was the only series to need Game 3.
       subgraph SG_NL_WILD_CARD["Wild Card Series · final"]
+        NL_BYE_01["bye"]:::nodeBye
         NL_WILD_CARD_04_05["Best of 3<br/><b>Padres</b> def. Cubs 2-0<br/>G1 · Tue 9/29 · SD 8-0<br/>G2 · Wed 9/30 · SD 4-1"]:::nodeWildCardSeries
+        NL_BYE_02["bye"]:::nodeBye
         NL_WILD_CARD_03_06["Best of 3<br/><b>Braves</b> def. Phillies 2-1<br/>G1 · Tue 9/29 · ATL 5-3<br/>G2 · Wed 9/30 · PHI 4-3 (10)<br/>G3 · Thu 10/1 · ATL 6-2"]:::nodeWildCardSeries
       end
 
@@ -397,9 +419,13 @@ flowchart TB
     %% Wild Card Series matchups.
     AL_SEED_04_05 --> AL_WILD_CARD_04_05
     AL_SEED_03 & AL_SEED_06 --> AL_WILD_CARD_03_06
-    %% Byes meet Wild Card winners in the Division Series.
-    AL_SEED_01 & AL_WILD_CARD_04_05 --> AL_DIVISION_SERIES_01
-    AL_SEED_02 & AL_WILD_CARD_03_06 --> AL_DIVISION_SERIES_02
+    %% Seeds 1 and 2 pass through their bye ("---" has no
+    %% arrowhead) and meet Wild Card winners in the
+    %% Division Series.
+    AL_SEED_01 --- AL_BYE_01
+    AL_SEED_02 --- AL_BYE_02
+    AL_BYE_01 & AL_WILD_CARD_04_05 --> AL_DIVISION_SERIES_01
+    AL_BYE_02 & AL_WILD_CARD_03_06 --> AL_DIVISION_SERIES_02
     %% Division Series winners play for the pennant.
     AL_DIVISION_SERIES_01 & AL_DIVISION_SERIES_02 --> AL_CHAMPIONSHIP
 
@@ -411,8 +437,10 @@ flowchart TB
     NL_WILD_CARD_POOL --> NL_SEED_04_05 & NL_SEED_06
     NL_SEED_04_05 --> NL_WILD_CARD_04_05
     NL_SEED_03 & NL_SEED_06 --> NL_WILD_CARD_03_06
-    NL_SEED_01 & NL_WILD_CARD_04_05 --> NL_DIVISION_SERIES_01
-    NL_SEED_02 & NL_WILD_CARD_03_06 --> NL_DIVISION_SERIES_02
+    NL_SEED_01 --- NL_BYE_01
+    NL_SEED_02 --- NL_BYE_02
+    NL_BYE_01 & NL_WILD_CARD_04_05 --> NL_DIVISION_SERIES_01
+    NL_BYE_02 & NL_WILD_CARD_03_06 --> NL_DIVISION_SERIES_02
     NL_DIVISION_SERIES_01 & NL_DIVISION_SERIES_02 --> NL_CHAMPIONSHIP
 
     %% Both pennant winners advance to the World Series.
@@ -484,6 +512,8 @@ flowchart TB
   classDef nodeLeagueChampionship fill:aliceblue,stroke:steelblue,stroke-width:0.5px,color:midnightblue
   %% Gold: World Series.
   classDef nodeWorldSeries fill:cornsilk,stroke:darkgoldenrod,stroke-width:0.5px,color:saddlebrown
+  %% Dashed: a bye through the Wild Card Series.
+  classDef nodeBye fill:white,stroke:silver,stroke-width:0.5px,stroke-dasharray:3 3,color:dimgray
   %% Neutral: context cards in the rules section.
   classDef nodeNote fill:white,stroke:silver,stroke-width:0.5px,color:black
 

@@ -1251,7 +1251,9 @@ link.
 The `curve` setting applies only to Dagre. ELK routes every link at right angles and ignores
 `curve`, so the same source can show curves in a Dagre viewer (GitHub, VS Code's preview) and right
 angles in an ELK render (`mmdc 12`'s default). To get right angles while keeping Dagre, use
-`"curve": "step"` (or `stepBefore` / `stepAfter`), and check for links that share segments. See the
+`"curve": "step"` (or `stepBefore` / `stepAfter`), and check for links that share segments. For
+straight runs with curves only at bends, use `"curve": "monotoneX"` (`monotoneY` for a top-down
+diagram). See the
 [layout engine lessons](mermaid-lessons-r1.0.6.md#layout-engines-elk-and-dagre).
 
 ### A label wraps even after increasing `wrappingWidth`
