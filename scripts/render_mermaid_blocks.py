@@ -13,6 +13,7 @@ def main():
     parser.add_argument('sources', nargs='+', type=Path)
     parser.add_argument('--output-dir', required=True, type=Path)
     parser.add_argument('--renderer', default=shutil.which('mmdc'))
+    parser.add_argument('--node', type=Path, help='Run the renderer JavaScript entrypoint with this Node executable')
     parser.add_argument('--browser-config', type=Path,
                         help='Config for the chosen CLI: Puppeteer or Playwright, not interchangeable')
     parser.add_argument('--background', default='#0b1120')
@@ -27,8 +28,9 @@ def main():
     if len({p.stem for p in args.sources}) != len(args.sources):
         parser.error('source filename stems must be distinct within one run')
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    version = subprocess.run([args.renderer, '--version'], capture_output=True, text=True)
-    manifest = {'renderer': args.renderer, 'renderer_version': version.stdout.strip(),
+    renderer = ([str(args.node)] if args.node else []) + [args.renderer]
+    version = subprocess.run([*renderer, '--version'], capture_output=True, text=True)
+    manifest = {'renderer': args.renderer, 'renderer_version': version.stdout.strip(), 'node': str(args.node) if args.node else None,
                 'reported_mermaid_version': args.mermaid_version,
                 'background': args.background, 'results': []}
     failures = 0
@@ -43,7 +45,7 @@ def main():
             mmd.write_text(block, encoding='utf-8')
             for ext in ('svg', 'png'):
                 output = mmd.with_suffix('.' + ext)
-                cmd = [args.renderer, '-i', str(mmd), '-o', str(output), '-b', args.background]
+                cmd = [*renderer, '-i', str(mmd), '-o', str(output), '-b', args.background]
                 if args.browser_config:
                     cmd += ['-p', str(args.browser_config)]
                 if ext == 'png':

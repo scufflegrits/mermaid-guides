@@ -32,7 +32,7 @@ If specifying a browser path, Playwright uses `executable_path` while Puppeteer
 uses `executablePath`. The supplied `--no-sandbox` browser option was necessary
 for this test environment; omit it where your environment can use the sandbox.
 
-Use `--background midnightblue` for section 12 of `funny.md`; most other examples
+Use `--background midnightblue` for section 12 of `mermaid-engineering-examples.md`; most other examples
 use `#0b1120`. One invocation uses one background for all extracted diagrams.
 Inspect the PNGs separately: rendering does not establish readable layout.
 
@@ -75,3 +75,60 @@ file exits without writing anything. Use the reusable tools above for maintenanc
 
 The pre-existing `check_styles.py` and `zta-render-from-terminal.sh` were preserved.
 `check_mermaid_css.py` is the reusable checker for this CSS-guide trial.
+
+## Version r1.0.7 technical audit
+
+The reusable `audit_mermaid.py` and `mermaid_audit_browser.js` use the **local full
+Mermaid ESM build** with Python Playwright and Chromium. They are an independent
+browser renderer, not an invocation of `mmdc`. PyYAML and Playwright are required.
+No CDN access is needed; external requests are blocked.
+
+```bash
+/home/sysadmin/.venv/bin/python -B scripts/audit_mermaid.py \
+  mermaid-best-practices-r1.0.7.md mermaid-best-practices-CSS-r1.0.7.md \
+  DoDAF_Guide_r1.0.8.md --mermaid-dist node_modules/mermaid/dist \
+  --output /tmp/mermaid-r1.0.7-review --engines --no-sandbox
+```
+
+This preserves original blocks and creates separate temporary engine copies. It
+writes section-numbered SVGs, transparent/light/dark PNGs, and JSON/Markdown reports.
+Parser, renderer, lint, explicit CSS/class properties, selector matches, estimated
+text contrast, and unknown configuration are separate checks. Visual inspection
+and actual GitHub/VS Code previews remain **NOT TESTED** until performed separately.
+Nonzero exit status indicates parser/render/source-lint/explicit-style failures;
+contrast warnings and unsupported settings also need review in the report. The
+DoDAF fixture currently contains known style failures, so it is not expected to
+produce an all-PASS report. Contrast estimates are geometric screens, not pixel
+segmentation or an accessibility certification. CSS inspection supports flat rules;
+at-rules and complex host styling need separate inspection.
+
+The diagnostic fixtures in `fixtures/audit-r1.0.7/` intentionally include negative
+controls: named theme colors outside the documented contract, unquoted YAML hex,
+an unsupported configuration key, an unescaped RGB function rejected by Mermaid's
+classDef grammar, and root CSS selectors which do not paint the root canvas in
+the audited build. Do not use those controls as production examples. The separate
+`class-colors.md` is the positive named/short-hex control.
+
+For the official npm CLI with a Node executable outside PATH, the existing renderer
+also accepts `--node /path/to/node --renderer node_modules/@mermaid-js/mermaid-cli/src/cli.js`.
+Use a Puppeteer config and record CLI version separately from its installed Mermaid
+dependency; `--mermaid-version` is recorded evidence, not automatic discovery.
+
+`opaque_svg.py input.svg --output output-opaque.svg --color white` adds a real
+viewBox-sized background rectangle while preserving source SVG content. It accepts
+white, black, or 3/6-digit hex and refuses source/output identity or transparent
+colors. `render_svg_previews.py` previews existing SVGs on light/dark hosts using a
+browser so foreignObject labels are retained. `mermaid_contact_sheet.py` assembles
+already-rendered PNGs for overview review; open full-size images for small labels.
+All browser helpers support `--no-sandbox` for environments which require it.
+
+Run deterministic helper checks with:
+
+```bash
+/home/sysadmin/.venv/bin/python -B scripts/test_mermaid_audit.py
+```
+
+These tests exercise extraction/section mapping, color-format violations, duplicate
+IDs, missing classes, invalid references, unmatched groups, and opaque-SVG content
+preservation. They do not establish visual correctness. See the
+[r1.0.7 audit](../mermaid-guide-audit-r1.0.7.md) for actual render results and limits.
