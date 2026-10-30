@@ -284,12 +284,12 @@ After that succeeds, render the embedded ZTA logical-topology diagram to SVG and
 
 ```bash
 ./node_modules/.bin/mmdc \
-  -i architecture/logical-topology.md \
+  -i 020_architecture/logical-topology.md \
   -o /tmp/zta-logical.svg \
   -p puppeteer-config.json \
   -b white
 ./node_modules/.bin/mmdc \
-  -i architecture/logical-topology.md \
+  -i 020_architecture/logical-topology.md \
   -o /tmp/zta-logical.png \
   -p puppeteer-config.json \
   -b white -s 2
