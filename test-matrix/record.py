@@ -1,0 +1,67 @@
+"""Append measurements to results.jsonl, the test matrix's data file.
+
+Usage: python record.py --rev r1.1.3 [--date YYYY-MM-DD] [--alias 02a=02 ...] METRICS.jsonl [...]
+
+Reads output from eval-*/tools/evaluate.py and eval-*/tools/sites/run.py.
+A test's ID is its file's two-digit prefix (01-..., 02-...). Files with a
+letter after the digits (02b-...) are variants and are skipped unless aliased.
+A second block in a test file becomes 05.2, and blocks of mermaid-best-practices-*.md become guide-b1, guide-b2, ...
+Then run gen.py to rebuild TEST-MATRIX.md.
+"""
+import argparse, datetime, json, re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SITE_KEYS = {'viewer': 'mermaidviewer', 'drawing': 'mermaid-drawing'}  # mermaidpreview excluded
+
+def renderer(m):
+    if 'site' in m:
+        return SITE_KEYS.get(m['site']), m.get('ver', '').lstrip('v')
+    ver = (re.search(r'v(\d+\.\d+\.\d+)', m.get('renderer', '')) or [None, ''])[1]
+    if m['renderer'].startswith('m11-github'):
+        return 'github-approx', ver
+    return {'dagre': 'local-dagre', 'elk': 'local-elk'}.get(m.get('layout')), ver
+
+def test_id(stem, block, aliases):
+    if stem.startswith('mermaid-best-practices'):
+        return f'guide-b{block}', 'Guide block %d' % block
+    m = re.match(r'(\d\d)([a-z]?)-(.*)', stem)
+    if not m:
+        return None, None
+    key = m.group(1) + m.group(2)
+    if m.group(2):
+        if key not in aliases:
+            return None, None
+        key = aliases[key]
+    if block > 1:
+        key = f'{key}.{block}'
+    return key, f'{key} ' + m.group(3).replace('-', ' ')
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--rev', required=True)
+    ap.add_argument('--date', default=datetime.date.today().isoformat())
+    ap.add_argument('--alias', action='append', default=[])
+    ap.add_argument('files', nargs='+')
+    a = ap.parse_args()
+    aliases = dict(x.split('=', 1) for x in a.alias)
+    out, n = (HERE / 'results.jsonl').open('a', encoding='utf-8'), 0
+    for f in a.files:
+        for line in Path(f).read_text(encoding='utf-8').splitlines():
+            if not line.startswith('{'):
+                continue
+            m = json.loads(line)
+            r, ver = renderer(m)
+            tid, label = test_id(Path(m['file']).stem, m['block'], aliases)
+            if not r or not tid:
+                continue
+            rec = {'rev': a.rev, 'date': a.date, 'test': tid, 'label': label, 'renderer': r, 'mermaid': ver,
+                   'source': m['file'], 'block': m['block']}
+            if 'error' in m:
+                rec['error'] = m['error'][:200]
+            else:
+                rec.update({k: m.get(k) for k in ('w', 'h', 'neg', 'crossings', 'through', 'titleHits')})
+            out.write(json.dumps(rec) + '\n'); n += 1
+    print(f'recorded {n} measurements for {a.rev}')
+
+main()

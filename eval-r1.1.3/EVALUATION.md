@@ -1,0 +1,168 @@
+# Test of mermaid-best-practices r1.1.3
+
+Date: 2026-12-03. This tests r1.1.3, which is based on the
+[r1.1.2 evaluation](../eval-r1.1.2/EVALUATION.md). The folder holds eight test
+files, all following r1.1.3:
+
+- `layout: dagre`
+- `flowchart TB`
+- edges written from inside a group outward
+- distinct labels on neighboring edges
+- the ER `.labelBkg` rule and no ER `subgraph` card
+- the full light theme-variable set
+
+Six files are the r1.1.2 test diagrams rewritten to these rules. Two are new and
+written from scratch (`07-proxmox-backup.md`, `08-incident-triage.md`). The
+guide's own six diagrams were tested too.
+
+## Method
+
+Two checks were run:
+
+- **Harness.** `tools/evaluate.py` is the r1.1.2 harness. It renders with Mermaid
+  12.2.0 forced to ELK, with 12.2.0 forced to dagre, and with Mermaid 11.16.1 with
+  no ELK loader (an approximation of GitHub). Screenshots, on white and on
+  `#0d1117`, are in `renders/`, with `renders/metrics.jsonl`.
+- **The guide's own render-check page.** `tools/test_render_page.py` extracts the
+  page from the r1.1.3 appendix and drives it headlessly, in default mode and with
+  `?github=1`. It was run on every test file and on the guide itself.
+
+## Results (GitHub version, as written)
+
+| File | Size | Crossings | Through nodes | Through titles | r1.1.2 equivalent |
+| -- | -: | -: | -: | -: | -- |
+| 01 three-site network | 1344×1037 | 1 | 0 | 0 | 3 crossings, 3 title hits |
+| 02 pipeline, now TB | 631×1903 | 0 | 0 | 1 | 2618×443 in LR |
+| 03 state lifecycle | 1135×915 | 1 | 1 | 0 | unchanged |
+| 04 sequence | 907×1059 | 0 | 0 | 0 | unchanged |
+| 05 ER with `.labelBkg` | 557×1147 | 0 | 0 | 0 | labels were unreadable on dark |
+| 06 class | 579×610 | 0 | 0 | 0 | unchanged |
+| 07 Proxmox backup (new) | 1042×1106 | 0 | 0 | 2 |  |
+| 08 incident triage (new) | 631×1565 | 0 | 0 | 0 |  |
+| Guide blocks 1–6 |  | 0 | 0 | 0 | starter template was 983×1565 under dagre; now 1324×849 |
+
+The render-check page reported the same counts as the harness for every file, in
+both modes. All renders were clean: no parse failures and no negative sizes.
+
+## Findings
+
+1. **The r1.1.3 rules worked as intended.**
+   - Writing edges inside-out removed every title hit in the network diagram.
+   - Distinct IPsec labels no longer collide.
+   - ER relationship labels are opaque on dark pages, in both Mermaid versions.
+   - The starter template's chain-free legend packs into one row.
+1. **TB is more readable.** The pipeline went from 2,618 px wide to 631 px, which
+   fits a page column without scaling. Diagrams 07 and 08 were written TB from the
+   start and read top to bottom with no crossings.
+1. **Edges entering a group from above run through its centered title.** This gave
+   one title hit in the TB pipeline (the "yes" edge into Deploy) and two in 07. The
+   r1.1.3 layout levers do not remove it; see "Follow-up: the open items" below for
+   the two fixes found.
+1. **07: an ungrouped node was clipped.** Under Mermaid 12.2.0 dagre (not on
+   11.16.1), the sync line ran through the "Monitoring - PLANNED" node, which sat
+   outside every group, between the two sites. Fixed below.
+1. **03: a transition ran through a composite.** Under dagre, `reset-failed` ran
+   through the Running composite. Fixed below by splitting the diagram.
+
+## Follow-up: the open items
+
+Date: 2026-12-04. The variants are in `open-items/`, their renders and metrics in
+`renders/open-items/`. Counts are on 11.16.1 (GitHub) / 12.2.0 dagre.
+
+Before this follow-up, "through titles" counted an edge crossing the title's whole
+label box. Both `tools/evaluate.py` and the guide's render-check page now count it
+only where the edge crosses the title's visible text, because a padded title (see
+02b) moves its text away from the box's center. All results above were re-run with
+the new count and are unchanged.
+
+### Edges through a group title (02, 07)
+
+| Variant | Through titles | Result |
+| -- | -: | -- |
+| 02 as written | 1 / 1 | "yes" enters Deploy through its title |
+| 02a: titles padded with raw U+00A0 | 1 / 1 | stripped; no change |
+| 02b: titles padded with 24 `#nbsp;` entities | **0 / 0** | text moves left of the incoming edges; group sizes unchanged |
+| 02c: `subGraphTitleMargin` top 4, bottom 16 | 1 / 1 | more space, same hit |
+| 02d: Build and Deploy untitled | **0 / 0** | the names must move to a legend or a node |
+| 07g, 07h: 07a with "On-site backup" padded left or right | 2 / 1, 1 / 1 | edges fan in from both sides, so the text moves into another edge |
+
+Both fixes are now in the guide's Layout section. One-sided `#nbsp;` padding works
+only when every entering edge comes from one side.
+
+### 07: ungrouped node clipped by the sync line
+
+| Variant | Through nodes | Through titles |
+| -- | -: | -: |
+| 07 as written | 0 / **1** | 2 / 0 |
+| **07a: Monitoring inside the on-site group** | **0 / 0** | 1 / 0 |
+| 07b: Monitoring edge written from Monitoring | 0 / 0 | 1 / 1 |
+| 07c: Admin and Monitoring in an Operations group | 0 / 0 | 1 / 1 |
+| 07d: 07c plus the Monitoring edge reversed | 0 / 0 | 1 / 0 |
+| 07e: Monitoring declared first | 0 / **1** | 2 / 0 |
+| 07f: sync edge declared after Monitoring | 0 / **1** | 2 / 0 |
+
+Each variant had 0 crossings in both versions.
+
+07a is the cleanest: grouped with its owner, the node no longer sits where long
+edges pass. Its remaining hit is the pve03 fan-in curve through "backup", which
+stays legible. Declaration order again changed nothing. New guide step: "Put every
+node in the group that owns it."
+
+### 03: a transition through a composite
+
+| Variant | Crossings | Through nodes | Size (GitHub) |
+| -- | -: | -: | -- |
+| 03 as written | 1 / 1 | **1 / 1** | 1135×915 |
+| 03a, b, c, e, f, j: six reorderings of transitions and declarations | 1–2 | **1** | 1067–1135 wide |
+| 03d: `direction LR` | 1 / 1 | **1 / 1** | 1288×743 |
+| 03h: no parallel regions | 1 / 1 | **1 / 1** | 968×765 |
+| 03i: `direction LR` inside the composite | 1 / 1 | **2 / 2** | 1506×915 |
+| **03g: Running as a simple state, regions in a separate diagram** | 2 / 2 | **0 / 0** | **605×486** |
+
+The two crossings counted in 03g are `crash` and `exit before ready` meeting just
+above Failed, their shared end; the screenshot reads cleanly. The guide's state
+diagram section now says to split a composite out instead of reordering.
+
+## Third-party online editors
+
+Date: 2026-12-04. `tools/sites/run.py` pasted the eight test files, the three
+fixes (02b, 03g, 07a), and the guide's six blocks into three public editors
+through Playwright, then measured each site's own drawing. Results and
+screenshots are in `renders/sites/`. Only these fictitious test diagrams were
+pasted. A marker comment in every diagram was watched for in outgoing requests,
+and none carried it.
+
+| Site | Mermaid (`info`) | Page | Result |
+| -- | -- | -- | -- |
+| mermaidviewer.com | 12.3.0 | light | Every block rendered with our theme and dagre layout; counts match the local 12.2.0 dagre run (01: 1 crossing, 07: the Monitoring clip, 07a and 02b clean) |
+| mermaid-drawing.com | 11.17.2 | dark | Every block rendered. The white card and the ER `.labelBkg` rule held on its dark page. **02b's `#nbsp;` padding showed as literal `&nbsp;` text** across widened groups |
+| mermaidpreview.com | 10.9.6 | light | Every diagram with edge IDs failed to parse, and the site kept showing the last diagram that rendered. 03, 04, 05, 06, and 03g rendered |
+
+Follow-up checks with plain Mermaid from jsDelivr:
+
+- **Edge IDs:** `A edge_a_b@--> B` was rejected by 10.9.6 and 11.0.0 through
+  11.4.0. It parsed, with the edge class applied, from 11.5.0.
+- **`#nbsp;`:** 11.16.1, 11.17.2, and 12.3.0 all rendered `#nbsp;` padding
+  correctly under every `securityLevel`. The literal text is mermaid-drawing's
+  own label handling. The guide now lists the untitled group first, as the
+  portable fix.
+
+## Not verified
+
+- The real GitHub, GitLab, and VS Code previews.
+- Firefox and Safari.
+- Layout on Mermaid versions other than 11.16.1, 11.17.2, 12.2.0, and 12.3.0.
+  Earlier versions were checked only for edge-ID parsing (10.9.6, 11.0.0 to
+  11.5.0).
+- The counts are heuristics; every flagged case above was confirmed by looking at
+  the screenshot.
+
+## Re-running
+
+```text
+cd mermaid/eval-r1.1.3
+~/.venv/bin/python tools/evaluate.py renders *.md > renders/metrics.jsonl
+~/.venv/bin/python tools/evaluate.py renders/open-items open-items/*.md > renders/open-items/metrics.jsonl
+cd tools/sites && ~/.venv/bin/python run.py ../../renders/sites > ../../renders/sites/metrics.jsonl
+~/.venv/bin/python tools/test_render_page.py PAGE.html 01-three-site-network.md
+```
