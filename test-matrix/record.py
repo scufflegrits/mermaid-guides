@@ -2,7 +2,8 @@
 
 Usage: python record.py --rev r1.1.3 [--date YYYY-MM-DD] [--alias 02a=02 ...] METRICS.jsonl [...]
 
-Reads output from eval-*/tools/evaluate.py and eval-*/tools/sites/run.py.
+Reads output from eval-*/tools/evaluate.py, eval-*/tools/sites/run.py and
+eval-*/tools/github/run_gist.py.
 A test's ID is its file's two-digit prefix (01-..., 02-...). Files with a
 letter after the digits (02b-...) are variants and are skipped unless aliased.
 A second block in a test file becomes 05.2, and blocks of mermaid-best-practices-*.md become guide-b1, guide-b2, ...
@@ -12,7 +13,7 @@ import argparse, datetime, json, re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SITE_KEYS = {'viewer': 'mermaidviewer', 'drawing': 'mermaid-drawing'}  # mermaidpreview excluded
+SITE_KEYS = {'github': 'github', 'viewer': 'mermaidviewer', 'drawing': 'mermaid-drawing'}  # mermaidpreview excluded
 
 def renderer(m):
     if 'site' in m:

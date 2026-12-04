@@ -147,9 +147,49 @@ Follow-up checks with plain Mermaid from jsDelivr:
   own label handling. The guide now lists the untitled group first, as the
   portable fix.
 
+## Real GitHub (secret gist)
+
+Date: 2026-12-04. The repository is private, so GitHub's renderer was reached
+through a secret gist holding only the test diagrams: the eight test files, 02b,
+02d, 03g, 07a, an `info` block, and 01e (test 01 with `layout: elk`). The gist was
+deleted after the run. `tools/github/run_gist.py` measured the SVG inside each of
+GitHub's `viewscreen.githubusercontent.com` frames with the same MEASURE script,
+and screenshotted each frame in GitHub's light and dark modes (`renders/github/`).
+
+| Test | Size | Crossings | Through nodes | Through titles |
+| -- | -- | -: | -: | -: |
+| 01 as written (dagre) | 1421×1150 | 1 | 0 | 0 |
+| **01e: `layout: elk`** | **1132×1531** | **0** | 0 | 0 |
+| 02 | 762×2036 | 0 | 0 | 1 |
+| 02b: `#nbsp;` padding | 762×2036 | 0 | 0 | **0** |
+| 02d: untitled groups | 762×2036 | 0 | 0 | **0** |
+| 03 | 1164×939 | 1 | 1 | 0 |
+| 03g: split | 627×510 | 2 | **0** | 0 |
+| 04, 05, 06, 08 | as local | 0 | 0 | 0 |
+| 07 | 1302×1222 | 0 | **1** | 0 |
+| 07a: Monitoring grouped | 1087×1222 | 0 | **0** | 0 |
+
+Findings:
+
+1. **GitHub runs Mermaid 12.3.0 and honors `layout: elk`.** The `info` block
+   reported v12.3.0, and 01e was drawn by ELK: orthogonal routes, the r1.1.2
+   ELK shape, and 0 crossings. r1.1.3's reason for the dagre default ("GitHub
+   lays out with dagre whatever the front matter says") is out of date.
+1. **GitHub now matches 12.x dagre, not the 11.16.1 approximation.** 07's
+   Monitoring clip appears on GitHub, as it did on local 12.2.0 dagre and
+   mermaidviewer.com 12.3.0.
+1. **Every fix held on GitHub.** `#nbsp;` padding rendered as space, not literal
+   text, and moved "Deploy" clear of the "yes" edge. 02d, 03g, and 07a measured
+   as they did locally.
+1. **Edge IDs parse**, so every r1.1.3 diagram rendered.
+1. **Dark mode:** the white card, the ER `.labelBkg` labels, and the state
+   diagram's mid-tone lines all stayed readable. GitHub's pan and zoom controls
+   cover the frame's corners, and frames wider than the column are scaled down.
+
 ## Not verified
 
-- The real GitHub, GitLab, and VS Code previews.
+- GitHub repository pages (the gist uses the same renderer), GitLab, and VS Code
+  previews.
 - Firefox and Safari.
 - Layout on Mermaid versions other than 11.16.1, 11.17.2, 12.2.0, and 12.3.0.
   Earlier versions were checked only for edge-ID parsing (10.9.6, 11.0.0 to
@@ -164,5 +204,6 @@ cd mermaid/eval-r1.1.3
 ~/.venv/bin/python tools/evaluate.py renders *.md > renders/metrics.jsonl
 ~/.venv/bin/python tools/evaluate.py renders/open-items open-items/*.md > renders/open-items/metrics.jsonl
 cd tools/sites && ~/.venv/bin/python run.py ../../renders/sites > ../../renders/sites/metrics.jsonl
+~/.venv/bin/python tools/github/run_gist.py GIST_URL renders/github > renders/github/metrics.jsonl  # from mermaid/eval-r1.1.3
 ~/.venv/bin/python tools/test_render_page.py PAGE.html 01-three-site-network.md
 ```

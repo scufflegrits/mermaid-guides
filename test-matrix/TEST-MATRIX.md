@@ -24,7 +24,8 @@ counts mostly apply to flowcharts and state diagrams.
 
 | Column | What it is |
 | -- | -- |
-| GitHub approx. | Mermaid 11.16.1 from jsDelivr with no ELK loader, rendering the source as written: the version GitHub was reported to run (Aug. 2026). Not GitHub itself: its CSS and sanitizing are not reproduced. This is the column the guide optimizes for. |
+| GitHub (gist) | GitHub's own renderer, measured on a secret gist with Playwright (`../eval-r1.1.3/tools/github/run_gist.py`). Mermaid 12.3.0 on 2026-12-04, and it honors `layout: elk`. Assumed to match repository pages, which use the same renderer; not proven. This is the column the guide optimizes for. |
+| GitHub approx. | Mermaid 11.16.1 from jsDelivr with no ELK loader: the version GitHub was reported to run in Aug. 2026. Kept for the history table; superseded by the gist column. |
 | Local dagre | The repository's local Mermaid (`mermaid/node_modules`), layout forced to dagre. |
 | mermaidviewer.com | Public online editor; the source is pasted and the site's own drawing is measured. Light page. |
 | mermaid-drawing.com | Public online editor, dark page. Showed `#nbsp;` title padding as literal text. |
@@ -40,22 +41,22 @@ the last diagram that rendered after an error. See `../eval-r1.1.3/EVALUATION.md
 
 ### Current: r1.1.3
 
-| Diagram | GitHub approx. (11.16.1) | Local dagre (12.2.0) | mermaidviewer.com (12.3.0) | mermaid-drawing.com (11.17.2) | Local ELK (opt-in) (12.2.0) |
-| -- | -- | -- | -- | -- | -- |
-| 01 three site network | ⚠️ 1 cross | ⚠️ 1 cross | ⚠️ 1 cross | ⚠️ 1 cross | ✅ |
-| 02 pipeline tb | ⚠️ 1 thru title | ⚠️ 1 thru title | ⚠️ 1 thru title | ⚠️ 1 thru title | ⚠️ 2 thru title |
-| 03 service lifecycle state | ⚠️ 1 cross, 1 thru node | ⚠️ 1 cross, 1 thru node | ⚠️ 1 cross, 1 thru node | ⚠️ 1 cross, 1 thru node, 1 thru title | ✅ |
-| 04 ssh cert sequence | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 05 inventory er | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 06 backup class | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 07 proxmox backup | ⚠️ 2 thru title | ⚠️ 1 thru node | ⚠️ 1 thru node | ⚠️ 2 thru title | ⚠️ 4 thru title |
-| 08 incident triage | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Guide block 1 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Guide block 2 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Guide block 3 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Guide block 4 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Guide block 5 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Guide block 6 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Diagram | GitHub (gist) (12.3.0) | GitHub approx. (11.16.1) | Local dagre (12.2.0) | mermaidviewer.com (12.3.0) | mermaid-drawing.com (11.17.2) | Local ELK (opt-in) (12.2.0) |
+| -- | -- | -- | -- | -- | -- | -- |
+| 01 three site network | ⚠️ 1 cross | ⚠️ 1 cross | ⚠️ 1 cross | ⚠️ 1 cross | ⚠️ 1 cross | ✅ |
+| 02 pipeline tb | ⚠️ 1 thru title | ⚠️ 1 thru title | ⚠️ 1 thru title | ⚠️ 1 thru title | ⚠️ 1 thru title | ⚠️ 2 thru title |
+| 03 service lifecycle state | ⚠️ 1 cross, 1 thru node | ⚠️ 1 cross, 1 thru node | ⚠️ 1 cross, 1 thru node | ⚠️ 1 cross, 1 thru node | ⚠️ 1 cross, 1 thru node, 1 thru title | ✅ |
+| 04 ssh cert sequence | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 05 inventory er | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 06 backup class | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 07 proxmox backup | ⚠️ 1 thru node | ⚠️ 2 thru title | ⚠️ 1 thru node | ⚠️ 1 thru node | ⚠️ 2 thru title | ⚠️ 4 thru title |
+| 08 incident triage | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Guide block 1 | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Guide block 2 | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Guide block 3 | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Guide block 4 | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Guide block 5 | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Guide block 6 | — | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ### History: GitHub approximation by guide revision
 
@@ -84,6 +85,7 @@ the last diagram that rendered after an error. See `../eval-r1.1.3/EVALUATION.md
 | r1.1.2 | GitHub approx. | 11.16.1 | 2026-12-04 | 13 |
 | r1.1.2 | Local dagre | 12.2.0 | 2026-12-04 | 13 |
 | r1.1.2 | Local ELK (opt-in) | 12.2.0 | 2026-12-04 | 13 |
+| r1.1.3 | GitHub (gist) | 12.3.0 | 2026-12-04 | 8 |
 | r1.1.3 | GitHub approx. | 11.16.1 | 2026-12-04 | 14 |
 | r1.1.3 | Local dagre | 12.2.0 | 2026-12-04 | 14 |
 | r1.1.3 | mermaidviewer.com | 12.3.0 | 2026-12-04 | 14 |
@@ -124,6 +126,13 @@ E=eval-r1.1.3                       # the revision's evaluation folder
   r1.1.3 title hit is the cost of TB: the drawing went from 2618 px wide to 631.
   Test 05.2 is r1.1.2's ER `subgraph` card, which failed on 11.16.1; r1.1.3
   dropped it.
+- 2026-12-04, real GitHub: an `info` block reported Mermaid 12.3.0, and a copy of
+  test 01 with `layout: elk` was laid out by ELK (1132×1531, 0 crossings, against
+  1421×1150 and 1 crossing as written). r1.1.3's premise that GitHub ignores
+  `layout: elk` no longer holds. The 07 cell now matches 12.x dagre (the
+  Monitoring clip), not the 11.16.1 approximation. The fixes 02b, 02d, 03g, and
+  07a all measured clean on GitHub except 03g's two crossings at its shared end
+  (see the evaluation). The guide blocks were not posted.
 - Known open items in r1.1.3: 07's Monitoring clip under 12.x dagre (fixed by
   grouping, variant 07a), 03's transition through a composite (fixed by splitting,
   variant 03g), and title hits from edges entering a group from above. See
