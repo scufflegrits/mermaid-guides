@@ -2,7 +2,7 @@
 Title: Mermaid diagram standard
 Version: r2.0.0
 Updated: 2026-12-04
-Status: draft (rule catalog for review; templates, linter, and skill to follow)
+Status: draft (rules and templates reviewed and tested; linter and skill to follow)
 Audience: AI agents that generate or edit Mermaid diagrams in this repository
 Applies to: flowchart, stateDiagram-v2, classDiagram, erDiagram, sequenceDiagram
 Tested on:
@@ -13,6 +13,7 @@ Tested on:
 Rationale: mermaid-best-practices-r1.1.4.md
 Evidence:
   - eval-r1.1.4/EVALUATION.md
+  - eval-r2.0.0/EVALUATION.md
   - test-matrix/TEST-MATRIX.md
 ---
 
@@ -99,11 +100,10 @@ stay unquoted.
 
 **MUST** · Check: lint · Why: [front matter](mermaid-best-practices-r1.1.4.md#front-matter)
 
-Use the full light set from the templates: `darkMode`, `background`,
-`primaryColor`, `primaryTextColor`, `primaryBorderColor`, `secondaryColor`,
-`tertiaryColor`, `mainBkg`, `nodeBorder`, `textColor`, `titleColor`,
-`lineColor`, `edgeLabelBackground`, `clusterBkg`, `clusterBorder`, and the three
-note colors. VS Code passes its own theme colors for any key you leave out.
+Copy the whole `themeVariables` set from the template for the diagram's type;
+each type uses a different set (sequence diagrams use actor and signal colors,
+ER diagrams attribute-row colors). VS Code passes its own theme colors for any
+key you leave out, so a partial set can give dark boxes or light text.
 
 ### MMD-FM-05: Indent with two spaces and explain settings with `#` comments
 
@@ -186,9 +186,16 @@ group's meaning is true for it: a site box claims ownership, not isolation.
 
 **MUST** · Check: render · Why: [layout](mermaid-best-practices-r1.1.4.md#layout)
 
-When an edge entering a group runs through its title, leave that group untitled
-(`SG_DEPLOY[" "]`) and name it in a node label or the legend. `#nbsp;` padding
-is not portable: one host showed it as literal text.
+When an edge entering a group runs through its title, use one of two fixes,
+both verified on GitHub and in VS Code:
+
+- **Leave the group untitled** (`SG_DEPLOY[" "]`) and name it in a node label or
+  the legend. Works on every host tested.
+- **Pad the title on one side** with 20 to 24 `#nbsp;` entities
+  (`SG_DEPLOY["Deploy#nbsp;#nbsp;...#nbsp;"]`), which moves the visible text away
+  from an edge entering at the center. Use it only when every entering edge
+  arrives on the same side. Some third-party editors show the entities as literal
+  text.
 
 ### MMD-LAYOUT-10: Use invisible links sparingly and label them as layout
 
@@ -517,6 +524,17 @@ could not check.
 
 ## Templates
 
-To follow in this revision: one tested template for each type in "Applies to"
-(flowchart, state, class, ER, sequence). Until then, use the starter template and
-the minimal examples in the [rationale guide](mermaid-best-practices-r1.1.4.md#starter-template).
+Start every new diagram from the template for its type, and load only that one.
+Each template follows every rule above and is part of the regression set in
+`test-matrix/`.
+
+| Diagram type | Template |
+| -- | -- |
+| `flowchart` | [templates/flowchart.md](templates/flowchart.md) |
+| `stateDiagram-v2` | [templates/state.md](templates/state.md) |
+| `classDiagram` | [templates/class.md](templates/class.md) |
+| `erDiagram` | [templates/er.md](templates/er.md) |
+| `sequenceDiagram` | [templates/sequence.md](templates/sequence.md) |
+
+For another diagram type, follow the front matter rules without a `layout` key
+(MMD-LAYOUT-02), render it, and record in your report that no template exists.

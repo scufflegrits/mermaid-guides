@@ -10,6 +10,7 @@ Prints each block's type and size; writes svg-NN.svg and window.png to PROFILE_D
 import sys, json, time, subprocess, urllib.request
 from playwright.sync_api import sync_playwright
 exe, ws, prof = sys.argv[1], sys.argv[2], sys.argv[3]
+EXPECTED = open(f'{ws}/check.md').read().count('```mermaid')
 with sync_playwright() as p:
     proc = subprocess.Popen([exe, '--remote-debugging-port=9333', ws, f'{ws}/check.md', f'--user-data-dir={prof}/data', f'--extensions-dir={prof}/ext',
         '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-telemetry', '--no-sandbox', '--disable-gpu', '--disable-updates', '--new-window'],
@@ -34,7 +35,7 @@ with sync_playwright() as p:
             try:
                 n = fr.evaluate("() => document.querySelectorAll('svg[aria-roledescription], .mermaid svg').length")
             except Exception: continue
-            if n >= 11:
+            if n >= EXPECTED:
                 svgs = fr.evaluate("""() => [...document.querySelectorAll('h2, svg[aria-roledescription], .mermaid')].map(e => e.tagName === 'H2' ? {h: e.textContent} :
                     e.tagName.toLowerCase() === 'svg' ? {role: e.getAttribute('aria-roledescription'), vb: e.getAttribute('viewBox'), text: e.getAttribute('aria-roledescription') === 'info' ? e.textContent : ''} :
                     (e.querySelector('svg') ? null : {div: e.textContent.slice(0, 160)})).filter(Boolean)""")

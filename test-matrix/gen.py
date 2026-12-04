@@ -17,6 +17,8 @@ def revkey(r):
     return tuple(int(x) for x in re.findall(r'\d+', r))
 
 def testkey(t):
+    if t.startswith('tpl-'):
+        return (2, ('flowchart', 'state', 'class', 'er', 'sequence').index(t[4:]))
     return (1, int(t[7:])) if t.startswith('guide-b') else (0, t)
 
 def cell(m):

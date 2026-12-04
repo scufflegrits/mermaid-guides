@@ -1,0 +1,94 @@
+---
+Template: erDiagram
+Standard: mermaid-standard-r2.0.0.md
+Updated: 2026-12-04
+Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval-r2.0.0
+Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, MMD-SRC-01, MMD-TYPE-01
+---
+
+# ER diagram template
+
+Use for database schemas and inventories. Copy the whole block, then replace the
+example: sites hold racks, racks hold hosts, hosts run services.
+
+```mermaid
+---
+config:
+  # The only built-in theme meant to be customized.
+  theme: base
+  # Stabilize the shape contract; Mermaid 12 defaults to neo.
+  look: classic
+  layout: elk
+  # Opaque relationship labels on dark pages (the default is translucent gray).
+  themeCSS: ".labelBkg, .edgeLabel { background-color: white; }"
+  # Full light set for entities, attribute rows, and relationship lines.
+  themeVariables:
+    darkMode: false
+    background: "#ffffff"
+    primaryColor: "#eff6ff"
+    primaryTextColor: "#0f172a"
+    primaryBorderColor: "#2563eb"
+    mainBkg: "#eff6ff"
+    nodeBorder: "#2563eb"
+    textColor: "#0f172a"
+    lineColor: "#64748b"
+    edgeLabelBackground: "#ffffff"
+    attributeBackgroundColorOdd: "#ffffff"
+    attributeBackgroundColorEven: "#f1f5f9"
+---
+%% Asset inventory: sites hold racks, racks hold hosts, hosts run services.
+%% Replace with the real schema.
+erDiagram
+  %% 1. Relationships, parent first, each labelled with a verb.
+  SITE ||--o{ RACK : contains
+  RACK ||--o{ HOST : mounts
+  HOST ||--o{ SERVICE : runs
+  HOST }o--o{ VLAN : "member of"
+  SERVICE }o--|| OWNER_TEAM : "owned by"
+
+  %% 2. Entities with their keys first.
+  SITE {
+    string site_code PK
+    string city
+  }
+  RACK {
+    string rack_id PK
+    string site_code FK
+  }
+  HOST {
+    string hostname PK
+    string rack_id FK
+    string os_release
+  }
+  SERVICE {
+    string service_id PK
+    string hostname FK
+    int port
+  }
+  VLAN {
+    int vlan_id PK
+    string purpose
+  }
+  OWNER_TEAM {
+    string team_id PK
+    string on_call
+  }
+```
+
+## Adapt it
+
+1. **Replace the entities** with uppercase names, keys first, marked `PK` and
+   `FK`.
+1. **Label every relationship with a verb** read from the left entity (`HOST runs SERVICE`); quote labels with spaces.
+1. **Keep the `themeCSS` rule** and leave relationship lines at their default
+   width: thicker lines enlarge the crow's-foot markers over the labels
+   (MMD-TYPE-01).
+1. **Do not wrap the entities in a `subgraph` card** unless every host runs
+   Mermaid 11.17.0 or later.
+1. **Render and check** (MMD-VER-01 to 04).
+
+## Checks for this type
+
+- Relationship labels have a white backing on `#0d1117`.
+- Cardinality markers are visible and do not cover labels.
+- 0 crossings under ELK.

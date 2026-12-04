@@ -13,6 +13,7 @@ import argparse, datetime, json, re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+TEMPLATES = ('flowchart', 'state', 'class', 'er', 'sequence')
 SITE_KEYS = {'github': 'github', 'github-elk': 'github-elk', 'vscode': 'vscode', 'viewer': 'mermaidviewer', 'drawing': 'mermaid-drawing'}  # mermaidpreview excluded
 
 def renderer(m):
@@ -28,6 +29,8 @@ def renderer(m):
 def test_id(stem, block, aliases):
     if stem.startswith('mermaid-best-practices'):
         return f'guide-b{block}', 'Guide block %d' % block
+    if stem in TEMPLATES:
+        return f'tpl-{stem}', f'Template: {stem}'
     m = re.match(r'(\d\d)([a-z]?)-(.*)', stem)
     if not m:
         return None, None
