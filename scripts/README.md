@@ -68,10 +68,10 @@ Source files must have distinct filename stems within one invocation.
 
 ## Archived construction scripts
 
-`archive/` retains the one-off guide/example generators and renderers written during
-this session. They contain intermediate draft logic, not the final documents.
-Their original bodies are encapsulated in uncalled functions; running an archived
-file exits without writing anything. Use the reusable tools above for maintenance.
+The one-off guide/example generators and renderers from the r1.0.7 work moved
+to `mermaid/99_Archive/scripts-archive/` (untracked; git history keeps them).
+They held intermediate draft logic, not the final documents. Use the reusable
+tools above, or `mermaid/tools/` for the current standard.
 
 The pre-existing `check_styles.py` and `zta-render-from-terminal.sh` were preserved.
 `check_mermaid_css.py` is the reusable checker for this CSS-guide trial.
