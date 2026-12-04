@@ -4,6 +4,7 @@ Start with the guide for the task you are doing:
 
 | Document | Purpose |
 | -- | -- |
+| [Diagram standard (draft)](mermaid-standard-r2.0.0.md) | The rules new diagrams are generated from, each with an ID, a level, a check, and a link to its rationale; written for AI agents |
 | [Code conventions and starter template](mermaid-best-practices-r1.1.4.md) | Naming, source organization, classes, labels, worked examples, review standards, and a portable render-check page for new diagrams |
 | [Installation and setup](mermaid-install-r1.0.1.md) | Node.js, CLI, Puppeteer browser, fonts, verification, linter, and installation troubleshooting |
 | [Authoring and export reference](mermaid-reference.md) | Syntax, infrastructure examples, layout, styling, export options, and official reference links |
