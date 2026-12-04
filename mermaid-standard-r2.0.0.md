@@ -401,12 +401,23 @@ diagram that may appear on a light page.
 Lines and borders at least 3:1 against both `#ffffff` and `#0d1117`; text at
 least 4.5:1 against its own fill.
 
-### MMD-STY-05: Put every flowchart inside a white card
+### MMD-STY-05: Put every diagram on a white card
 
-**MUST** · Check: lint · Why: [page-level patterns](mermaid-best-practices-r1.1.4.md#page-level-patterns)
+**MUST** · Check: lint · Why: [a white card for every diagram type](mermaid-best-practices-r1.1.4.md#a-white-card-for-every-diagram-type)
 
-Wrap all nodes and edges in `subgraph SG_CARD[" "]` with `class SG_CARD groupCard` (`fill:#ffffff,stroke:none`) and the flowchart's `direction`
-(MMD-LAYOUT-06). The card is presentational and carries no meaning.
+Mermaid leaves the canvas transparent, and no `themeCSS` rule can paint it, so a
+white shape inside the diagram does. Use the card for the diagram's type, as the
+templates do. The card is presentational and carries no meaning.
+
+| Type | Card |
+| -- | -- |
+| flowchart | `subgraph SG_CARD[" "]` holding every node and edge, with the flowchart's `direction` (MMD-LAYOUT-06) and `class SG_CARD groupCard` |
+| state | `state " " as SG_CARD { ... }` holding every state and transition, with `class SG_CARD groupCard` |
+| class | `namespace SG_CARD { ... }` holding every class, with `themeCSS` that fills `.cluster rect` white and hides `.cluster-label` |
+| ER | `subgraph SG_CARD[" "]` holding everything, with `class SG_CARD groupCard`; needs Mermaid 11.17.0 or later |
+| sequence | `box rgb(255,255,255)` around all participants, plus a white `rect` around the messages; keep text on the rightmost participant short |
+
+`classDef groupCard fill:#ffffff,stroke:none` in each case.
 
 ### MMD-STY-06: Build the legend inside the diagram
 
@@ -443,8 +454,9 @@ multi-part sequences.
 **MUST** · Check: lint · Why: [ER](mermaid-best-practices-r1.1.4.md#er-headers-compartments-relationships-and-markers)
 
 Set `themeCSS: ".labelBkg, .edgeLabel { background-color: white; }"` so
-relationship labels stay readable on dark pages. No `subgraph` card unless every
-host runs Mermaid 11.17.0 or later. Do not thicken relationship lines.
+relationship labels stay opaque. Use the `subgraph` card (MMD-STY-05); it needs
+Mermaid 11.17.0 or later, which GitHub and VS Code 1.144 and later have. Do not
+thicken relationship lines.
 
 ### MMD-TYPE-02: Class diagrams
 
@@ -457,15 +469,16 @@ Give cardinality labels an opaque background and dark text with the template's
 
 **MUST** · Check: review · Why: [sequence](mermaid-best-practices-r1.1.4.md#sequence-native-controls-and-tested-css)
 
-Wrap messages in a white `rect` region. Show failure paths with `alt` or `opt`
-when readers rely on them.
+Put all participants in the white `box` and the messages in a white `rect`
+region (MMD-STY-05). Show failure paths with `alt` or `opt` when readers rely
+on them.
 
 ### MMD-TYPE-04: State diagrams
 
 **MUST** · Check: lint · Why: [state diagrams](mermaid-best-practices-r1.1.4.md#state-diagrams)
 
-Declare states as `state "Label" as STATE_ID`. Put parallel regions inside one
-composite with `--`. Never aim a transition at a state inside a nested
+Declare states as `state "Label" as STATE_ID`, all inside the `SG_CARD` wrapper
+composite (MMD-STY-05). Put parallel regions inside one composite with `--`. Never aim a transition at a state inside a nested
 composite; aim it at the composite. Avoid nested composites inside parallel
 regions.
 

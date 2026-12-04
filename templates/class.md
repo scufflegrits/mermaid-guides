@@ -20,8 +20,9 @@ config:
   # Stabilize the shape contract; Mermaid 12 defaults to neo.
   look: classic
   layout: elk
-  # Opaque cardinality labels with dark text, readable on dark pages.
-  themeCSS: ".edgeTerminals .edgeLabel p { background-color: white; color: #0f172a; }"
+  # Opaque cardinality labels with dark text. The namespace is the white card:
+  # its rectangle is filled white with no border, and its title is hidden.
+  themeCSS: ".edgeTerminals .edgeLabel p { background-color: white; color: #0f172a; } .cluster rect { fill: #ffffff; stroke: none; } .cluster-label { display: none; }"
   # Full light set for class boxes and relationship lines.
   themeVariables:
     darkMode: false
@@ -44,18 +45,22 @@ config:
 %% Backup jobs, their schedules, retention, targets, and snapshots.
 %% Replace with the real model.
 classDiagram
-  %% 1. Classes: an uppercase ID and a quoted display name. Members only where
-  %% they help the reader.
-  class BACKUP_JOB["Backup job"] {
-    +string name
-    +run()
+  %% 0. White card behind every class, so the diagram reads on a dark page.
+  %% Presentational only: declare every class inside it (MMD-STY-05).
+  namespace SG_CARD {
+    %% 1. Classes: an uppercase ID and a quoted display name. Members only where
+    %% they help the reader.
+    class BACKUP_JOB["Backup job"] {
+      +string name
+      +run()
+    }
+    class SCHEDULE["Schedule"]
+    class RETENTION["Retention policy"]
+    class TARGET["Target"]
+    class DISK_TARGET["Disk target"]
+    class OBJECT_TARGET["Object store target"]
+    class SNAPSHOT["Snapshot"]
   }
-  class SCHEDULE["Schedule"]
-  class RETENTION["Retention policy"]
-  class TARGET["Target"]
-  class DISK_TARGET["Disk target"]
-  class OBJECT_TARGET["Object store target"]
-  class SNAPSHOT["Snapshot"]
 
   %% 2. Relationships, each with a cardinality and a label that says what it means.
   BACKUP_JOB --> "1" SCHEDULE : runs on
@@ -73,6 +78,9 @@ classDiagram
 
 1. **Replace the classes** with the real model, each with an uppercase ID and a
    quoted display name (MMD-ID-01).
+1. **Declare every class inside `namespace SG_CARD`**, the white card
+   (MMD-STY-05); relationships stay outside it. Keep the `themeCSS` rules that
+   fill it white and hide its title.
 1. **Give every association a cardinality and a label** that states the
    relationship; inheritance needs neither.
 1. **Keep the `themeCSS` rule** so cardinalities stay readable on dark pages
@@ -81,7 +89,7 @@ classDiagram
 
 ## Checks for this type
 
-- Cardinality labels have a white backing on `#0d1117`.
+- The whole diagram sits on white on `#0d1117`, with no namespace title showing.
 - Relationship markers (arrowheads, diamonds, triangles) are visible on both
   backgrounds.
 - 0 crossings under ELK.

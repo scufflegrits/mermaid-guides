@@ -39,40 +39,48 @@ config:
 %% Asset inventory: sites hold racks, racks hold hosts, hosts run services.
 %% Replace with the real schema.
 erDiagram
-  %% 1. Relationships, parent first, each labelled with a verb.
-  SITE ||--o{ RACK : contains
-  RACK ||--o{ HOST : mounts
-  HOST ||--o{ SERVICE : runs
-  HOST }o--o{ VLAN : "member of"
-  SERVICE }o--|| OWNER_TEAM : "owned by"
+  %% 0. White card behind everything, so the diagram reads on a dark page.
+  %% Needs Mermaid 11.17.0 or later (MMD-TYPE-01).
+  subgraph SG_CARD[" "]
+    %% 1. Relationships, parent first, each labelled with a verb.
+    SITE ||--o{ RACK : contains
+    RACK ||--o{ HOST : mounts
+    HOST ||--o{ SERVICE : runs
+    HOST }o--o{ VLAN : "member of"
+    SERVICE }o--|| OWNER_TEAM : "owned by"
 
-  %% 2. Entities with their keys first.
-  SITE {
-    string site_code PK
-    string city
-  }
-  RACK {
-    string rack_id PK
-    string site_code FK
-  }
-  HOST {
-    string hostname PK
-    string rack_id FK
-    string os_release
-  }
-  SERVICE {
-    string service_id PK
-    string hostname FK
-    int port
-  }
-  VLAN {
-    int vlan_id PK
-    string purpose
-  }
-  OWNER_TEAM {
-    string team_id PK
-    string on_call
-  }
+    %% 2. Entities with their keys first.
+    SITE {
+      string site_code PK
+      string city
+    }
+    RACK {
+      string rack_id PK
+      string site_code FK
+    }
+    HOST {
+      string hostname PK
+      string rack_id FK
+      string os_release
+    }
+    SERVICE {
+      string service_id PK
+      string hostname FK
+      int port
+    }
+    VLAN {
+      int vlan_id PK
+      string purpose
+    }
+    OWNER_TEAM {
+      string team_id PK
+      string on_call
+    }
+  end
+
+  %% 3. The card style and its assignment.
+  classDef groupCard fill:#ffffff,stroke:none
+  class SG_CARD groupCard
 ```
 
 ## Adapt it
@@ -83,12 +91,14 @@ erDiagram
 1. **Keep the `themeCSS` rule** and leave relationship lines at their default
    width: thicker lines enlarge the crow's-foot markers over the labels
    (MMD-TYPE-01).
-1. **Do not wrap the entities in a `subgraph` card** unless every host runs
-   Mermaid 11.17.0 or later.
+1. **Keep every entity and relationship inside `SG_CARD`**, the white card
+   (MMD-STY-05). The ER `subgraph` needs Mermaid 11.17.0 or later; on 11.16.1
+   the whole block fails to render. GitHub (12.3.0) and VS Code 1.144 or later
+   (11.17.2 and up) render it.
 1. **Render and check** (MMD-VER-01 to 04).
 
 ## Checks for this type
 
-- Relationship labels have a white backing on `#0d1117`.
+- The whole diagram sits on white on `#0d1117`.
 - Cardinality markers are visible and do not cover labels.
 - 0 crossings under ELK.

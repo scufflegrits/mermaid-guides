@@ -14,8 +14,9 @@ config:
   # Stabilize the shape contract; Mermaid 12 defaults to neo.
   look: classic
   layout: elk
-  # Opaque cardinality labels with dark text, readable on dark pages.
-  themeCSS: ".edgeTerminals .edgeLabel p { background-color: white; color: #0f172a; }"
+  # Opaque cardinality labels with dark text. The namespace is the white card:
+  # its rectangle is filled white with no border, and its title is hidden.
+  themeCSS: ".edgeTerminals .edgeLabel p { background-color: white; color: #0f172a; } .cluster rect { fill: #ffffff; stroke: none; } .cluster-label { display: none; }"
   # Full light set for class boxes and relationship lines.
   themeVariables:
     darkMode: false
@@ -38,18 +39,22 @@ config:
 %% Backup jobs, their schedules, retention, targets, and snapshots.
 %% Replace with the real model.
 classDiagram
-  %% 1. Classes: an uppercase ID and a quoted display name. Members only where
-  %% they help the reader.
-  class BACKUP_JOB["Backup job"] {
-    +string name
-    +run()
+  %% 0. White card behind every class, so the diagram reads on a dark page.
+  %% Presentational only: declare every class inside it (MMD-STY-05).
+  namespace SG_CARD {
+    %% 1. Classes: an uppercase ID and a quoted display name. Members only where
+    %% they help the reader.
+    class BACKUP_JOB["Backup job"] {
+      +string name
+      +run()
+    }
+    class SCHEDULE["Schedule"]
+    class RETENTION["Retention policy"]
+    class TARGET["Target"]
+    class DISK_TARGET["Disk target"]
+    class OBJECT_TARGET["Object store target"]
+    class SNAPSHOT["Snapshot"]
   }
-  class SCHEDULE["Schedule"]
-  class RETENTION["Retention policy"]
-  class TARGET["Target"]
-  class DISK_TARGET["Disk target"]
-  class OBJECT_TARGET["Object store target"]
-  class SNAPSHOT["Snapshot"]
 
   %% 2. Relationships, each with a cardinality and a label that says what it means.
   BACKUP_JOB --> "1" SCHEDULE : runs on
@@ -93,40 +98,48 @@ config:
 %% Asset inventory: sites hold racks, racks hold hosts, hosts run services.
 %% Replace with the real schema.
 erDiagram
-  %% 1. Relationships, parent first, each labelled with a verb.
-  SITE ||--o{ RACK : contains
-  RACK ||--o{ HOST : mounts
-  HOST ||--o{ SERVICE : runs
-  HOST }o--o{ VLAN : "member of"
-  SERVICE }o--|| OWNER_TEAM : "owned by"
+  %% 0. White card behind everything, so the diagram reads on a dark page.
+  %% Needs Mermaid 11.17.0 or later (MMD-TYPE-01).
+  subgraph SG_CARD[" "]
+    %% 1. Relationships, parent first, each labelled with a verb.
+    SITE ||--o{ RACK : contains
+    RACK ||--o{ HOST : mounts
+    HOST ||--o{ SERVICE : runs
+    HOST }o--o{ VLAN : "member of"
+    SERVICE }o--|| OWNER_TEAM : "owned by"
 
-  %% 2. Entities with their keys first.
-  SITE {
-    string site_code PK
-    string city
-  }
-  RACK {
-    string rack_id PK
-    string site_code FK
-  }
-  HOST {
-    string hostname PK
-    string rack_id FK
-    string os_release
-  }
-  SERVICE {
-    string service_id PK
-    string hostname FK
-    int port
-  }
-  VLAN {
-    int vlan_id PK
-    string purpose
-  }
-  OWNER_TEAM {
-    string team_id PK
-    string on_call
-  }
+    %% 2. Entities with their keys first.
+    SITE {
+      string site_code PK
+      string city
+    }
+    RACK {
+      string rack_id PK
+      string site_code FK
+    }
+    HOST {
+      string hostname PK
+      string rack_id FK
+      string os_release
+    }
+    SERVICE {
+      string service_id PK
+      string hostname FK
+      int port
+    }
+    VLAN {
+      int vlan_id PK
+      string purpose
+    }
+    OWNER_TEAM {
+      string team_id PK
+      string on_call
+    }
+  end
+
+  %% 3. The card style and its assignment.
+  classDef groupCard fill:#ffffff,stroke:none
+  class SG_CARD groupCard
 ```
 
 ## flowchart as-written
@@ -315,13 +328,18 @@ config:
 %% Replace with the real exchange.
 sequenceDiagram
   %% 1. Participants: an uppercase ID and a readable name, in left-to-right order.
-  participant USER as Admin
-  participant IDP as Identity provider
-  participant CA as SSH CA
-  participant HOST as Linux host
+  %% The white box behind them is the card: it paints every participant and
+  %% lifeline (MMD-STY-05).
+  box rgb(255,255,255)
+    participant USER as Admin
+    participant IDP as Identity provider
+    participant CA as SSH CA
+    participant HOST as Linux host
+  end
 
-  %% 2. A white region behind the messages keeps them readable on dark pages.
-  %% Message text cannot be quoted, so it never contains a semicolon.
+  %% 2. Messages, inside a white region. Keep text on the rightmost participant
+  %% short: a wider label stretches the frames past the white box. Message text
+  %% cannot be quoted, so it never contains a semicolon.
   rect rgb(255,255,255)
     USER->>IDP: Sign in with MFA
     alt MFA accepted
@@ -333,7 +351,7 @@ sequenceDiagram
       end
       CA-->>USER: Certificate valid 8 hours
       USER->>HOST: SSH with certificate
-      HOST->>HOST: Verify CA signature and principals
+      HOST->>HOST: Verify certificate
       alt Certificate valid
         HOST-->>USER: Shell session
       else Expired or wrong principal
@@ -358,8 +376,8 @@ config:
   # ELK routes transitions around composites. It fails on Mermaid 11 hosts
   # without ELK; if the diagram must render there, see MMD-LAYOUT-04.
   layout: elk
-  # Full light set: a state diagram has no white card, so these colors and the
-  # white edge-label background keep it readable on a dark page.
+  # Full light set; hosts such as VS Code pass their own theme colors for any
+  # key left out.
   themeVariables:
     darkMode: false
     background: "#ffffff"
@@ -383,48 +401,54 @@ config:
 %% Service lifecycle. Running has two regions that change independently:
 %% health and load. Replace with the states the real system has.
 stateDiagram-v2
-  %% 1. States: an uppercase ID and a quoted label, declared once.
-  state "Inactive" as SVC_INACTIVE
-  state "Starting" as SVC_STARTING
-  state "Stopping" as SVC_STOPPING
-  state "Failed" as SVC_FAILED
+  %% 0. White card behind everything, so the diagram reads on a dark page.
+  %% Presentational only: every state goes inside it (MMD-STY-05).
+  state " " as SG_CARD {
+    %% 1. States: an uppercase ID and a quoted label, declared once.
+    state "Inactive" as SVC_INACTIVE
+    state "Starting" as SVC_STARTING
+    state "Stopping" as SVC_STOPPING
+    state "Failed" as SVC_FAILED
 
-  %% 2. A composite is named like a subgraph. Parallel regions go inside one
-  %% composite, separated by --. Never aim an outside transition at a state
-  %% inside it; aim it at the composite (MMD-TYPE-04).
-  state "Running" as SG_RUNNING {
-    state "Health: OK" as HEALTH_OK
-    state "Health: degraded" as HEALTH_DEGRADED
-    [*] --> HEALTH_OK
-    HEALTH_OK --> HEALTH_DEGRADED: probe fails
-    HEALTH_DEGRADED --> HEALTH_OK: probe passes
-    --
-    state "Load: normal" as LOAD_NORMAL
-    state "Load: throttled" as LOAD_THROTTLED
-    [*] --> LOAD_NORMAL
-    LOAD_NORMAL --> LOAD_THROTTLED: queue over limit
-    LOAD_THROTTLED --> LOAD_NORMAL: queue drained
+    %% 2. A composite is named like a subgraph. Parallel regions go inside one
+    %% composite, separated by --. Never aim an outside transition at a state
+    %% inside it; aim it at the composite (MMD-TYPE-04).
+    state "Running" as SG_RUNNING {
+      state "Health: OK" as HEALTH_OK
+      state "Health: degraded" as HEALTH_DEGRADED
+      [*] --> HEALTH_OK
+      HEALTH_OK --> HEALTH_DEGRADED: probe fails
+      HEALTH_DEGRADED --> HEALTH_OK: probe passes
+      --
+      state "Load: normal" as LOAD_NORMAL
+      state "Load: throttled" as LOAD_THROTTLED
+      [*] --> LOAD_NORMAL
+      LOAD_NORMAL --> LOAD_THROTTLED: queue over limit
+      LOAD_THROTTLED --> LOAD_NORMAL: queue drained
+    }
+
+    %% 3. Transitions, happy path first, then failure paths. Label each with its
+    %% trigger; no two neighboring transitions share a label.
+    [*] --> SVC_INACTIVE
+    SVC_INACTIVE --> SVC_STARTING: start
+    SVC_STARTING --> SG_RUNNING: ready
+    SG_RUNNING --> SVC_STOPPING: stop
+    SVC_STOPPING --> SVC_INACTIVE: stopped
+    SVC_STARTING --> SVC_FAILED: exit before ready
+    SG_RUNNING --> SVC_FAILED: crash
+    SVC_FAILED --> SVC_STARTING: restart, backoff
+    SVC_FAILED --> SVC_INACTIVE: reset-failed
   }
 
-  %% 3. Transitions, happy path first, then failure paths. Label each with its
-  %% trigger; no two neighboring transitions share a label.
-  [*] --> SVC_INACTIVE
-  SVC_INACTIVE --> SVC_STARTING: start
-  SVC_STARTING --> SG_RUNNING: ready
-  SG_RUNNING --> SVC_STOPPING: stop
-  SVC_STOPPING --> SVC_INACTIVE: stopped
-  SVC_STARTING --> SVC_FAILED: exit before ready
-  SG_RUNNING --> SVC_FAILED: crash
-  SVC_FAILED --> SVC_STARTING: restart, backoff
-  SVC_FAILED --> SVC_INACTIVE: reset-failed
-
-  %% 4. Status classes only; the theme colors every other state.
+  %% 4. Status classes and the card; the theme colors every other state.
   classDef stateError fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
   classDef stateWarning fill:#fefce8,stroke:#a16207,color:#713f12
+  classDef groupCard fill:#ffffff,stroke:none
 
   %% 5. Assignments.
   class SVC_FAILED stateError
   class HEALTH_DEGRADED,LOAD_THROTTLED stateWarning
+  class SG_CARD groupCard
 ```
 
 ## 02b-title-nbsp-elk as-written

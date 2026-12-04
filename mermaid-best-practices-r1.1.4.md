@@ -905,12 +905,12 @@ observations are from `mmdc` 12.0.0 bundling Mermaid 12.2.0, Chrome for Testing 
 - **Several labelled starts in one region are fine:** `[*] --> VIEW_GALAXY: start-up`
   and `[*] --> VIEW_ERROR: links could not load` both drew.
 
-- **No white card.** A state diagram has no wrapper subgraph, so its canvas stays
-  transparent on a dark page. Use the light palette's full theme-variable set:
-  its mid-tone `lineColor` (`#64748b`) and the white `edgeLabelBackground` kept
-  transitions and their labels readable on `#0d1117` in the r1.1.2 evaluation.
-  The outer start dot is the weakest part. When an opaque image is required,
-  deliver an export on white.
+- **Wrap the whole diagram in a white composite.** A state diagram has no
+  subgraph, and its canvas stays transparent on a dark page; without a card, the
+  r1.1.2 evaluation found the mid-tone lines and white labels readable on
+  `#0d1117` but the outer start dot weak. A top-level `state " " as SG_CARD`
+  composite styled `fill:#ffffff,stroke:none` gives the white surface instead;
+  see [a white card for every diagram type](#a-white-card-for-every-diagram-type).
 
 - **`layout: elk` fails on Mermaid 11 without ELK.** On Mermaid 11.4.0 through
   11.17.2 with no ELK loader, a state diagram with `layout: elk` does not fall
@@ -1213,7 +1213,7 @@ Mermaid's `classDef` grammar. Escaped/function variants remain unverified here.
 | Export canvas | `white` (default); `#0b1120` only for the dark variant | Set by the exporter (render-check page Canvas field, Live Editor, mmdc `-b`), not by the diagram; inspect the output |
 | Source-only light flowchart on dark UI | White-filled wrapper containing all nodes and edges | An actual SVG shape backs the content; outside margin may remain transparent |
 | Class diagram cardinalities on dark UI | Opaque label backing and dark label text via `themeCSS` | The selector depends on the renderer. Check cardinalities and relationship markers on both host colors |
-| Light ER on dark UI | Opaque entities, mid-tone lines, and the `.labelBkg` rule for relationship labels | No wrapper by default: ER `subgraph` needs Mermaid 11.17.0 or later and failed to render on 11.16.1 |
+| Light ER on dark UI | Opaque entities, mid-tone lines, and the `.labelBkg` rule for relationship labels | A white `subgraph SG_CARD` card; it needs Mermaid 11.17.0 or later and failed to render on 11.16.1 |
 | Light sequence on dark UI | Light actors plus a native white `rect` message region | Protect messages and notes; check lifelines and arrows outside the region |
 | Portable opaque SVG asset | Add a viewBox-sized background rectangle | Actual SVG paint survives inline and image embedding; inspect the resulting asset |
 | Transparent SVG / PNG | Explicit transparent export plus light/dark composites | Host background will show through; it is not an opaque light card |
@@ -1242,6 +1242,32 @@ does it for you.
 Broad host CSS can still affect an inline SVG; embedding the opaque asset with
 Markdown image syntax isolates it from the page's selectors. This is the fallback
 when a host cannot render the source-only light-card example correctly.
+
+### A white card for every diagram type
+
+The light palette needs a white surface on dark pages, and the canvas cannot
+give it. Mermaid sets no background on the root `<svg>`, and it prefixes every
+`themeCSS` selector with the diagram's ID as a descendant: `&` becomes
+`#id #id`, which matches nothing, so no rule reaches the root. Tested with
+Mermaid 12.2.0, 12.3.0, and 11.17.2: `&`, `& `, `&:not(#x)`, `:scope`, `svg`,
+`&.statediagram`, `[aria-roledescription]`, and `&[aria-roledescription]` all
+left the canvas transparent.
+
+A white shape inside the diagram works instead. Each type has one, measured on
+GitHub (12.3.0), in the VS Code 1.149.0 preview, and locally under ELK
+(`mermaid/eval-r2.0.0/`):
+
+| Type | Card | Layout under ELK | Notes |
+| -- | -- | -- | -- |
+| Flowchart | `subgraph SG_CARD[" "]` with `fill:#ffffff,stroke:none` | Clean | Repeat the flowchart's `direction` in it |
+| State | A wrapper composite `state " " as SG_CARD` with the same class | Clean | A thin border stays visible; the lifecycle reads the same |
+| Class | `namespace SG_CARD`, filled white and untitled through `themeCSS` (`.cluster rect`, `.cluster-label`) | Clean | Renders on Mermaid 11.16.1 too |
+| ER | `subgraph SG_CARD[" "]` with the card class | Clean | Fails on Mermaid 11.16.1 ("svg element not in render tree"); needs 11.17.0 or later |
+| Sequence | `box rgb(255,255,255)` around all participants, plus the white message `rect` | Not laid out by ELK | A long self-message on the rightmost participant stretched the frames past the box and left a dark notch; a shorter label removed it |
+
+Earlier revisions gave only flowcharts a card, so the other four types drew
+their boxes straight on the host's dark page: readable, but without the white
+surface the palette assumes.
 
 ### Renderer identity and evidence
 
@@ -1329,9 +1355,9 @@ the **whole canvas** must be opaque.
 | -- | -- | -- |
 | Flowchart | `theme: base`, classic shapes, `layout: elk`, `TB`; role fill/text and edge color | White-filled wrapper contains nodes and edges; verify label/title clearance |
 | Class | Opaque class fills, visible connectors, and `themeCSS` for cardinality labels | The tested selector paints the label text area. The surrounding canvas remains transparent |
-| ER | Native `erDiagram`, entity/attribute palettes, opaque relationship labels via `themeCSS`, cardinality markers | No wrapper by default: the ER `subgraph` card failed on Mermaid 11.16.1 (GitHub in Aug. 2026). Entities are opaque; lines stay mid-tone |
-| Sequence | Actor, signal, note and lifeline palette; native `sequence` options | Native white message `rect` plus light actors; outer margins remain transparent; ELK/Dagre do not lay out sequences |
-| State | Full light theme-variable set, mid-tone `lineColor`, white `edgeLabelBackground` | No wrapper possible; canvas stays transparent. See [state diagrams](#state-diagrams) |
+| ER | Native `erDiagram`, entity/attribute palettes, opaque relationship labels via `themeCSS`, cardinality markers | A white `subgraph SG_CARD` card, which needs Mermaid 11.17.0 or later (it failed on 11.16.1, GitHub's version in Aug. 2026). Entities are opaque; lines stay mid-tone |
+| Sequence | Actor, signal, note and lifeline palette; native `sequence` options | A white `box` around all participants plus the white message `rect`; ELK and dagre do not lay out sequences |
+| State | Full light theme-variable set, mid-tone `lineColor`, white `edgeLabelBackground` | A top-level white composite `state " " as SG_CARD`. See [state diagrams](#state-diagrams) |
 
 The [flowchart](https://mermaid.js.org/syntax/flowchart.html),
 [ER](https://mermaid.js.org/syntax/entityRelationshipDiagram.html), and
@@ -2354,6 +2380,10 @@ routes; dagre needed a state composite split out and a node regrouped.
   Mermaid 11 without ELK (11.4.0 through 11.17.2, tested), unlike the other
   diagram types, which fall back to dagre; use dagre and the split for such
   hosts (`mermaid/eval-r1.1.4/`).
+- Every diagram type now gets a white card (state wrapper composite, class
+  `namespace`, ER `subgraph`, sequence `box`), because no `themeCSS` rule can
+  paint the canvas. New section:
+  [a white card for every diagram type](#a-white-card-for-every-diagram-type).
 - VS Code: its built-in preview loads ELK in every release that has one (1.121
   to 1.149; 1.149 bundles Mermaid 12.2.0), and a diagram's `layout` overrides
   the preview's per-type dagre setting. Checked in the VS Code 1.149.0 and 1.144.0

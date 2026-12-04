@@ -22,8 +22,8 @@ config:
   # ELK routes transitions around composites. It fails on Mermaid 11 hosts
   # without ELK; if the diagram must render there, see MMD-LAYOUT-04.
   layout: elk
-  # Full light set: a state diagram has no white card, so these colors and the
-  # white edge-label background keep it readable on a dark page.
+  # Full light set; hosts such as VS Code pass their own theme colors for any
+  # key left out.
   themeVariables:
     darkMode: false
     background: "#ffffff"
@@ -47,54 +47,62 @@ config:
 %% Service lifecycle. Running has two regions that change independently:
 %% health and load. Replace with the states the real system has.
 stateDiagram-v2
-  %% 1. States: an uppercase ID and a quoted label, declared once.
-  state "Inactive" as SVC_INACTIVE
-  state "Starting" as SVC_STARTING
-  state "Stopping" as SVC_STOPPING
-  state "Failed" as SVC_FAILED
+  %% 0. White card behind everything, so the diagram reads on a dark page.
+  %% Presentational only: every state goes inside it (MMD-STY-05).
+  state " " as SG_CARD {
+    %% 1. States: an uppercase ID and a quoted label, declared once.
+    state "Inactive" as SVC_INACTIVE
+    state "Starting" as SVC_STARTING
+    state "Stopping" as SVC_STOPPING
+    state "Failed" as SVC_FAILED
 
-  %% 2. A composite is named like a subgraph. Parallel regions go inside one
-  %% composite, separated by --. Never aim an outside transition at a state
-  %% inside it; aim it at the composite (MMD-TYPE-04).
-  state "Running" as SG_RUNNING {
-    state "Health: OK" as HEALTH_OK
-    state "Health: degraded" as HEALTH_DEGRADED
-    [*] --> HEALTH_OK
-    HEALTH_OK --> HEALTH_DEGRADED: probe fails
-    HEALTH_DEGRADED --> HEALTH_OK: probe passes
-    --
-    state "Load: normal" as LOAD_NORMAL
-    state "Load: throttled" as LOAD_THROTTLED
-    [*] --> LOAD_NORMAL
-    LOAD_NORMAL --> LOAD_THROTTLED: queue over limit
-    LOAD_THROTTLED --> LOAD_NORMAL: queue drained
+    %% 2. A composite is named like a subgraph. Parallel regions go inside one
+    %% composite, separated by --. Never aim an outside transition at a state
+    %% inside it; aim it at the composite (MMD-TYPE-04).
+    state "Running" as SG_RUNNING {
+      state "Health: OK" as HEALTH_OK
+      state "Health: degraded" as HEALTH_DEGRADED
+      [*] --> HEALTH_OK
+      HEALTH_OK --> HEALTH_DEGRADED: probe fails
+      HEALTH_DEGRADED --> HEALTH_OK: probe passes
+      --
+      state "Load: normal" as LOAD_NORMAL
+      state "Load: throttled" as LOAD_THROTTLED
+      [*] --> LOAD_NORMAL
+      LOAD_NORMAL --> LOAD_THROTTLED: queue over limit
+      LOAD_THROTTLED --> LOAD_NORMAL: queue drained
+    }
+
+    %% 3. Transitions, happy path first, then failure paths. Label each with its
+    %% trigger; no two neighboring transitions share a label.
+    [*] --> SVC_INACTIVE
+    SVC_INACTIVE --> SVC_STARTING: start
+    SVC_STARTING --> SG_RUNNING: ready
+    SG_RUNNING --> SVC_STOPPING: stop
+    SVC_STOPPING --> SVC_INACTIVE: stopped
+    SVC_STARTING --> SVC_FAILED: exit before ready
+    SG_RUNNING --> SVC_FAILED: crash
+    SVC_FAILED --> SVC_STARTING: restart, backoff
+    SVC_FAILED --> SVC_INACTIVE: reset-failed
   }
 
-  %% 3. Transitions, happy path first, then failure paths. Label each with its
-  %% trigger; no two neighboring transitions share a label.
-  [*] --> SVC_INACTIVE
-  SVC_INACTIVE --> SVC_STARTING: start
-  SVC_STARTING --> SG_RUNNING: ready
-  SG_RUNNING --> SVC_STOPPING: stop
-  SVC_STOPPING --> SVC_INACTIVE: stopped
-  SVC_STARTING --> SVC_FAILED: exit before ready
-  SG_RUNNING --> SVC_FAILED: crash
-  SVC_FAILED --> SVC_STARTING: restart, backoff
-  SVC_FAILED --> SVC_INACTIVE: reset-failed
-
-  %% 4. Status classes only; the theme colors every other state.
+  %% 4. Status classes and the card; the theme colors every other state.
   classDef stateError fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
   classDef stateWarning fill:#fefce8,stroke:#a16207,color:#713f12
+  classDef groupCard fill:#ffffff,stroke:none
 
   %% 5. Assignments.
   class SVC_FAILED stateError
   class HEALTH_DEGRADED,LOAD_THROTTLED stateWarning
+  class SG_CARD groupCard
 ```
 
 ## Adapt it
 
 1. **Replace the states** with the real system's, each declared once as
    `state "Label" as STATE_ID` (MMD-TYPE-04). Use `SG_` IDs for composites.
+1. **Keep every state and transition inside `SG_CARD`**, the white card
+   (MMD-STY-05). It has no title and no meaning.
 1. **Show failure paths** the reader relies on, not only the happy path
    (MMD-VER-05).
 1. **Keep parallel regions inside one composite** with `--`. Avoid composites
@@ -117,4 +125,5 @@ second diagram. Under dagre, a transition otherwise runs through the composite
 - Every state has an ID and a quoted label; composites use `SG_`.
 - No transition from outside a composite targets a state inside it.
 - 0 crossings and 0 transitions through states under ELK.
-- The outer start dot and lines stay visible on `#0d1117`: there is no white card.
+- Every state, including the outer start dot, is inside `SG_CARD`, so the whole
+  diagram sits on white on `#0d1117`.

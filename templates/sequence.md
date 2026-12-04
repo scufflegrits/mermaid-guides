@@ -44,13 +44,18 @@ config:
 %% Replace with the real exchange.
 sequenceDiagram
   %% 1. Participants: an uppercase ID and a readable name, in left-to-right order.
-  participant USER as Admin
-  participant IDP as Identity provider
-  participant CA as SSH CA
-  participant HOST as Linux host
+  %% The white box behind them is the card: it paints every participant and
+  %% lifeline (MMD-STY-05).
+  box rgb(255,255,255)
+    participant USER as Admin
+    participant IDP as Identity provider
+    participant CA as SSH CA
+    participant HOST as Linux host
+  end
 
-  %% 2. A white region behind the messages keeps them readable on dark pages.
-  %% Message text cannot be quoted, so it never contains a semicolon.
+  %% 2. Messages, inside a white region. Keep text on the rightmost participant
+  %% short: a wider label stretches the frames past the white box. Message text
+  %% cannot be quoted, so it never contains a semicolon.
   rect rgb(255,255,255)
     USER->>IDP: Sign in with MFA
     alt MFA accepted
@@ -62,7 +67,7 @@ sequenceDiagram
       end
       CA-->>USER: Certificate valid 8 hours
       USER->>HOST: SSH with certificate
-      HOST->>HOST: Verify CA signature and principals
+      HOST->>HOST: Verify certificate
       alt Certificate valid
         HOST-->>USER: Shell session
       else Expired or wrong principal
@@ -82,13 +87,15 @@ sequenceDiagram
 1. **Use `->>` for requests and `-->>` for responses.**
 1. **Show the failure paths** the reader relies on with `alt`, `else`, and `opt`
    (MMD-TYPE-03).
-1. **Keep every message inside the white `rect` region**, and keep `;` out of
-   message text (MMD-SRC-05).
+1. **Keep every participant inside the white `box`** and every message inside
+   the white `rect` region (MMD-STY-05). Keep self-messages and notes on the
+   rightmost participant short, so frames do not stretch past the box, and keep
+   `;` out of message text (MMD-SRC-05).
 1. **Render and check** (MMD-VER-01 to 04).
 
 ## Checks for this type
 
 - No `layout` key in the front matter (MMD-LAYOUT-02).
 - No `;` in any message.
-- Messages, notes, and `alt` labels are readable on `#0d1117`; lifelines and
-  arrows outside the white region stay visible.
+- The whole diagram sits on white on `#0d1117`, with no dark notch at the right
+  edge.

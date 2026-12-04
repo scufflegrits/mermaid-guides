@@ -47,9 +47,9 @@ the last diagram that rendered after an error. See `../eval-r1.1.3/EVALUATION.md
 | Diagram | GitHub (gist) (12.3.0) | VS Code preview (12.2.0) | GitHub approx. (12.3.0) | Local dagre (12.2.0) | Local ELK (12.2.0) | Mermaid 11, no ELK (11.16.1) |
 | -- | -- | -- | -- | -- | -- | -- |
 | Template: flowchart | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Template: state | ✅ | ✅ | ✅ | ⚠️ 1 cross, 1 thru node | ✅ | ❌ error |
+| Template: state | ✅ | ✅ | ✅ | ⚠️ 2 cross | ✅ | ❌ error |
 | Template: class | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Template: er | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Template: er | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ error |
 | Template: sequence | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ### History: GitHub by guide revision
