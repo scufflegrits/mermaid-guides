@@ -2,7 +2,7 @@
 Title: Mermaid diagram standard
 Version: r2.0.0
 Updated: 2026-12-04
-Status: draft (rules, templates, linter, render check, and Claude Code skill done)
+Status: current
 Audience: AI agents that generate or edit Mermaid diagrams in this repository
 Applies to: flowchart, stateDiagram-v2, classDiagram, erDiagram, sequenceDiagram
 Tested on:
