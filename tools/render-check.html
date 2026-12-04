@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mermaid render check</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #f6f8fa; color: #1f2328; }
+  textarea { width: 100%; height: 14em; font: 13px ui-monospace, monospace; box-sizing: border-box; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0; }
+  .block { border: 1px solid #d0d7de; border-radius: 6px; margin: 16px 0; padding: 8px; background: #fff; }
+  .ok { color: #1a7f37; } .fail { color: #cf222e; } .warn { color: #9a6700; }
+  .canvas { overflow: auto; padding: 12px; margin-top: 8px; }
+  pre { white-space: pre-wrap; margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>Mermaid render check</h1>
+<p>Mermaid <b id="ver"></b> from jsDelivr. Change it with <code>?v=12.3.0</code> in the URL;
+  <code>?github=1</code> loads Mermaid 12.3.0, as GitHub ran it in Dec. 2026;
+  <code>?v=11.16.1&amp;noelk=1</code> draws as a Mermaid 11 host without ELK.
+  Paste one diagram or a whole Markdown file (every <code>```mermaid</code> block is checked), or open a file.</p>
+<textarea id="src" spellcheck="false"></textarea>
+<div class="bar">
+  <input type="file" id="file" accept=".md,.mmd,.markdown,.txt">
+  <label>Layout <select id="layout">
+    <option value="">as written</option>
+    <option value="both">as written + elk + dagre</option>
+    <option value="elk">force elk</option>
+    <option value="dagre">force dagre</option>
+  </select></label>
+  <label>Canvas <input id="bg" value="white" size="9"></label>
+  <button id="go">Check</button>
+</div>
+<div id="summary"></div>
+<div id="out"></div>
+
+<script type="module">
+// Pin an exact version. Mermaid 12+ bundles ELK; 11.x needs @mermaid-js/layout-elk.
+// GitHub mode: the version GitHub reported in Dec. 2026, which honors layout: elk.
+// noelk: skip the 11.x ELK loader. layout: elk then becomes dagre, except that
+// a state diagram fails ("Unknown layout algorithm: elk").
+const params = new URLSearchParams(location.search);
+const GITHUB = params.has('github');
+const NOELK = params.has('noelk');
+const VERSION = params.get('v') || (GITHUB ? '12.3.0' : '12.2.0');
+const ELK_FOR_11 = '0.2.3';
+const ELK_LOADED = parseInt(VERSION, 10) >= 12 || !NOELK;
+document.getElementById('ver').textContent = VERSION + (GITHUB ? ' (GitHub mode)' : '') + (ELK_LOADED ? '' : ' (no ELK)');
+const mermaid = (await import(`https://cdn.jsdelivr.net/npm/mermaid@${VERSION}/dist/mermaid.esm.min.mjs`)).default;
+if (parseInt(VERSION, 10) < 12 && !NOELK) {
+  const elk = (await import(`https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@${ELK_FOR_11}/dist/mermaid-layout-elk.esm.min.mjs`)).default;
+  mermaid.registerLayoutLoaders(elk);
+}
+mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+function blocksOf(text) {
+  const found = [...text.matchAll(/^```mermaid[^\n]*\n([\s\S]*?)^```/gm)].map((m) => m[1]);
+  return found.length ? found : [text];
+}
+
+// Change the copy's own front-matter layout, as the guide asks, not a global override.
+function withLayout(src, layout) {
+  const fm = src.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!fm) return `---\nconfig:\n  layout: ${layout}\n---\n${src}`;
+  let body = fm[1];
+  if (/^\s*layout:/m.test(body)) body = body.replace(/^(\s*)layout:.*$/m, `$1layout: ${layout}`);
+  else if (/^config:/m.test(body)) body = body.replace(/^config:.*$/m, `config:\n  layout: ${layout}`);
+  else body += `\nconfig:\n  layout: ${layout}`;
+  return `---\n${body}\n---\n` + src.slice(fm[0].length);
+}
+
+// Layout metrics on the drawn SVG: edge crossings away from shared endpoints,
+// edges through a node that is not their endpoint, and edges through a subgraph title's text.
+function metrics(svg) {
+  const outer = (els) => els.filter((e) => !els.some((o) => o !== e && o.contains(e)));
+  const paths = [...new Set(svg.querySelectorAll('path[data-id], path.transition, path.relation, path.relationshipLine, g.edgePaths path, path.flowchart-link'))]
+    .filter((p) => p.getTotalLength() > 1 && getComputedStyle(p).opacity !== '0' && !(p.getAttribute('style') || '').includes('opacity:0'));
+  const polys = paths.map((p) => {
+    const L = p.getTotalLength(), k = Math.max(2, Math.ceil(L / 4)), m = p.getScreenCTM(), pts = [];
+    for (let i = 0; i <= k; i++) { const q = p.getPointAtLength((L * i) / k); pts.push({ x: q.x * m.a + q.y * m.c + m.e, y: q.x * m.b + q.y * m.d + m.f }); }
+    return pts;
+  });
+  const boxes = (sel) => outer([...svg.querySelectorAll(sel)]).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 2 && r.height > 2);
+  const nodes = boxes('g.node, g.statediagram-state, g.classGroup');
+  // A title's visible text, without padding or spaces (a padded title can sit off center).
+  const textBox = (el) => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, r = null;
+    while ((n = w.nextNode())) {
+      const s = n.data.search(/\S/); if (s < 0) continue;
+      const g = document.createRange(); g.setStart(n, s); g.setEnd(n, n.data.search(/\S\s*$/) + 1);
+      const b = g.getBoundingClientRect();
+      r = r ? { left: Math.min(r.left, b.left), top: Math.min(r.top, b.top), right: Math.max(r.right, b.right), bottom: Math.max(r.bottom, b.bottom) } : b;
+    }
+    return r;
+  };
+  const titles = outer([...svg.querySelectorAll('g.cluster-label, .cluster-label')]).map(textBox).filter(Boolean);
+  const inside = (p, r, pad) => p.x > r.left + pad && p.x < r.right - pad && p.y > r.top + pad && p.y < r.bottom - pad;
+  const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) < d;
+  const cross = (a, b, c, d) => {
+    const den = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x)) / den, u = ((c.x - a.x) * (b.y - a.y) - (c.y - a.y) * (b.x - a.x)) / den;
+    return t > 0 && t < 1 && u > 0 && u < 1 ? { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) } : null;
+  };
+  let crossings = 0, through = 0, titleHits = 0;
+  for (let i = 0; i < polys.length; i++) for (let j = i + 1; j < polys.length; j++) {
+    const A = polys[i], B = polys[j], ends = [A[0], A.at(-1), B[0], B.at(-1)], hits = [];
+    for (let a = 0; a < A.length - 1; a++) for (let b = 0; b < B.length - 1; b++) {
+      const h = cross(A[a], A[a + 1], B[b], B[b + 1]);
+      if (h && !ends.some((e) => near(e, h, 14)) && !hits.some((x) => near(x, h, 10))) hits.push(h);
+    }
+    crossings += hits.length;
+  }
+  for (const P of polys) {
+    const own = nodes.filter((r) => inside(P[0], r, -6) || inside(P.at(-1), r, -6));
+    through += nodes.filter((r) => !own.includes(r) && P.some((p) => inside(p, r, 3))).length;
+    titleHits += titles.filter((r) => P.some((p) => inside(p, r, 0))).length;
+  }
+  return { crossings, through, titleHits };
+}
+
+let n = 0;
+async function check(label, src) {
+  const box = document.createElement('div');
+  box.className = 'block';
+  $('out').append(box);
+  const id = `check${++n}`;
+  try {
+    const parsed = await mermaid.parse(src);
+    const { svg } = await mermaid.render(id, src);
+    const vb = svg.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"/);
+    const size = vb ? `${Math.round(vb[1])} x ${Math.round(vb[2])}` : 'size unknown';
+    // A negative width/height is the "error that exits 0" pattern: a box went missing.
+    const bad = svg.match(/\b(?:width|height)="-[\d.]+"/g);
+    const status = bad ? `<span class="warn">CHECK: ${bad.length} negative size attribute(s)</span>` : '<span class="ok">rendered</span>';
+    box.innerHTML = `<b>${label}</b> ${status} &middot; ${parsed.diagramType} &middot; ${size}
+      &middot; <span class="m"></span>
+      &middot; <a download="${id}.svg" href="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">SVG</a>
+      <div class="canvas" style="background:${esc($('bg').value)}">${svg}</div>`;
+    const m = metrics(box.querySelector('.canvas svg'));
+    const flagged = m.crossings || m.through || m.titleHits;
+    box.querySelector('.m').innerHTML = `<span class="${flagged ? 'warn' : 'ok'}">crossings ${m.crossings}, through nodes ${m.through}, through titles ${m.titleHits}</span>`;
+    box.dataset.metrics = JSON.stringify(m);
+    return !bad;
+  } catch (e) {
+    document.getElementById('d' + id)?.remove();
+    box.innerHTML = `<b>${label}</b> <span class="fail">FAILED</span><pre>${esc(String(e.message || e))}</pre>`;
+    return false;
+  }
+}
+
+async function run() {
+  $('out').replaceChildren();
+  n = 0;
+  const blocks = blocksOf($('src').value.replace(/\r\n/g, '\n'));
+  const mode = $('layout').value;
+  let good = 0, total = 0;
+  for (const [i, b] of blocks.entries()) {
+    const variants = mode === 'both' ? [['', b], ['elk', withLayout(b, 'elk')], ['dagre', withLayout(b, 'dagre')]]
+      : mode ? [[mode, withLayout(b, mode)]] : [['', b]];
+    for (const [lay, src] of variants) {
+      total++;
+      if (await check(`Block ${i + 1}${lay ? ' (layout: ' + lay + ')' : ''}`, src)) good++;
+    }
+  }
+  $('summary').innerHTML = `<p class="${good === total ? 'ok' : 'fail'}">Mermaid ${VERSION}${GITHUB ? ' (GitHub mode)' : ''}: ${good} of ${total} render(s) clean.
+    Rendered in this browser only; look at every drawing before reporting it as checked.</p>`;
+}
+
+$('go').onclick = run;
+$('file').onchange = async (e) => { $('src').value = await e.target.files[0].text(); run(); };
+</script>
+</body>
+</html>
