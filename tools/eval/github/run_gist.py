@@ -20,6 +20,8 @@ M = re.search(r'MEASURE = r"""(.*?)"""', (TOOLS / 'evaluate.py').read_text(), re
 body = M[M.index('const vb = svg.viewBox.baseVal;'):].replace('(o.svg.match', '(svg.outerHTML.match')
 MEAS = "async () => { const svg = document.querySelector('svg[aria-roledescription]');\n" + body
 
+if len(sys.argv) < 3:
+    sys.exit('usage: run_gist.py GIST_URL OUT_DIR [SITE]')
 url, out = sys.argv[1], Path(sys.argv[2])
 site = sys.argv[3] if len(sys.argv) > 3 else 'github'
 out.mkdir(parents=True, exist_ok=True)

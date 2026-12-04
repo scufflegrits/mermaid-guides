@@ -1,23 +1,31 @@
+"""Paste test diagrams into public online editors and measure each site's drawing.
+
+Usage: python run.py OUT_DIR [--sites viewer,drawing] FILE [FILE ...]
+Paste only fictitious test diagrams: the sites are third-party services.
+"""
 import sys, json, re, hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import drive
 HERE = Path(__file__).resolve().parent
-E = HERE.parent.parent
-G = E.parent
-ev = (E/'tools/evaluate.py').read_text()
+ev = (HERE.parent / 'evaluate.py').read_text()
 M = re.search(r'MEASURE = r"""(.*?)"""', ev, re.S).group(1)
 body = M[M.index('const vb = svg.viewBox.baseVal;'):]
 body = '\n'.join(l for l in body.split('\n') if 'svg.style.maxWidth' not in l).replace('(o.svg.match', '(svg.outerHTML.match')
 MEAS = "async () => { const svg = document.querySelector('svg[data-picked]');\n" + body
-files = sorted(E.glob('0*.md')) + sorted(G.glob('mermaid-best-practices-r*.md'))[-1:]
+args = sys.argv[2:]
+sites = list(drive.SITES)
+if args[:1] == ['--sites']:
+    sites, args = args[1].split(','), args[2:]
+files = [Path(a) for a in args]
+if not files:
+    sys.exit('usage: run.py OUT_DIR [--sites viewer,drawing] FILE [FILE ...]')
 jobs = []
 for f in files:
     for i, blk in enumerate(re.findall(r'^```mermaid\n(.*?)^```', f.read_text(), re.S | re.M), 1):
         jobs.append((f.stem[:40], i, blk))
 PICK = drive.find_svg_js()
 out = Path(sys.argv[1]); out.mkdir(exist_ok=True)
-sites = sys.argv[2:] or list(drive.SITES)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/brave.com/brave/brave', args=['--no-sandbox'])
     shot = b.new_page(viewport={'width': 2400, 'height': 1600})

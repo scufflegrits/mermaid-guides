@@ -13,16 +13,16 @@ from, plus one variant:
 
 ## Method
 
-The tools are the r1.1.4 ones, run from this folder:
+The tools are in `../tools/eval/`, run from this folder:
 
-- **Harness:** `../eval-r1.1.4/tools/evaluate.py` with local Mermaid 12.2.0 forced
+- **Harness:** `../tools/eval/evaluate.py` with local Mermaid 12.2.0 forced
   to ELK and to dagre, and Mermaid 12.3.0 and 11.16.1 (no ELK) from jsDelivr, as
   written. Results in `renders/metrics.jsonl`.
 - **GitHub:** a secret gist holding only these diagrams and an `info` block,
-  measured with `../eval-r1.1.4/tools/github/run_gist.py` and then deleted.
+  measured with `../tools/eval/github/run_gist.py` and then deleted.
   Results in `renders/github/`.
 - **VS Code:** the Markdown preview of VS Code 1.149.0 (Mermaid 12.2.0), driven
-  by `../eval-r1.1.4/tools/vscode/preview.py` on `vscode-check.md`, measured by
+  by `../tools/eval/vscode/preview.py` on `vscode-check.md`, measured by
   `measure.py`. Results and screenshots in `renders/vscode/`.
 
 ## Results

@@ -24,9 +24,9 @@ counts mostly apply to flowcharts and state diagrams.
 
 | Column | What it is |
 | -- | -- |
-| GitHub (gist) | GitHub's own renderer, measured on a secret gist with Playwright (`../eval-r1.1.3/tools/github/run_gist.py`). Mermaid 12.3.0 on 2026-12-04, and it honors `layout: elk`. Assumed to match repository pages, which use the same renderer; not proven. This is the column the guide optimizes for. |
+| GitHub (gist) | GitHub's own renderer, measured on a secret gist with Playwright (`../tools/eval/github/run_gist.py`). Mermaid 12.3.0 on 2026-12-04, and it honors `layout: elk`. Assumed to match repository pages, which use the same renderer; not proven. This is the column the guide optimizes for. |
 | GitHub, layout: elk | r1.1.3 only: its diagrams with `layout: dagre` changed to `layout: elk`, on a second secret gist, to see what an ELK default would give. From r1.1.4, ELK is the default and the GitHub column measures it as written. |
-| VS Code preview | From r1.1.4: the Markdown preview of a real VS Code (1.149.0 with Mermaid 12.2.0; 1.144.0 with Mermaid 11.17.2 is in the evaluation), run under Xvfb with a throwaway profile by `../eval-r1.1.4/tools/vscode/preview.py`. Five tests only (01, 03, 05, 06, 07). |
+| VS Code preview | From r1.1.4: the Markdown preview of a real VS Code (1.149.0 with Mermaid 12.2.0; 1.144.0 with Mermaid 11.17.2 is in the evaluation), run under Xvfb with a throwaway profile by `../tools/eval/vscode/preview.py`. Five tests only (01, 03, 05, 06, 07). |
 | GitHub approx. | Mermaid from jsDelivr, as written: 11.16.1 with no ELK loader through r1.1.3 (GitHub's version in Aug. 2026), 12.3.0 from r1.1.4. The history table uses it only where real GitHub was not measured (marked ≈). |
 | Local dagre | The repository's local Mermaid (`mermaid/node_modules`), layout forced to dagre. |
 | mermaidviewer.com | Public online editor; the source is pasted and the site's own drawing is measured. Light page. From the r1.1.4 run it draws into a fixed canvas, so its sizes are not the diagram's. |
@@ -117,9 +117,9 @@ GitHub on a new version:
 
 ```text
 E=eval-r1.1.4                       # the revision's evaluation folder
-~/.venv/bin/python $E/tools/evaluate.py $E/renders $E/0*.md mermaid-best-practices-r1.1.4.md > $E/renders/metrics.jsonl
-~/.venv/bin/python $E/tools/github/run_gist.py GIST_URL $E/renders/github > $E/renders/github/metrics.jsonl
-(cd $E/tools/sites && ~/.venv/bin/python run.py ../../renders/sites > ../../renders/sites/metrics.jsonl)
+~/.venv/bin/python tools/eval/evaluate.py $E/renders $E/0*.md mermaid-best-practices-r1.1.4.md > $E/renders/metrics.jsonl
+~/.venv/bin/python tools/eval/github/run_gist.py GIST_URL $E/renders/github > $E/renders/github/metrics.jsonl
+~/.venv/bin/python tools/eval/sites/run.py $E/renders/sites $E/0*.md mermaid-best-practices-r1.1.4.md > $E/renders/sites/metrics.jsonl
 ~/.venv/bin/python test-matrix/record.py --rev r1.1.4 $E/renders/metrics.jsonl $E/renders/github/metrics.jsonl $E/renders/sites/metrics.jsonl
 ~/.venv/bin/python test-matrix/gen.py && ~/.venv/bin/mdformat test-matrix/TEST-MATRIX.md
 ```

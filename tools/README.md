@@ -57,6 +57,21 @@ a Markdown file, and press **Check**. Use it where Python Playwright is not
 available. `?github=1` loads GitHub's Mermaid version. Keep it identical to the
 guide's appendix; the tests check this.
 
+## eval/: the evaluation harness
+
+The tools behind the `eval-r*/` folders and the [test matrix](../test-matrix/TEST-MATRIX.md),
+run from an evaluation folder (see each `EVALUATION.md`, "Re-running"):
+
+| Tool | Does |
+| -- | -- |
+| `eval/evaluate.py OUT FILE...` | Renders every block with local Mermaid 12.2.0 forced to ELK and to dagre, and with 12.3.0 and 11.16.1 (no ELK) from jsDelivr; layout metrics and light/dark screenshots |
+| `eval/github/run_gist.py GIST_URL OUT [SITE]` | Measures GitHub's own renders on a secret gist |
+| `eval/sites/run.py OUT [--sites viewer,drawing] FILE...` | Pastes diagrams into public online editors and measures their drawings; paste only fictitious diagrams |
+| `eval/vscode/preview.py`, `measure.py`, `svgshot.py` | Opens a real VS Code's Markdown preview under Xvfb and measures its SVGs |
+| `eval/test_render_page.py PAGE.html FILE.md` | Drives the render-check page headlessly |
+
+`eval-r1.1.2/` and `eval-r1.1.3/` keep the copies they were run with.
+
 ## Claude Code skill
 
 `.claude/skills/mermaid-diagram/SKILL.md` at the repository root runs the

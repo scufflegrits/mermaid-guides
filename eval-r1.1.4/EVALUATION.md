@@ -18,15 +18,18 @@ file's first line says what changed:
 
 ## Method
 
-- **Harness.** `tools/evaluate.py` renders every block with the local Mermaid
+The tools were in this folder's `tools/` when this evaluation ran; they now live
+in `../tools/eval/` for every evaluation, and the paths below point there.
+
+- **Harness.** `../tools/eval/evaluate.py` renders every block with the local Mermaid
   12.2.0 forced to ELK and to dagre, and as written with two copies from
   jsDelivr: 12.3.0 (the GitHub approximation, since GitHub reported 12.3.0) and
   11.16.1 with no ELK loader (a host that falls back to dagre). Results in
   `renders/metrics.jsonl` and `renders/open-items/metrics.jsonl`.
-- **Real GitHub.** `tools/github/run_gist.py` measured a secret gist holding only
+- **Real GitHub.** `../tools/eval/github/run_gist.py` measured a secret gist holding only
   the test diagrams, 03g, and the guide's six blocks, then the gist was deleted.
   Results in `renders/github/`.
-- **Online editors.** `tools/sites/run.py` pasted the same diagrams (without 03g)
+- **Online editors.** `../tools/eval/sites/run.py` pasted the same diagrams (without 03g)
   into mermaidviewer.com (12.3.0) and mermaid-drawing.com (11.17.2). A marker
   comment was watched for in outgoing requests; none carried it. Results in
   `renders/sites/`.
@@ -97,10 +100,10 @@ VS Code's built-in preview was checked in two ways:
   ELK chunk. The preview initializes Mermaid with `layout: "dagre"` per diagram
   type; with that initialization and Mermaid 12.2.0 in a browser, front-matter
   `layout: elk` still gave ELK drawings.
-- **The real preview.** `tools/vscode/preview.py` opened `tools/vscode/check.md`
+- **The real preview.** `../tools/eval/vscode/preview.py` opened `../tools/eval/vscode/check.md`
   (an `info` block, then 01, 03, 05, 06, and 07 as written and forced to dagre)
   in the installed VS Code under Xvfb with a throwaway profile, opened the
-  Markdown preview, and saved each SVG; `tools/vscode/measure.py` measured them.
+  Markdown preview, and saved each SVG; `../tools/eval/vscode/measure.py` measured them.
   It was run on 1.144.0 and, after an upgrade the same day, on 1.149.0
   (`renders/vscode/`).
 
@@ -139,11 +142,11 @@ for diagrams that must render there.
 From `mermaid/eval-r1.1.4`:
 
 ```text
-~/.venv/bin/python tools/evaluate.py renders 0*.md ../mermaid-best-practices-r1.1.4.md > renders/metrics.jsonl
-~/.venv/bin/python tools/evaluate.py renders/open-items open-items/*.md > renders/open-items/metrics.jsonl
-~/.venv/bin/python tools/github/run_gist.py GIST_URL renders/github > renders/github/metrics.jsonl
-(cd tools/sites && ~/.venv/bin/python run.py ../../renders/sites > ../../renders/sites/metrics.jsonl)
+~/.venv/bin/python ../tools/eval/evaluate.py renders 0*.md ../mermaid-best-practices-r1.1.4.md > renders/metrics.jsonl
+~/.venv/bin/python ../tools/eval/evaluate.py renders/open-items open-items/*.md > renders/open-items/metrics.jsonl
+~/.venv/bin/python ../tools/eval/github/run_gist.py GIST_URL renders/github > renders/github/metrics.jsonl
+~/.venv/bin/python ../tools/eval/sites/run.py renders/sites 0*.md ../mermaid-best-practices-r1.1.4.md > renders/sites/metrics.jsonl
 ```
 
 The gist holds `00-info.md` (an `info` block) and one file per test containing
-only its `mermaid` blocks; see `tools/github/run_gist.py`.
+only its `mermaid` blocks; see `../tools/eval/github/run_gist.py`.
