@@ -1,6 +1,9 @@
 """Measure GitHub's own Mermaid renders on a secret gist.
 
-Usage: python run_gist.py GIST_URL OUT_DIR > OUT_DIR/metrics.jsonl
+Usage: python run_gist.py GIST_URL OUT_DIR [SITE] > OUT_DIR/metrics.jsonl
+
+SITE labels the records: github (default) for diagrams as written, github-elk
+for a gist whose copies were switched to layout: elk.
 
 The gist holds one file per test, named as in this folder (00-info.md first,
 holding an `info` block), each containing only that test's mermaid blocks.
@@ -18,14 +21,15 @@ body = M[M.index('const vb = svg.viewBox.baseVal;'):].replace('(o.svg.match', '(
 MEAS = "async () => { const svg = document.querySelector('svg[aria-roledescription]');\n" + body
 
 url, out = sys.argv[1], Path(sys.argv[2])
+site = sys.argv[3] if len(sys.argv) > 3 else 'github'
 out.mkdir(parents=True, exist_ok=True)
 
 def load(b, scheme):
     pg = b.new_page(viewport={'width': 1400, 'height': 2600}, color_scheme=scheme)
-    pg.goto(url, wait_until='networkidle', timeout=90000)
+    pg.goto(url, wait_until='load', timeout=90000)
     for _ in range(40):
         pg.mouse.wheel(0, 1500); pg.wait_for_timeout(400)
-    pg.wait_for_timeout(5000)
+    pg.wait_for_timeout(15000)
     # Files in page order, then each file's mermaid iframes.
     names = pg.evaluate("() => [...document.querySelectorAll('.file')].map(f => [f.querySelector('.file-info a, .file-header strong, .gist-blob-name')?.textContent.trim(), f.querySelectorAll('iframe').length])")
     print(scheme, names, file=sys.stderr)
@@ -43,7 +47,7 @@ with sync_playwright() as p:
             for i in range(1, n + 1):
                 el = frames.nth(k); k += 1
                 el.scroll_into_view_if_needed(); pg.wait_for_timeout(300)
-                el.screenshot(path=str(out / f'github-{stem}-b{i}-{scheme}.png'))
+                el.screenshot(path=str(out / f'{site}-{stem}-b{i}-{scheme}.png'))
                 if scheme == 'dark':
                     continue
                 fr = el.element_handle().content_frame()
@@ -53,7 +57,7 @@ with sync_playwright() as p:
                     ver = (re.search(r'v\d+\.\d+\.\d+', fr.evaluate("() => document.querySelector('svg').textContent")) or ['?'])[0]
                     print('github mermaid', ver, flush=True)
                     continue
-                r = {'site': 'github', 'ver': ver, 'file': stem, 'block': i}
+                r = {'site': site, 'ver': ver, 'file': stem, 'block': i}
                 if not role or role == 'error' or 'Syntax error' in text:
                     r['error'] = 'render failed: ' + text[-150:]
                 else:

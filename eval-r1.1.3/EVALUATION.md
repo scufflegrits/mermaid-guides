@@ -186,6 +186,38 @@ Findings:
    diagram's mid-tone lines all stayed readable. GitHub's pan and zoom controls
    cover the frame's corners, and frames wider than the column are scaled down.
 
+### Second run: every diagram under `layout: elk`
+
+The same day, two more secret gists, also deleted after the run: the guide's six
+blocks as written, and every test, fix, and guide block with `layout: dagre`
+changed to `layout: elk` (the sequence diagrams have no layout key). Results are
+in `renders/github-guide/` and `renders/github-elk/`. The guide's six blocks
+measured clean under both engines.
+
+| Test | dagre (as written) | ELK | ELK size | Edge length, dagre → ELK |
+| -- | -- | -- | -- | -- |
+| 01 | 1 crossing | clean | 1132×1531 | 2981 → 6092 |
+| 02 | 1 title hit | 2 title hits | 816×1797 | 4528 → 4789 |
+| 02b, 02d | clean | clean | 816×1797, 816×1743 |  |
+| 03 | 1 crossing, 1 through node | **clean** | 1003×931 | 4602 → 5577 |
+| 03g | 2 crossings (shared end) | clean | 558×610 |  |
+| 07 | 1 through node | 4 title hits | 911×1343 | 2213 → 3219 |
+| 07a | clean | 2 title hits | 911×1409 |  |
+| 04, 05, 06, 08 | clean | clean |  |  |
+
+What this shows:
+
+1. **ELK removed every crossing and every edge through a node**, with no source
+   changes. On 03 it kept the Running composite intact and routed `reset-failed`
+   around it, so the split (03g) is needed only under dagre.
+1. **ELK's cost is title hits and longer edges.** ELK routes edges straight down
+   into a group's top edge, through the centered title: two in "On-site backup"
+   and "Off-site backup" on 07a, which stay legible. The two title fixes
+   (02b, 02d) worked under ELK as they did under dagre. Edges ran 1.1 to 2 times
+   longer, with right-angle bends.
+1. **Neither engine is clean on everything as written.** Dagre needs the split
+   (03g) and grouping (07a); ELK needs a title fix on groups entered from above.
+
 ## Not verified
 
 - GitHub repository pages (the gist uses the same renderer), GitLab, and VS Code

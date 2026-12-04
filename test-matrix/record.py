@@ -13,7 +13,7 @@ import argparse, datetime, json, re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SITE_KEYS = {'github': 'github', 'viewer': 'mermaidviewer', 'drawing': 'mermaid-drawing'}  # mermaidpreview excluded
+SITE_KEYS = {'github': 'github', 'github-elk': 'github-elk', 'viewer': 'mermaidviewer', 'drawing': 'mermaid-drawing'}  # mermaidpreview excluded
 
 def renderer(m):
     if 'site' in m:
