@@ -493,13 +493,13 @@ Releases 1.121 through 1.145 bundle Mermaid 11 and register
 `@mermaid-js/layout-elk` (checked in the 1.145.0 source); 1.147 through 1.149
 (December 2026) bundle Mermaid 12.2.0, which includes ELK (checked in the 1.149.0
 build). The preview initializes Mermaid with `layout: "dagre"` for each diagram
-type, and a diagram's front-matter `layout` overrides it. In the preview of VS
-Code 1.144.0, whose `info` block showed Mermaid 11.17.2, the r1.1.4 flowchart,
-state, class, and ER test diagrams with `layout: elk` were all drawn by ELK with
-no crossings, edges through nodes, or edges through titles. Its ELK drew the
-state diagram differently from Mermaid 12's (the lifecycle read bottom to top),
-so render in the target viewer. The 1.149.0 preview itself was not run; the same
-initialization with Mermaid 12.2.0 in a browser gave ELK drawings.
+type, and a diagram's front-matter `layout` overrides it. In the previews of VS
+Code 1.149.0 (its `info` block showed Mermaid 12.2.0) and 1.144.0 (Mermaid
+11.17.2), the r1.1.4 flowchart, state, class, and ER test diagrams with
+`layout: elk` were all drawn by ELK with no crossings, edges through nodes, or
+edges through titles. In 1.149.0 the state diagram matched Mermaid 12's ELK
+drawing on GitHub; 1.144.0's Mermaid 11 ELK drew it bottom to top, so render in
+the target viewer.
 
 In the locally installed Mermaid 12.2.0 full build, both engines were actually
 loaded and rendered. This does not establish a GitHub/VS Code installation's
@@ -2356,9 +2356,9 @@ routes; dagre needed a state composite split out and a node regrouped.
   hosts (`mermaid/eval-r1.1.4/`).
 - VS Code: its built-in preview loads ELK in every release that has one (1.121
   to 1.149; 1.149 bundles Mermaid 12.2.0), and a diagram's `layout` overrides
-  the preview's per-type dagre setting. Checked in the VS Code 1.144.0 preview
-  (Mermaid 11.17.2): every r1.1.4 test diagram, the state diagram included, drew
-  under ELK with no layout problems.
+  the preview's per-type dagre setting. Checked in the VS Code 1.149.0 and 1.144.0
+  previews: every r1.1.4 test diagram, the state diagram included, drew under ELK
+  with no layout problems.
 - Render-check page: `?github=1` loads 12.3.0; new `?noelk=1` for a Mermaid 11
   host without ELK. The review checklist asks for `elk` or a recorded reason.
 

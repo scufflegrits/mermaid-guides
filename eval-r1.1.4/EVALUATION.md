@@ -99,23 +99,24 @@ VS Code's built-in preview was checked in two ways:
   `layout: elk` still gave ELK drawings.
 - **The real preview.** `tools/vscode/preview.py` opened `tools/vscode/check.md`
   (an `info` block, then 01, 03, 05, 06, and 07 as written and forced to dagre)
-  in the installed VS Code 1.144.0 under Xvfb with a throwaway profile, opened the
-  Markdown preview, and saved each SVG; `tools/vscode/measure.py` measured them
+  in the installed VS Code under Xvfb with a throwaway profile, opened the
+  Markdown preview, and saved each SVG; `tools/vscode/measure.py` measured them.
+  It was run on 1.144.0 and, after an upgrade the same day, on 1.149.0
   (`renders/vscode/`).
 
-| Test | `layout: elk` (as written) | dagre copy |
-| -- | -- | -- |
-| `info` | Mermaid 11.17.2 |  |
-| 01 network | 787×1108, clean | 1 crossing |
-| 03 state | 464×907, clean | 1 crossing, 1 through node |
-| 05 ER | clean | clean |
-| 06 class | clean | clean |
-| 07 backup | clean | clean |
+| Test | 1.149.0, `layout: elk` | 1.144.0, `layout: elk` | dagre copy (both) |
+| -- | -- | -- | -- |
+| `info` | Mermaid 12.2.0 | Mermaid 11.17.2 |  |
+| 01 network | 1042×1355, clean | 787×1108, clean | 1 crossing |
+| 03 state | 915×862, clean | 464×907, clean | 1 crossing, 1 through node |
+| 05 ER | clean | clean | clean |
+| 06 class | clean | clean | clean |
+| 07 backup | clean | clean | clean |
 
-The state diagram rendered under ELK in VS Code, laid out differently from
-Mermaid 12's ELK: the lifecycle read bottom to top, with the two regions
-stacked. The 1.149.0 preview itself was not run: starting the downloaded build
-was refused by this session's permission check.
+In 1.149.0 the ELK state diagram matched Mermaid 12's ELK drawing on GitHub:
+top to bottom, regions side by side. In 1.144.0, Mermaid 11 with the ELK add-on
+drew it bottom to top with the regions stacked; still clean, but a different
+shape.
 
 ## Decision: state diagrams keep ELK
 
@@ -128,7 +129,7 @@ for diagrams that must render there.
 ## Not verified
 
 - GitHub repository pages (the gist uses the same renderer) and GitLab.
-- The VS Code 1.149.0 preview (only 1.144.0 was run), and the pre-1.121
+- VS Code releases other than 1.144.0 and 1.149.0, and the pre-1.121
   `bierner.markdown-mermaid` extension.
 - Firefox and Safari.
 - The counts are heuristics; every flagged case was confirmed in a screenshot.
