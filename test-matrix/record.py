@@ -13,14 +13,16 @@ import argparse, datetime, json, re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SITE_KEYS = {'github': 'github', 'github-elk': 'github-elk', 'viewer': 'mermaidviewer', 'drawing': 'mermaid-drawing'}  # mermaidpreview excluded
+SITE_KEYS = {'github': 'github', 'github-elk': 'github-elk', 'vscode': 'vscode', 'viewer': 'mermaidviewer', 'drawing': 'mermaid-drawing'}  # mermaidpreview excluded
 
 def renderer(m):
     if 'site' in m:
         return SITE_KEYS.get(m['site']), m.get('ver', '').lstrip('v')
     ver = (re.search(r'v(\d+\.\d+\.\d+)', m.get('renderer', '')) or [None, ''])[1]
-    if m['renderer'].startswith('m11-github'):
+    if m['renderer'].startswith(('m11-github', 'm12-github')):
         return 'github-approx', ver
+    if m['renderer'].startswith('m11-noelk'):
+        return 'm11-noelk', ver
     return {'dagre': 'local-dagre', 'elk': 'local-elk'}.get(m.get('layout')), ver
 
 def test_id(stem, block, aliases):

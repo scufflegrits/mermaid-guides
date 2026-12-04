@@ -8,6 +8,7 @@ Start with the guide for the task you are doing:
 | [Installation and setup](mermaid-install-r1.0.1.md) | Node.js, CLI, Puppeteer browser, fonts, verification, linter, and installation troubleshooting |
 | [Authoring and export reference](mermaid-reference.md) | Syntax, infrastructure examples, layout, styling, export options, and official reference links |
 | [r1.1.2 evaluation](eval-r1.1.2/EVALUATION.md) | Test diagrams rendered under ELK, dagre, and GitHub's Mermaid version, with measured crossings and screenshots; the evidence behind r1.1.3 |
+| [r1.1.4 evaluation](eval-r1.1.4/EVALUATION.md) | The r1.1.4 tests, clean on GitHub under ELK; checked in the VS Code preview too; a state diagram with `layout: elk` fails on Mermaid 11 hosts without ELK |
 | [r1.1.3 evaluation](eval-r1.1.3/EVALUATION.md) | The r1.1.3 tests, the open-item variants, the online-editor checks, and dagre against ELK on real GitHub; the evidence behind r1.1.4 |
 | [Render test matrix](test-matrix/TEST-MATRIX.md) | Each test diagram's result per renderer and per guide revision, generated from recorded runs |
 | [Text diagram tools](diagrams-reference.md) | Graph-Easy and PlantUML examples, plus comparison with Mermaid image output |

@@ -450,8 +450,10 @@ bracket's conversion changed nothing in its render.
 
 **Recommendation:** set `layout: elk` by default, and author and check the
 diagram under ELK. Also render a dagre copy and make sure it still reads: a host
-running Mermaid 11 without an ELK loader, or a build without ELK, draws the
-diagram with dagre without a warning. Use `layout: dagre` instead when dagre
+running Mermaid 11 without an ELK loader, or a build without ELK, draws a
+flowchart, class, or ER diagram with dagre without a warning. **A state diagram
+is the exception: on such a host, `layout: elk` fails to render at all** (see
+[state diagrams](#state-diagrams)). Use `layout: dagre` instead when dagre
 draws a diagram better after rendering both, or when the diagram depends on a
 subgraph's `direction`, which ELK ignores; put the reason in a front-matter
 comment (see [when dagre is worth keeping](#when-dagre-is-worth-keeping)).
@@ -477,12 +479,27 @@ Per the [official layout documentation](https://mermaid.js.org/intro/syntax-refe
 Mermaid 12.0.0 and later bundle ELK in the full build and make it the default for
 flowchart, state, class, ER, requirement, and use-case diagrams; the tiny build
 omits ELK and falls back to dagre. Mermaid 11 hosts need `@mermaid-js/layout-elk`
-registered and otherwise silently use dagre. Some Mermaid 12 hosts pin dagre in
-their own initialization (VS Code does), which a diagram's front-matter `layout`
-overrides. Because the unset default differs between hosts, always set `layout`
+registered. Without it, plain Mermaid 11.4.0 through 11.17.2 drew flowchart,
+class, and ER diagrams with dagre, but rejected a state diagram with
+`Unknown layout algorithm: elk`, through front matter or the init directive.
+
+Because the unset default differs between hosts, always set `layout`
 explicitly, and do not infer availability from an `mmdc` major version. Sequence diagrams
 use their own renderer, not this flowchart engine choice. ER also supports layout
 selection in the audited release; check its native documentation and version.
+
+VS Code's built-in Mermaid preview loads ELK in every release that has one.
+Releases 1.121 through 1.145 bundle Mermaid 11 and register
+`@mermaid-js/layout-elk` (checked in the 1.145.0 source); 1.147 through 1.149
+(December 2026) bundle Mermaid 12.2.0, which includes ELK (checked in the 1.149.0
+build). The preview initializes Mermaid with `layout: "dagre"` for each diagram
+type, and a diagram's front-matter `layout` overrides it. In the preview of VS
+Code 1.144.0, whose `info` block showed Mermaid 11.17.2, the r1.1.4 flowchart,
+state, class, and ER test diagrams with `layout: elk` were all drawn by ELK with
+no crossings, edges through nodes, or edges through titles. Its ELK drew the
+state diagram differently from Mermaid 12's (the lifecycle read bottom to top),
+so render in the target viewer. The 1.149.0 preview itself was not run; the same
+initialization with Mermaid 12.2.0 in a browser gave ELK drawings.
 
 In the locally installed Mermaid 12.2.0 full build, both engines were actually
 loaded and rendered. This does not establish a GitHub/VS Code installation's
@@ -894,6 +911,17 @@ observations are from `mmdc` 12.0.0 bundling Mermaid 12.2.0, Chrome for Testing 
   transitions and their labels readable on `#0d1117` in the r1.1.2 evaluation.
   The outer start dot is the weakest part. When an opaque image is required,
   deliver an export on white.
+
+- **`layout: elk` fails on Mermaid 11 without ELK.** On Mermaid 11.4.0 through
+  11.17.2 with no ELK loader, a state diagram with `layout: elk` does not fall
+  back to dagre as other diagram types do: it fails with
+  `Unknown layout algorithm: elk`, or "Syntax error in text" in an editor
+  (mermaid-drawing.com, 11.17.2). GitHub (12.3.0) and VS Code's built-in
+  preview load ELK, so keep `layout: elk` for them. For a state diagram that must
+  also render on a Mermaid 11 host without ELK, use `layout: dagre`, and split
+  out any composite a transition runs through, as described next. Check with the
+  render-check page's `?v=11.16.1&noelk=1` mode, where the ELK version reports
+  `FAILED`.
 
 - **Watch for transitions through composites under dagre.** ELK, the default,
   did not do this: on GitHub it routed the transition below around the composite,
@@ -1882,7 +1910,9 @@ Then the mechanical checks:
   on the render-check page, an `Error` line from mmdc, or a console error.
 - Check that `layout` is `elk`, or that a `dagre` choice has its reason in the
   front matter. Render a dagre copy too (the render-check page's "as written +
-  elk + dagre"), since hosts without ELK fall back to it.
+  elk + dagre"), since hosts without ELK fall back to it. A state diagram that
+  must render on a Mermaid 11 host without ELK needs `layout: dagre`; see
+  [state diagrams](#state-diagrams).
 - Check that every wrapper subgraph declares the same `direction` as the flowchart,
   then confirm the dagre render runs the declared way (wider than tall for `LR`).
   Without it, dagre turns the drawing 90°; see [page-level patterns](#page-level-patterns).
@@ -2044,7 +2074,8 @@ on `white`, then on `#0d1117`.
 - **ELK.** Mermaid 12 bundles ELK in its full build. For a `?v=11.x` version, the
   page registers `@mermaid-js/layout-elk` 0.2.3, unless `?noelk=1` is given:
   `?v=11.16.1&noelk=1` draws as a Mermaid 11 host without ELK did (GitHub until
-  late 2026), with `layout: elk` silently becoming dagre.
+  late 2026): flowchart, class, and ER diagrams with `layout: elk` silently
+  become dagre, and a state diagram with `layout: elk` reports `FAILED`.
 - **Layouts.** "as written + elk + dagre" renders each block three times, changing
   each copy's own front-matter `layout`, as the [layout engine](#layout-engine-elk-or-dagre)
   section asks.
@@ -2108,7 +2139,8 @@ Firefox or Safari.
 <script type="module">
 // Pin an exact version. Mermaid 12+ bundles ELK; 11.x needs @mermaid-js/layout-elk.
 // GitHub mode: the version GitHub reported in Dec. 2026, which honors layout: elk.
-// noelk: skip the 11.x ELK loader, so layout: elk silently becomes dagre.
+// noelk: skip the 11.x ELK loader. layout: elk then becomes dagre, except that
+// a state diagram fails ("Unknown layout algorithm: elk").
 const params = new URLSearchParams(location.search);
 const GITHUB = params.has('github');
 const NOELK = params.has('noelk');
@@ -2318,7 +2350,15 @@ routes; dagre needed a state composite split out and a node regrouped.
 - Layout step 1: edges through group titles are more common under ELK; both title
   fixes worked under both engines on GitHub. Step 2 notes the ELK result.
 - State diagrams: the through-composite problem is dagre's; try ELK before
-  splitting.
+  splitting. New warning: a state diagram with `layout: elk` fails to render on
+  Mermaid 11 without ELK (11.4.0 through 11.17.2, tested), unlike the other
+  diagram types, which fall back to dagre; use dagre and the split for such
+  hosts (`mermaid/eval-r1.1.4/`).
+- VS Code: its built-in preview loads ELK in every release that has one (1.121
+  to 1.149; 1.149 bundles Mermaid 12.2.0), and a diagram's `layout` overrides
+  the preview's per-type dagre setting. Checked in the VS Code 1.144.0 preview
+  (Mermaid 11.17.2): every r1.1.4 test diagram, the state diagram included, drew
+  under ELK with no layout problems.
 - Render-check page: `?github=1` loads 12.3.0; new `?noelk=1` for a Mermaid 11
   host without ELK. The review checklist asks for `elk` or a recorded reason.
 
