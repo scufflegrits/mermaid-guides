@@ -5,11 +5,11 @@ with Mermaid. Its primary example is embedded in
 [`architecture/architecture.md`](architecture/architecture.md). Standalone `.mmd` files in
 this guide are generated working copies; they are not included in the repository.
 
-For new diagrams, follow the [code conventions](mermaid-best-practices-r1.1.0.md) for IDs,
+For new diagrams, follow the [diagram standard](mermaid-standard-r2.0.0.md) for IDs,
 classes, and source organization. Older examples below retain their original names.
 
 For Node.js, CLI, browser, font, and linter setup, use the
-[installation and setup guide](mermaid-install.md).
+[installation and setup guide](mermaid-install-r1.0.1.md).
 
 VS Code can display the embedded diagram in `architecture.md` with its built-in Markdown preview;
 the preferred third-party **Mermaid Preview — 100% Offline** extension is not required for that
@@ -158,7 +158,7 @@ Changing a displayed label does not require changing every link that references 
 Mermaid does not provide predefined IDs for network devices; you choose them. This collection
 uses uppercase words separated by underscores, in the order scope, role, then number:
 `SITE_A_SW_01`, `SITE_B_FW_01`, `WAN_CARRIER`. Subgraph IDs start with `SG_`. The
-[naming conventions](mermaid-best-practices-r1.1.0.md#naming) give the full scheme, including edge and
+[naming conventions](mermaid-best-practices-r1.1.4.md#naming) give the full scheme, including edge and
 class names.
 
 Spell out a role rather than using a bare abbreviation that can be confused with a product
@@ -209,7 +209,7 @@ flowchart LR
 Always put text after `%%`. A comment line containing only `%%` can make the parser merge the
 lines that follow it and fail with `Parse error on line 1`; use `%% ---` for a visual separator.
 `grep -nE '^\s*%%\s*$' file.md` should print nothing. See the
-[lessons](mermaid-lessons-r1.0.6.md#known-bugs--hard-limitations).
+[rationale guide](mermaid-best-practices-r1.1.4.md#errors-that-exit-0).
 
 Use comments to record intent, assumptions, or maintenance notes that help someone edit the source.
 Comments do not appear in the rendered diagram. Put information that readers need to see in node or
@@ -494,7 +494,7 @@ compact, automatically adjusted layout. Leave it enabled when labels should adap
 viewport widths and renderers.
 
 For course lists that become a tall column or a wide row, see the
-[two-column layout example](mermaid-lessons-r1.0.6.md#two-columns-for-long-lists-a-measured-example).
+[two-column layout example](mermaid-best-practices-r1.1.4.md#two-columns-for-a-long-list).
 It keeps layout constraints separate from actual prerequisite connections.
 
 ### Make edge-label boxes wider
@@ -588,8 +588,8 @@ give it an edge ID such as `edge_site_a_sw_fw_data@` and assign a class: adding 
 will not retarget its style. Use `linkStyle default` for styling shared by all links. Numeric
 `linkStyle` indexes remain an option for older renderers, but they change when edge order changes.
 Named edges depend on the Mermaid version in the viewer; this example was rendered with
-CLI 12.0.0. See [the named-edge lesson](mermaid-lessons-r1.0.6.md#named-edge-ids-and-styling-classes),
-the [class naming conventions](mermaid-best-practices-r1.1.0.md#naming), and the
+CLI 12.0.0. See [the naming rules](mermaid-best-practices-r1.1.4.md#naming),
+the [class naming conventions](mermaid-best-practices-r1.1.4.md#naming), and the
 [official syntax reference](https://mermaid.js.org/syntax/flowchart.html#attaching-an-id-to-edges).
 
 Use `style` for a one-off node:
@@ -599,7 +599,7 @@ style WAN_CARRIER font-size:48px
 ```
 
 The primary architecture predates these conventions and still uses the older `confirmed`,
-`pending`, and `note` classes; see [older class names](mermaid-best-practices-r1.1.0.md#older-class-names)
+`pending`, and `note` classes; see [older class names](mermaid-best-practices-r1.1.4.md#older-class-names)
 for their current equivalents.
 
 Keep styling restrained. Architecture diagrams should remain understandable in light and dark
@@ -769,15 +769,15 @@ implementation steps.
 
 ## Reusable templates
 
-These skeletons follow the [naming conventions](mermaid-best-practices-r1.1.0.md#naming) and set the
+These skeletons follow the [naming conventions](mermaid-best-practices-r1.1.4.md#naming) and set the
 ELK layout explicitly. A diagram that depends on a subgraph `direction` pins Dagre instead,
 because ELK ignores subgraph direction; see the
-[layout exception](mermaid-best-practices-r1.1.0.md#layout-engine-elk-or-dagre). Add classes, a legend, and a
+[layout exception](mermaid-best-practices-r1.1.4.md#layout-engine-elk-or-dagre). Add classes, a legend, and a
 palette as described in the conventions guide before sharing a finished diagram.
 
 ### Two-site network
 
-Use the [starter template](mermaid-best-practices-r1.1.0.md#starter-template) in the conventions guide.
+Start from the [flowchart template](templates/flowchart.md) in `templates/`.
 It shows two sites, a carrier, a management path, a planned component, and a complete dark
 palette with role and status classes.
 
@@ -820,7 +820,7 @@ for repeatable exports instead of taking screenshots.
 
 ### Install Mermaid CLI
 
-Follow the [installation and setup guide](mermaid-install.md) to install and verify Mermaid CLI.
+Follow the [installation and setup guide](mermaid-install-r1.0.1.md) to install and verify Mermaid CLI.
 The examples below assume `mmdc` is available. Run `mmdc --help` for the options supported by
 that installation.
 
@@ -1058,7 +1058,7 @@ will be mistaken for the current export.
 The built-in dark theme may not exactly match VS Code because the editor or Markdown extension can
 use a different Mermaid version, CSS, fonts, and theme integration. For a closer and repeatable
 appearance, define the palette in the diagram's own `%%{init}%%` block with Mermaid's customizable
-`base` theme, as the [starter template](mermaid-best-practices-r1.1.0.md#starter-template) does. The
+`base` theme, as the [starter template](mermaid-best-practices-r1.1.4.md#starter-template) does. The
 diagram then looks the same in a Markdown preview and in an export, and no external configuration
 file has to travel with it.
 
@@ -1100,7 +1100,7 @@ diagram while administrators retain editable, reviewable source.
 ### Review generated output
 
 For a worked before/after comparison and explicit source, render, measurement, and visual
-checks, see [recording review evidence](mermaid-lessons-r1.0.6.md#record-what-a-diagram-review-actually-verified).
+checks, see [recording review evidence](mermaid-best-practices-r1.1.4.md#5-report-what-you-verified).
 
 A successful render proves that Mermaid accepted the syntax; it does not prove that the result is
 readable or that it describes the architecture correctly. Review generated SVG and PNG files for:
@@ -1119,7 +1119,7 @@ Treat Mermaid source from an untrusted repository as untrusted input. Generated 
 links or other active content; review it before publishing it or opening it in a privileged
 context. For syntax checks, render into a temporary directory so generated images and rewritten
 Markdown do not clutter the repository. The repository-wide verification procedure in
-[`mermaid-install.md`](mermaid-install.md#verify-every-mermaid-bearing-markdown-file) demonstrates
+[`mermaid-install-r1.0.1.md`](mermaid-install-r1.0.1.md#verify-every-mermaid-bearing-markdown-file) demonstrates
 that workflow.
 
 ### Troubleshoot missing emoji icons
@@ -1134,7 +1134,7 @@ For example, the radio emoji `📻` (`U+1F4FB`) generally requires an emoji font
 DejaVu Sans or Lato may render the older cloud symbol `☁` while lacking the radio glyph. This can
 make the clouds appear normally even when every radio icon is replaced by a box.
 
-Follow [emoji-font setup](mermaid-install.md#6-optional-emoji-font-support) to install and
+Follow [emoji-font setup](mermaid-install-r1.0.1.md#6-optional-emoji-font-support) to install and
 check a suitable font, then restart persistent renderer processes and regenerate the image.
 
 If direct Markdown input and an extracted `.mmd` file both produce the same missing glyph, the
@@ -1148,7 +1148,7 @@ text label, or a simple Unicode symbol known to exist in the deployment font ins
 
 ### Troubleshoot headless-browser errors
 
-Use the [browser troubleshooting procedure](mermaid-install.md#chromium-fails-to-start)
+Use the [browser troubleshooting procedure](mermaid-install-r1.0.1.md#chromium-fails-to-start)
 to distinguish a missing browser, missing libraries, sandbox restrictions, and launch timeouts.
 It also covers existing Chromium and Brave installations and the limitations of disabling
 browser sandboxing.
@@ -1164,7 +1164,7 @@ validates appearance, fonts, layout, and theme behavior.
 
 ### Set up and run the linter
 
-Use the [optional linter procedure](mermaid-install.md#5-install-and-run-the-optional-linter)
+Use the [optional linter procedure](mermaid-install-r1.0.1.md#5-install-and-run-the-optional-linter)
 for runtime prerequisites, installation, and invocation. From `mermaid/`, use
 `architecture/architecture.md` as the input for this repository's primary example.
 Consult the installed linter's `--help` before adding globs or custom file extensions.
@@ -1193,7 +1193,7 @@ is explicitly required.
 GitHub supports Mermaid in Markdown, but other applications may use different Mermaid versions or
 security policies. GitHub also ignores `"layout": "elk"` and lays out every diagram with Dagre, so
 a diagram rendered locally with `mmdc 12` (which defaults to ELK) can look different there; see the
-[layout engine lessons](mermaid-lessons-r1.0.6.md#layout-engines-elk-and-dagre). Before publishing
+[layout engine section](mermaid-best-practices-r1.1.4.md#layout-engine-elk-or-dagre). Before publishing
 broadly:
 
 1. Render the diagram in GitHub, or locally with Dagre.
@@ -1254,7 +1254,7 @@ angles in an ELK render (`mmdc 12`'s default). To get right angles while keeping
 `"curve": "step"` (or `stepBefore` / `stepAfter`), and check for links that share segments. For
 straight runs with curves only at bends, use `"curve": "monotoneX"` (`monotoneY` for a top-down
 diagram). See the
-[layout engine lessons](mermaid-lessons-r1.0.6.md#layout-engines-elk-and-dagre).
+[layout engine section](mermaid-best-practices-r1.1.4.md#layout-engine-elk-or-dagre).
 
 ### A label wraps even after increasing `wrappingWidth`
 
@@ -1301,7 +1301,7 @@ External links to nodes inside a subgraph can cause the parent graph's direction
 layout. Simplify cross-boundary links or accept Mermaid's calculated placement.
 
 ELK ignores subgraph `direction` entirely. If the diagram depends on one, pin `"layout": "dagre"`;
-see the [code conventions](mermaid-best-practices-r1.1.0.md#layout-engine-elk-or-dagre).
+see the [code conventions](mermaid-best-practices-r1.1.4.md#layout-engine-elk-or-dagre).
 
 ### The diagram is too wide
 

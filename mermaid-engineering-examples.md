@@ -4,7 +4,7 @@ Twenty-seven fictional examples for a presentation on Markdown and Mermaid. Each
 lives beside its explanation as editable text: easy to review, diff, and keep in
 version control. Copy a complete fenced block to reuse it.
 
-Authoring reference: [Mermaid best practices r1.0.5](mermaid-best-practices-r1.0.5.md).
+These examples predate the [Mermaid diagram standard](mermaid-standard-r2.0.0.md); new diagrams follow the standard and its templates.
 These examples use YAML configuration, which requires Mermaid 10.5 or newer.
 Flowcharts request ELK; viewers that use dagre may arrange them differently.
 The dark palette is intentional; use a matching `#0b1120` canvas for image exports.
@@ -825,7 +825,7 @@ uses that vocabulary; these are not names defined by a Mermaid theme or class.
 The specification's table is a reference for the available names and their values.
 
 | CSS name | Equivalent hex | Use in this example |
-| --- | --- | --- |
+| -- | -- | -- |
 | `gold` | `#ffd700` | Budget node fill |
 | `tomato` | `#ff6347` | Release node fill |
 | `darkslategray` | `#2f4f4f` | Node border (`stroke`) |
@@ -1150,7 +1150,7 @@ block-beta
 ```
 
 | Cable marker | Cisco switch connects to | Device location |
-| --- | --- | --- |
+| -- | -- | -- |
 | 1 | Server 01 | U38-U37 |
 | 2 | Server 02 | U36-U35 |
 | 3 | Management appliance | U34 |
