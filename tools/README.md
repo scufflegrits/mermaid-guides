@@ -29,6 +29,40 @@ Rules checked by review rather than by the linter, because no text check can
 decide them: every rule marked `Check: review` or `Check: render` in the
 standard.
 
+## render_check.py
+
+Renders every block and checks its layout (MMD-VER-01 to 04).
+
+```text
+python3 mermaid/tools/render_check.py --out /tmp/mermaid-check FILE.md
+```
+
+- Renders each block as written with Mermaid 12.3.0 from jsDelivr (GitHub's
+  version; `--version` changes it) and, for flowchart, state, class, and ER
+  diagrams, a copy forced to dagre.
+- Prints `clean`, `CHECK` (edge crossings, edges through nodes or title text, or
+  a negative size), or `FAILED` (with Mermaid's error) for each render, and
+  saves PNGs on white and on `#0d1117` to `--out`.
+- Exits 1 if any as-written render fails or has a layout problem. The dagre
+  copy is reported but never fails the run.
+- Needs Python Playwright and a Chromium-based browser (`BROWSER`, or
+  `playwright install chromium`), and network access to `cdn.jsdelivr.net`.
+
+The counts are heuristics; look at every flagged drawing.
+
+## render-check.html
+
+The browser page from the rationale guide's appendix, as a file: open it, paste
+a Markdown file, and press **Check**. Use it where Python Playwright is not
+available. `?github=1` loads GitHub's Mermaid version. Keep it identical to the
+guide's appendix; the tests check this.
+
+## Claude Code skill
+
+`.claude/skills/mermaid-diagram/SKILL.md` at the repository root runs the
+standard's workflow for an agent: load the standard and one template, write,
+lint, render, review, and report.
+
 ## tests/test_lint.py
 
 ```text
@@ -42,6 +76,7 @@ Checks that:
    `<!-- expect: ... -->` comment;
 1. the linter's required theme variables match each template's;
 1. every rule the linter can report exists in the standard, and every rule the
-   standard marks `Check: lint` is checked.
+   standard marks `Check: lint` is checked;
+1. `render-check.html` matches the guide's appendix.
 
 Run it after changing the standard, a template, or the linter.

@@ -69,5 +69,10 @@ lint_rules = {r for r in known if re.search(rf'^### {r}:[^\n]*\n\n\*\*\w+\*\* ·
 not_checked = sorted(lint_rules - emitted)
 check(not not_checked, 'every rule marked "Check: lint" is checked by the linter' + (f': not {not_checked}' if not_checked else ''))
 
+# 5. The standalone render-check page matches the copy in the rationale guide.
+guide = (MERMAID / 'mermaid-best-practices-r1.1.4.md').read_text(encoding='utf-8')
+gpage = re.search(r'^````html\n(.*?)^````', guide[guide.index('## Appendix: Portable render-check page'):], re.S | re.M).group(1)
+check(gpage == (TOOLS / 'render-check.html').read_text(encoding='utf-8'), 'tools/render-check.html matches the guide appendix')
+
 print(f'\n{len(failures)} failure(s)')
 sys.exit(1 if failures else 0)

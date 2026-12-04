@@ -2,7 +2,7 @@
 Title: Mermaid diagram standard
 Version: r2.0.0
 Updated: 2026-12-04
-Status: draft (rules, templates, and linter done; Claude Code skill to follow)
+Status: draft (rules, templates, linter, render check, and Claude Code skill done)
 Audience: AI agents that generate or edit Mermaid diagrams in this repository
 Applies to: flowchart, stateDiagram-v2, classDiagram, erDiagram, sequenceDiagram
 Tested on:
@@ -497,8 +497,9 @@ diagram renders or means what it should; MMD-VER-01 to 07 still apply.
 
 **MUST** · Check: render · Why: [render every block](mermaid-best-practices-r1.1.4.md#2-render-every-block-you-changed)
 
-Use the render-check page with "as written + elk + dagre", in default mode and
-`?github=1`. A parse check is not a render; use it only when no browser can
+Run `python3 mermaid/tools/render_check.py FILE`, or open
+`mermaid/tools/render-check.html` with `?github=1` and "as written + elk +
+dagre". A parse check is not a render; use it only when no browser can
 run, and say so.
 
 ### MMD-VER-02: Reach zero layout problems under the declared engine
