@@ -101,8 +101,8 @@ flowchart TB
     SITE_A_APP_01 edge_site_a_app_sw_data@<-->|"Service network"| SITE_A_SW_01
     SITE_A_DB_01 edge_site_a_db_sw_data@<-->|"Database network"| SITE_A_SW_01
     SITE_A_SW_01 edge_site_a_sw_fw_data@<-->|"LAN transit"| SITE_A_FW_01
-    SITE_A_FW_01 edge_site_a_fw_carrier_data@<-->|"WAN uplink"| WAN_CARRIER
-    SITE_B_FW_01 edge_site_b_fw_carrier_data@<-->|"WAN uplink"| WAN_CARRIER
+    SITE_A_FW_01 edge_site_a_fw_carrier_data@<-->|"Site A uplink"| WAN_CARRIER
+    SITE_B_FW_01 edge_site_b_fw_carrier_data@<-->|"Site B uplink"| WAN_CARRIER
     SITE_B_SW_01 edge_site_b_sw_fw_data@<-->|"LAN transit"| SITE_B_FW_01
 
     %% 3. Logical management path: dotted arrow identifies the initiating host.

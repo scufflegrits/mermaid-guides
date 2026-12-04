@@ -5,6 +5,7 @@ Start with the guide for the task you are doing:
 | Document | Purpose |
 | -- | -- |
 | [Diagram standard (draft)](mermaid-standard-r2.0.0.md) | The rules new diagrams are generated from, each with an ID, a level, a check, and a link to its rationale; written for AI agents |
+| [Linter](tools/README.md) | `tools/lint_mermaid.py` checks diagram source against the standard's lint rules, by rule ID; `tools/tests/` keeps it in step with the standard and templates |
 | [Templates](templates/) | One tested starting block per diagram type (flowchart, state, class, ER, sequence), loaded with the standard |
 | [r2.0.0 template evaluation](eval-r2.0.0/EVALUATION.md) | The templates measured on GitHub, in VS Code 1.149, and locally |
 | [Code conventions and starter template](mermaid-best-practices-r1.1.4.md) | Naming, source organization, classes, labels, worked examples, review standards, and a portable render-check page for new diagrams |

@@ -2,7 +2,7 @@
 Title: Mermaid diagram standard
 Version: r2.0.0
 Updated: 2026-12-04
-Status: draft (rules and templates reviewed and tested; linter and skill to follow)
+Status: draft (rules, templates, and linter done; Claude Code skill to follow)
 Audience: AI agents that generate or edit Mermaid diagrams in this repository
 Applies to: flowchart, stateDiagram-v2, classDiagram, erDiagram, sequenceDiagram
 Tested on:
@@ -51,13 +51,13 @@ section there. When the two disagree, this file wins and the guide is corrected.
 | Relationships | MMD-REL-01 to 08 | Arrows, labels, meaning |
 | Styles | MMD-STY-01 to 09 | Classes, palette, contrast, card, legend, emoji |
 | Diagram types | MMD-TYPE-01 to 04 | ER, class, sequence, state specifics |
-| Verification | MMD-VER-01 to 07 | Rendering, targets, review, reporting |
+| Verification | MMD-VER-01 to 08 | Linting, rendering, targets, review, reporting |
 
 ## General
 
 ### MMD-GEN-01: Keep every diagram self-contained
 
-**MUST** · Check: lint · Why: [configuration](mermaid-best-practices-r1.1.4.md#configuration)
+**MUST** · Check: review · Why: [configuration](mermaid-best-practices-r1.1.4.md#configuration)
 
 Put the diagram's whole configuration (theme, layout, palette, CSS) in its own
 YAML front matter. Do not rely on an external `--configFile`, theme JSON, or
@@ -238,7 +238,7 @@ Never use `[ ] ( ) { } |` in an edge ID.
 
 ### MMD-ID-04: Prefix annotation nodes by purpose
 
-**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.4.md#naming)
+**MUST** · Check: review · Why: [naming](mermaid-best-practices-r1.1.4.md#naming)
 
 `LEGEND_`, `RULE_`, or `NOTE_`, so they are never mistaken for entities.
 
@@ -382,7 +382,7 @@ class.
 
 ### MMD-STY-02: Keep role and status in separate classes
 
-**MUST** · Check: lint · Why: [role and status](mermaid-best-practices-r1.1.4.md#role-and-status)
+**MUST** · Check: review · Why: [role and status](mermaid-best-practices-r1.1.4.md#role-and-status)
 
 A role class sets fill and text; a status class such as `statePending` sets the
 border pattern. Show status in the label too (`PLANNED`).
@@ -483,6 +483,15 @@ composite; aim it at the composite. Avoid nested composites inside parallel
 regions.
 
 ## Verification
+
+### MMD-VER-08: Lint every block before rendering it
+
+**MUST** · Check: review · Why: [the linter](tools/README.md)
+
+Run `python3 mermaid/tools/lint_mermaid.py FILE` and fix every MUST finding
+before rendering. It checks every rule marked `Check: lint` and prints each
+failure as `file:line: RULE-ID LEVEL message`. A clean lint does not prove the
+diagram renders or means what it should; MMD-VER-01 to 07 still apply.
 
 ### MMD-VER-01: Render every block you created or changed
 
