@@ -1,0 +1,350 @@
+# Mermaid evaluation findings
+
+Every evaluation of the Mermaid guide, standard, and templates, newest first. Each
+section names the revision it tested, what was run, what it found, and the rule
+it led to. The tests these sections describe are in [tests/](tests/) (kept
+current with the standard; earlier versions are in git history); the numbers per
+renderer and revision are in [matrix/TEST-MATRIX.md](matrix/TEST-MATRIX.md). How
+to run, record, and add a test is in [README.md](README.md).
+
+Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
+`mermaid/eval-r2.0.0/`), with its own test copies and a `renders/` folder that
+was never tracked. Paths such as `renders/github/` below name those folders.
+Each section ends with the command that shows its original write-up.
+
+## 2026-12-04: test suite consolidated into `eval/`
+
+The four evaluation folders and the test matrix moved here. The suite is now
+one set of tests, kept current with the standard:
+
+- `tests/01`–`08` are the r1.1.4 tests brought up to standard r2.0.0. 01, 02,
+  and variant 02b got distinct labels on neighboring edges (MMD-REL-07). 03, 04,
+  05, 06, and variant 03g got the white card (MMD-STY-05). 05 and 06 got the full
+  theme-variable set (MMD-FM-04). 04's self-message on the rightmost participant
+  was shortened to "Verify certificate", as in the sequence template. 03g got
+  the `layout: dagre` reason comment (MMD-LAYOUT-03).
+- Kept variants: `03g-state-split-dagre` (cited by MMD-LAYOUT-04) and
+  `02b-title-nbsp` (cited by MMD-LAYOUT-09). The r1.1.3 open items and the
+  r2.0.0 `bg/` variants were dropped; their winning forms are in the templates.
+
+The run recorded as r2.0.0 in the matrix (local Mermaid 12.2.0 with ELK and with
+dagre, 12.3.0 from jsDelivr as written, 11.16.1 with no ELK) gave:
+
+- **12.3.0 as written (the GitHub approximation): every test clean** except
+  03g's two crossings, which are `crash` and `exit before ready` meeting at
+  their shared end, as before.
+- **Mermaid 11.16.1 without ELK:** 03 fails (`Unknown layout algorithm: elk`) and
+  05 fails (the ER card needs 11.17.0), as the standard says. 01 keeps its one
+  dagre crossing.
+- **The cards did not move any edge onto a node or a title.** The dark-page
+  screenshots of 01, 03, 04, and 06 were checked: each sits on its white card.
+- The harness counted 20 label overlaps on 03 (8 in the r1.1.2 run, before the card). The screenshot
+  shows its transition labels clear of each other; the count includes labels
+  touching the card's and the composite's borders.
+
+Not verified: real GitHub and the VS Code preview were not re-measured for the
+tests. The templates, which carry the same cards, were measured on both on
+2026-12-04 (next section).
+
+## 2026-12-04: r2.0.0 templates and white cards
+
+This tested the five templates in `../templates/` that
+[mermaid-standard-r2.0.0](../mermaid-standard-r2.0.0.md) tells agents to start
+from, plus one variant:
+
+- `flowchart`: the r1.1.4 starter template.
+- `state`, `class`, `er`, `sequence`: built from the r1.1.4 test diagrams 03, 06,
+  05, and 04, with numbered section comments. The class template adds the full
+  light theme-variable set.
+- `02b-title-nbsp-elk.md` (now `tests/variants/02b-title-nbsp.md`): the r1.1.3
+  pipeline with one-sided `#nbsp;` title padding, under ELK, to check
+  MMD-LAYOUT-09's padding fix in VS Code.
+
+### Method (r2.0.0)
+
+- **Harness:** `../tools/eval/evaluate.py` with local Mermaid 12.2.0 forced to
+  ELK and to dagre, and Mermaid 12.3.0 and 11.16.1 (no ELK) from jsDelivr, as
+  written. Results in `renders/metrics.jsonl`.
+- **GitHub:** a secret gist holding only these diagrams and an `info` block,
+  measured with `../tools/eval/github/run_gist.py` and then deleted. Results in
+  `renders/github/`.
+- **VS Code:** the Markdown preview of VS Code 1.149.0 (Mermaid 12.2.0), driven by
+  `../tools/eval/vscode/preview.py` on `vscode-check.md` (the five templates and
+  02b, each as written and forced to dagre), measured by `measure.py`. Results
+  and screenshots in `renders/vscode/`.
+
+### Results (r2.0.0)
+
+| Template | GitHub 12.3.0 | VS Code 1.149.0 | Local ELK 12.2.0 | dagre copy | Mermaid 11, no ELK |
+| -- | -- | -- | -- | -- | -- |
+| flowchart | clean | clean | clean | clean | clean (dagre) |
+| state | clean | clean | clean | 1 crossing, 1 through node | fails: `Unknown layout algorithm: elk` |
+| class | clean | clean | clean | clean | clean (dagre) |
+| er | clean | clean | clean | clean | fails: needs 11.17.0 for the card |
+| sequence | clean | clean | clean | clean | clean |
+| 02b `#nbsp;` padding | clean | clean | clean | clean | clean (dagre) |
+
+"Clean" means 0 crossings, 0 edges through nodes, and 0 edges through titles.
+
+### White cards for every type
+
+The first templates gave only the flowchart a white card; the user's VS Code
+screenshots showed the state, class, ER, and sequence templates drawn straight
+on the dark editor page. Two approaches were tested.
+
+**A `themeCSS` rule for the canvas: does not work.** The root `<svg>` has no
+background, and Mermaid prefixes every `themeCSS` selector with the diagram's ID
+as a descendant, so `&` becomes `#id #id`. Eight selectors (`&`, `& `,
+`&:not(#x)`, `:scope`, `svg`, `&.statediagram`, `[aria-roledescription]`,
+`&[aria-roledescription]`) left the computed background transparent in Mermaid
+12.2.0, 12.3.0, and 11.17.2.
+
+**A white shape inside each diagram: works.** The variants in `variants/bg/`
+(results in `renders/bg/` and `renders/bg-github/`) were then folded into the
+templates and re-measured above:
+
+| Type | Card | Result |
+| -- | -- | -- |
+| state | wrapper composite `state " " as SG_CARD` | White on GitHub and in VS Code; a thin border shows; layout clean under ELK |
+| class | `namespace SG_CARD`, filled white and untitled through `themeCSS` | White, no title; renders on Mermaid 11.16.1 too |
+| ER | `subgraph SG_CARD[" "]` | White; fails on Mermaid 11.16.1, so it needs 11.17.0 or later |
+| sequence | `box rgb(255,255,255)` around all participants | White, except a dark notch where a long self-message on the rightmost participant stretched the frames past the box; shortening that label to "Verify certificate" removed it |
+
+### Findings (r2.0.0)
+
+1. **Every template is clean on GitHub and in VS Code**, the two hosts the
+   standard targets, and now sits on a white card in both.
+1. **`#nbsp;` title padding works in VS Code 1.149.0.** The padded titles moved
+   left of their entering edges, with no literal `&nbsp;` text, as on GitHub.
+   MMD-LAYOUT-09 now lists both hosts.
+1. **The state template behaves as the standard says.** It fails on Mermaid 11
+   without ELK and draws a transition through its composite under dagre; the
+   template's "must render on Mermaid 11 without ELK" section gives the
+   alternative (MMD-LAYOUT-04).
+1. **The class template's light set reads on dark pages.** In the VS Code
+   screenshot on the dark editor background, class boxes, relationship labels,
+   and cardinalities all had light backing.
+
+Not verified: GitHub repository pages (the gist uses the same renderer) and
+GitLab; Firefox and Safari. The counts are heuristics; the flagged dagre result
+was confirmed in r1.1.4.
+
+Original write-up: `git show 7058d88:mermaid/eval-r2.0.0/EVALUATION.md`.
+
+## 2026-12-04: r1.1.4, ELK default, VS Code, state diagrams without ELK
+
+This tested mermaid-best-practices r1.1.4, which made `layout: elk` the default
+after the r1.1.3 evaluation (below) measured both engines on real GitHub. The
+eight test files were the r1.1.3 tests rewritten to r1.1.4:
+
+- `layout: elk` in every file except the sequence diagram, which has no layout
+  engine.
+- 02: the Build and Deploy groups untitled (r1.1.3 variant 02d), the portable fix
+  for edges through a title.
+- 03: the Running composite kept, since ELK routed around it on GitHub.
+- 07: Monitoring inside the on-site group (r1.1.3 variant 07a), and the on-site
+  and off-site groups untitled; the PBS node labels name each site.
+
+`03g-state-split-dagre.md` (now in `tests/variants/`) was the r1.1.3 split state
+diagram, unchanged (`layout: dagre`), kept as the alternative to 03 for hosts
+without ELK.
+
+### Method (r1.1.4)
+
+- **Harness.** `../tools/eval/evaluate.py` renders every block with the local
+  Mermaid 12.2.0 forced to ELK and to dagre, and as written with two copies from
+  jsDelivr: 12.3.0 (the GitHub approximation, since GitHub reported 12.3.0) and
+  11.16.1 with no ELK loader (a host that falls back to dagre). Results in
+  `renders/metrics.jsonl` and `renders/open-items/metrics.jsonl`.
+- **Real GitHub.** `../tools/eval/github/run_gist.py` measured a secret gist
+  holding only the test diagrams, 03g, and the guide's six blocks, then the gist
+  was deleted. Results in `renders/github/`.
+- **Online editors.** `../tools/eval/sites/run.py` pasted the same diagrams
+  (without 03g) into mermaidviewer.com (12.3.0) and mermaid-drawing.com (11.17.2).
+  A marker comment was watched for in outgoing requests; none carried it.
+  Results in `renders/sites/`.
+- **Render-check page.** The r1.1.4 page was extracted from the guide and run on
+  the guide in default mode, `?github=1`, and `?v=11.16.1&noelk=1`, each with "as
+  written + elk + dagre": 18 of 18 renders clean in each mode.
+
+### Results on real GitHub (r1.1.4, Mermaid 12.3.0)
+
+| File | Size | Crossings | Through nodes | Through titles | r1.1.3 on GitHub |
+| -- | -- | -: | -: | -: | -- |
+| 01 three-site network | 1132×1531 | 0 | 0 | 0 | 1 crossing |
+| 02 pipeline, untitled groups | 816×1743 | 0 | 0 | 0 | 1 title hit |
+| 03 state lifecycle, composite kept | 1003×931 | 0 | 0 | 0 | 1 crossing, 1 through node |
+| 04 sequence | 921×1107 | 0 | 0 | 0 | clean |
+| 05 ER | 457×1147 | 0 | 0 | 0 | clean |
+| 06 class | 578×814 | 0 | 0 | 0 | clean |
+| 07 Proxmox backup | 911×1355 | 0 | 0 | 0 | 1 through node |
+| 08 incident triage | 706×1632 | 0 | 0 | 0 | clean |
+| Guide blocks 1–6 |  | 0 | 0 | 0 | clean |
+
+Every r1.1.4 diagram measured clean on GitHub, the first revision to do so. The
+screenshots were checked on GitHub's light and dark modes; 07's untitled groups
+read clearly because the node labels carry the site names.
+
+### Findings (r1.1.4)
+
+1. **ELK plus the title fix gave clean drawings on every Mermaid 12 renderer:**
+   GitHub, the 12.3.0 approximation, local 12.2.0, and mermaidviewer.com.
+
+1. **A state diagram with `layout: elk` fails on Mermaid 11 without ELK.** Test 03
+   showed "Syntax error in text" on mermaid-drawing.com (11.17.2), and the harness
+   got `Unknown layout algorithm: elk` from 11.16.1. A minimal check with plain
+   Mermaid from jsDelivr, front matter or init directive:
+
+   | Mermaid | flowchart | state | class | ER |
+   | -- | -- | -- | -- | -- |
+   | 11.4.0, 11.10.0, 11.16.1, 11.17.2 | falls back to dagre | **fails** | falls back | falls back |
+   | 12.3.0 | ELK | ELK | ELK | ELK |
+
+   The guide had said a host without ELK falls back to dagre silently; that is
+   true for flowchart, class, and ER diagrams only. The guide now says so; see
+   the decision below.
+
+1. **The dagre fallback stays readable for the other types.** On 11.16.1 without
+   ELK, the r1.1.4 flowcharts drew as dagre: 01 kept its one crossing, and 02 and
+   07 were clean. The guide's own blocks were clean.
+
+1. **The dagre alternative for 03 renders everywhere.** 03g (`layout: dagre`,
+   Running split out) rendered on 12.3.0, 12.2.0, and 11.16.1 with no edge
+   through a node. Its two counted crossings are `crash` and `exit before ready`
+   meeting at their shared end, as in r1.1.3.
+
+1. **mermaidviewer.com now draws into a fixed canvas.** Its reported size was
+   1784×1184 for every diagram, so its sizes are not comparable; the counts,
+   measured on the drawing's own geometry, are.
+
+### VS Code preview
+
+VS Code's built-in preview was checked in two ways:
+
+- **Bundled versions.** The `mermaid-markdown-features` extension asks for
+  Mermaid `^11.15.0` in 1.121 to 1.135, `^11.16.1` in 1.140 to 1.145 (each with
+  `@mermaid-js/layout-elk`, registered in the 1.145.0 source), and `^12.2.0` in
+  1.147 to 1.149. The 1.149.0 build (Dec. 2, 2026) contains Mermaid 12.2.0 and its
+  ELK chunk. The preview initializes Mermaid with `layout: "dagre"` per diagram
+  type; with that initialization and Mermaid 12.2.0 in a browser, front-matter
+  `layout: elk` still gave ELK drawings.
+- **The real preview.** `../tools/eval/vscode/preview.py` opened
+  `../tools/eval/vscode/check.md` (an `info` block, then 01, 03, 05, 06, and 07 as
+  written and forced to dagre) in the installed VS Code under Xvfb with a
+  throwaway profile, opened the Markdown preview, and saved each SVG;
+  `../tools/eval/vscode/measure.py` measured them. It was run on 1.144.0 and,
+  after an upgrade the same day, on 1.149.0 (`renders/vscode/`).
+
+| Test | 1.149.0, `layout: elk` | 1.144.0, `layout: elk` | dagre copy (both) |
+| -- | -- | -- | -- |
+| `info` | Mermaid 12.2.0 | Mermaid 11.17.2 |  |
+| 01 network | 1042×1355, clean | 787×1108, clean | 1 crossing |
+| 03 state | 915×862, clean | 464×907, clean | 1 crossing, 1 through node |
+| 05 ER | clean | clean | clean |
+| 06 class | clean | clean | clean |
+| 07 backup | clean | clean | clean |
+
+In 1.149.0 the ELK state diagram matched Mermaid 12's ELK drawing on GitHub: top
+to bottom, regions side by side. In 1.144.0, Mermaid 11 with the ELK add-on drew
+it bottom to top with the regions stacked; still clean, but a different shape.
+
+### Decision: state diagrams keep ELK
+
+The two main hosts, GitHub (12.3.0) and VS Code's preview, both drew the ELK
+state diagram cleanly. r1.1.4 therefore keeps `layout: elk` for state diagrams
+and warns that they fail on Mermaid 11 hosts without ELK, such as
+mermaid-drawing.com, pointing to `layout: dagre` with the split composite (03g)
+for diagrams that must render there. This is MMD-LAYOUT-04 in the standard.
+
+Not verified: GitHub repository pages (the gist uses the same renderer) and
+GitLab; VS Code releases other than 1.144.0 and 1.149.0, and the pre-1.121
+`bierner.markdown-mermaid` extension; Firefox and Safari. The counts are
+heuristics; every flagged case was confirmed in a screenshot.
+
+Original write-up: `git show 7058d88:mermaid/eval-r1.1.4/EVALUATION.md`.
+
+## 2026-12-04: r1.1.3, real GitHub, title fixes, online editors
+
+Condensed. This tested mermaid-best-practices r1.1.3 (dated 2026-12-03, follow-ups
+on 2026-12-04): `layout: dagre`, `flowchart TB`, edges written from inside a
+group outward, distinct labels on neighboring edges, the ER `.labelBkg` rule, and
+the full light theme set. Six tests were the r1.1.2 diagrams rewritten; 07
+(Proxmox backup) and 08 (incident triage) were new. The guide's six blocks were
+tested too.
+
+**What was run:** the harness (Mermaid 12.2.0 with ELK and dagre, 11.16.1 with no
+ELK as the GitHub approximation); the guide's render-check page driven headlessly
+in default and `?github=1` modes (same counts as the harness); 22 open-item
+variants of 02, 03, and 07; three public online editors; and three secret gists
+on real GitHub, deleted afterwards.
+
+**Results:**
+
+- **The r1.1.3 rules worked.** Inside-out edges removed every title hit in 01;
+  distinct IPsec labels stopped colliding; ER labels were opaque on dark pages;
+  TB took the pipeline from 2618 px wide to 631.
+- **Edges entering a group from above run through its centered title** (02: 1
+  hit, 07: 2). Two fixes cleared it: one-sided `#nbsp;` title padding (02b) and
+  untitled groups (02d). Raw U+00A0 padding is stripped, and `subGraphTitleMargin`
+  only adds space. Padding works only when every entering edge comes from one
+  side (07g, 07h failed). These became MMD-LAYOUT-09.
+- **07: an ungrouped node was clipped** by the sync line under 12.x dagre. Putting
+  Monitoring in the group that owns it (07a) fixed it; declaration order changed
+  nothing. This became MMD-LAYOUT-08.
+- **03: under dagre, `reset-failed` ran through the Running composite.** Six
+  reorderings, `direction LR`, and dropping the parallel regions all failed.
+  Splitting the composite into a simple state (03g, 605×486) fixed it, leaving
+  two counted crossings at a shared end.
+- **Online editors:** mermaidviewer.com (12.3.0) matched local 12.2.0 dagre.
+  mermaid-drawing.com (11.17.2) showed `#nbsp;` padding as literal text, so the
+  guide lists untitled groups first as the portable fix. mermaidpreview.com
+  (10.9.6) could not parse edge IDs, which need Mermaid 11.5.0 or later, and was
+  dropped.
+- **Real GitHub runs Mermaid 12.3.0 and honors `layout: elk`.** A copy of 01 with
+  `layout: elk` was drawn by ELK with 0 crossings. GitHub matched 12.x dagre, not
+  the 11.16.1 approximation. Every fix (02b, 02d, 03g, 07a) held there.
+- **Every diagram under `layout: elk` on GitHub:** 0 crossings and 0 edges through
+  nodes everywhere, including 03 with its composite intact; the cost was edges
+  through group titles (02: 2, 07: 4) and 1.1 to 2 times the edge length. Neither
+  engine was clean on everything as written. This evidence led r1.1.4 to make ELK
+  the default (MMD-LAYOUT-01).
+
+Original write-up, with per-variant numbers:
+`git show d460ab7:mermaid/eval-r1.1.3/EVALUATION.md`.
+
+## 2026-12-03: r1.1.2, ELK and dagre compared
+
+Condensed. This tested mermaid-best-practices r1.1.2 with ten diagrams (light
+palette, full theme set, `SG_CARD` wrapper, stable IDs, named edge classes). The
+harness rendered each with Mermaid 12.2.0 forced to ELK and to dagre, and with
+11.16.1 with no ELK loader (GitHub reported 11.16.1 in Aug. 2026). It measured
+edge crossings, edges through nodes, edges through titles, label overlaps, and
+edge length, on white and on `#0d1117`.
+
+**Results:**
+
+- **Mermaid 11 silently ignored `layout: elk`:** 01 drew as dagre on 11.16.1, with
+  no warning.
+- **Edge direction mattered; declaration order did not.** Writing edges from inside
+  a site toward the shared node cut title hits from 5 (ELK) or 3 (dagre) to 0 and
+  dagre crossings from 3 to 1. Reordering declarations (01c, 02b) changed nothing.
+  This became MMD-LAYOUT-07.
+- **ELK gave fewer crossings** (0 on 01 and 03, against 1 under dagre) with longer,
+  orthogonal routes, about 1.6 to 1.9 times the edge length.
+- **The ER `subgraph` card failed on 11.16.1** ("svg element not in render tree"),
+  confirming the 11.17.0 requirement (MMD-TYPE-01).
+- **ER relationship labels were unreadable on dark pages.** The fix was
+  `themeCSS: ".labelBkg, .edgeLabel { background-color: white; }"`;
+  `edgeLabelBackground` does not reach them, and thickening `.relationshipLine`
+  scaled the crow's feet over the labels.
+- **Twin labels collide** where their edges cross; this became the distinct-label
+  rule (MMD-REL-07).
+- **State diagrams had no white card** at the time (fixed in r2.0.0 with a wrapper
+  composite), and under dagre `reset-failed` ran through the Running composite.
+
+These results led r1.1.3 to adopt dagre as the default (GitHub then appeared to
+ignore ELK; reversed in r1.1.4), reorder the layout steps, and add the GitHub
+mode and layout metrics to the render-check page.
+
+Original write-up, with the full results table:
+`git show 1e2fe3d:mermaid/eval-r1.1.2/EVALUATION.md`.

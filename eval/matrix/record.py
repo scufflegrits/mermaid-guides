@@ -2,8 +2,9 @@
 
 Usage: python record.py --rev r1.1.3 [--date YYYY-MM-DD] [--alias 02a=02 ...] METRICS.jsonl [...]
 
-Reads output from tools/eval/evaluate.py, tools/eval/sites/run.py,
-tools/eval/github/run_gist.py, and tools/eval/vscode/measure.py.
+Reads output from mermaid/tools/eval/evaluate.py, tools/eval/sites/run.py,
+tools/eval/github/run_gist.py, and tools/eval/vscode/measure.py, run on
+mermaid/eval/tests/ (see mermaid/eval/README.md).
 A test's ID is its file's two-digit prefix (01-..., 02-...). Files with a
 letter after the digits (02b-...) are variants and are skipped unless aliased.
 A second block in a test file becomes 05.2, and blocks of mermaid-best-practices-*.md become guide-b1, guide-b2, ...

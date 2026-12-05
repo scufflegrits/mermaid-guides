@@ -1,0 +1,91 @@
+# Mermaid evaluation suite
+
+The evidence behind the [Mermaid standard](../mermaid-standard-r2.0.0.md): test
+diagrams kept current with the standard, what each evaluation found, and how each
+test renders per host and revision.
+
+| Path | Holds |
+| -- | -- |
+| [FINDINGS.md](FINDINGS.md) | Every evaluation, newest first, dated, with the guide or standard revision it tested and the rule it led to |
+| [tests/](tests/) | Tests `01`–`08`, one diagram type or layout problem each, written to the current standard |
+| `tests/variants/` | Alternative forms that a rule cites: `03g-state-split-dagre` (MMD-LAYOUT-04) and `02b-title-nbsp` (MMD-LAYOUT-09) |
+| [matrix/TEST-MATRIX.md](matrix/TEST-MATRIX.md) | Each test's result per renderer and per revision, generated from `matrix/results.jsonl` |
+| `renders/` | Screenshots and raw metrics from the last local run; ignored by git |
+
+The templates in [../templates/](../templates/) are part of the suite too: the
+matrix records them as `Template: <type>`. The tools are in
+[../tools/eval/](../tools/eval/), described in [../tools/README.md](../tools/README.md).
+
+The tests are not frozen. When the standard changes, update them to it; earlier
+versions are in git history, and their numbers stay in `matrix/results.jsonl`,
+tagged with the revision they ran against.
+
+## Run the suite
+
+Python Playwright, a Chromium-based browser (`BROWSER`, default
+`/opt/brave.com/brave/brave`), the local `../node_modules` Mermaid, and network
+access to jsDelivr are needed. From `mermaid/eval/`:
+
+```bash
+python3 ../tools/lint_mermaid.py tests/*.md tests/variants/*.md
+mkdir -p renders
+~/.venv/bin/python ../tools/eval/evaluate.py renders tests/*.md tests/variants/*.md > renders/metrics.jsonl
+```
+
+The lint must exit 0. `evaluate.py` renders each block with local Mermaid 12.2.0
+forced to ELK and to dagre, and as written with 12.3.0 (the GitHub approximation)
+and 11.16.1 with no ELK. It writes light and dark screenshots to `renders/`. Look
+at the dark ones: the counts are heuristics.
+
+Known results: 03 fails on 11.16.1 (a state diagram with `layout: elk` needs
+ELK), 05 fails there (the ER card needs 11.17.0), and 03g counts two crossings
+where `crash` and `exit before ready` meet at their shared end.
+
+### Real GitHub
+
+The repository is private, so measure GitHub's renderer on a secret gist. It
+holds `00-info.md` (an `info` block), then one file per test containing only its
+`mermaid` blocks. Put only these fictitious diagrams in it, and delete the gist
+afterwards.
+
+```bash
+mkdir -p renders/github
+~/.venv/bin/python ../tools/eval/github/run_gist.py GIST_URL renders/github > renders/github/metrics.jsonl
+```
+
+### VS Code preview
+
+`../tools/eval/vscode/preview.py` opens a page of diagrams in a real VS Code
+under Xvfb, with a throwaway profile, and saves each SVG from the Markdown
+preview; `measure.py` measures them. The page is `check.md` in a workspace
+folder: an `info` block, then one block per `## <file stem> <layout>` heading.
+`../tools/eval/vscode/check.md` is an example. See each script's docstring for
+its arguments.
+
+### Online editors
+
+`../tools/eval/sites/run.py` pastes diagrams into public online editors and
+measures their drawings. Paste only fictitious test diagrams.
+
+## Record a run
+
+From `mermaid/`, with the standard's revision:
+
+```bash
+~/.venv/bin/python eval/matrix/record.py --rev r2.0.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
+~/.venv/bin/python eval/matrix/gen.py && ~/.venv/bin/mdformat eval/matrix/TEST-MATRIX.md
+```
+
+A test's ID is its two-digit prefix. Variants (a letter after the digits) are
+skipped unless mapped with `--alias 02b=02`. Recording the same revision again
+replaces its earlier numbers in the matrix's tables; `results.jsonl` keeps every
+line.
+
+## Add a test
+
+1. Name it with the next two-digit prefix (`09-<what-it-tests>.md`); a variant of
+   an existing test gets a letter (`03h-...`) and goes in `tests/variants/`.
+1. Start from the template for its type in `../templates/`, and open it with one
+   line saying what it tests and which rules it exercises.
+1. Lint it clean, run the suite, and look at the screenshots.
+1. Record the run, and add a `FINDINGS.md` entry for what it showed.

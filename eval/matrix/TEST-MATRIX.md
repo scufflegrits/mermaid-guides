@@ -1,10 +1,14 @@
 # Mermaid render test matrix
 
-This file tracks how the diagrams written to each revision of
-`mermaid-best-practices` render on the hosts and Mermaid versions we care about.
-Use it to see whether a guide change made layouts better or worse. The detailed
-findings for each revision stay in its evaluation folder (`../eval-r1.1.2/`,
-`../eval-r1.1.3/`); this file is the summary across them.
+This file tracks how the test diagrams written to each revision of the Mermaid
+guide and standard render on the hosts and Mermaid versions we care about. Use it
+to see whether a change made layouts better or worse. The detailed findings for
+each revision are in [../FINDINGS.md](../FINDINGS.md); the tests are in
+[../tests/](../tests/); this file is the summary across them.
+
+Rows recorded before the suite moved here (2026-12-04) came from the earlier
+per-revision evaluation folders, which are in git history; the test numbers are
+the same.
 
 ## How to read a cell
 
@@ -24,9 +28,9 @@ counts mostly apply to flowcharts and state diagrams.
 
 | Column | What it is |
 | -- | -- |
-| GitHub (gist) | GitHub's own renderer, measured on a secret gist with Playwright (`../tools/eval/github/run_gist.py`). Mermaid 12.3.0 on 2026-12-04, and it honors `layout: elk`. Assumed to match repository pages, which use the same renderer; not proven. This is the column the guide optimizes for. |
+| GitHub (gist) | GitHub's own renderer, measured on a secret gist with Playwright (`../../tools/eval/github/run_gist.py`). Mermaid 12.3.0 on 2026-12-04, and it honors `layout: elk`. Assumed to match repository pages, which use the same renderer; not proven. This is the column the guide optimizes for. |
 | GitHub, layout: elk | r1.1.3 only: its diagrams with `layout: dagre` changed to `layout: elk`, on a second secret gist, to see what an ELK default would give. From r1.1.4, ELK is the default and the GitHub column measures it as written. |
-| VS Code preview | From r1.1.4: the Markdown preview of a real VS Code (1.149.0 with Mermaid 12.2.0; 1.144.0 with Mermaid 11.17.2 is in the evaluation), run under Xvfb with a throwaway profile by `../tools/eval/vscode/preview.py`. Five tests only (01, 03, 05, 06, 07). |
+| VS Code preview | From r1.1.4: the Markdown preview of a real VS Code (1.149.0 with Mermaid 12.2.0; 1.144.0 with Mermaid 11.17.2 is in the evaluation), run under Xvfb with a throwaway profile by `../../tools/eval/vscode/preview.py`. Five tests only (01, 03, 05, 06, 07). |
 | GitHub approx. | Mermaid from jsDelivr, as written: 11.16.1 with no ELK loader through r1.1.3 (GitHub's version in Aug. 2026), 12.3.0 from r1.1.4. The history table uses it only where real GitHub was not measured (marked ≈). |
 | Local dagre | The repository's local Mermaid (`mermaid/node_modules`), layout forced to dagre. |
 | mermaidviewer.com | Public online editor; the source is pasted and the site's own drawing is measured. Light page. From the r1.1.4 run it draws into a fixed canvas, so its sizes are not the diagram's. |
@@ -36,7 +40,8 @@ counts mostly apply to flowcharts and state diagrams.
 
 mermaidpreview.com was tested once (2026-12-04, Mermaid 10.9.6) and dropped: it
 cannot parse edge IDs, which need Mermaid 11.5.0 or later, and it keeps showing
-the last diagram that rendered after an error. See `../eval-r1.1.3/EVALUATION.md`.
+the last diagram that rendered after an error. See
+[the r1.1.3 findings](../FINDINGS.md#2026-12-04-r113-real-github-title-fixes-online-editors).
 
 ## Matrix
 
@@ -46,6 +51,14 @@ the last diagram that rendered after an error. See `../eval-r1.1.3/EVALUATION.md
 
 | Diagram | GitHub (gist) (12.3.0) | VS Code preview (12.2.0) | GitHub approx. (12.3.0) | Local dagre (12.2.0) | Local ELK (12.2.0) | Mermaid 11, no ELK (11.16.1) |
 | -- | -- | -- | -- | -- | -- | -- |
+| 01 three site network | — | — | ✅ | ⚠️ 1 cross | ✅ | ⚠️ 1 cross |
+| 02 pipeline tb | — | — | ✅ | ✅ | ✅ | ✅ |
+| 03 service lifecycle state | — | — | ✅ | ⚠️ 1 cross, 1 thru node | ✅ | ❌ error |
+| 04 ssh cert sequence | — | — | ✅ | ✅ | ✅ | ✅ |
+| 05 inventory er | — | — | ✅ | ✅ | ✅ | ❌ error |
+| 06 backup class | — | — | ✅ | ✅ | ✅ | ✅ |
+| 07 proxmox backup | — | — | ✅ | ✅ | ✅ | ✅ |
+| 08 incident triage | — | — | ✅ | ✅ | ✅ | ✅ |
 | Template: flowchart | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Template: state | ✅ | ✅ | ✅ | ⚠️ 2 cross | ✅ | ❌ error |
 | Template: class | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -58,15 +71,15 @@ Real GitHub where it was measured; ≈ marks the jsDelivr approximation.
 
 | Diagram | r1.1.2 | r1.1.3 | r1.1.4 | r2.0.0 |
 | -- | -- | -- | -- | -- |
-| 01 three site network | ≈ ⚠️ 3 cross, 3 thru title | ⚠️ 1 cross | ✅ | — |
-| 02 pipeline tb | ≈ ✅ | ⚠️ 1 thru title | ✅ | — |
-| 03 service lifecycle state | ≈ ⚠️ 1 cross, 1 thru node | ⚠️ 1 cross, 1 thru node | ✅ | — |
-| 04 ssh cert sequence | ≈ ✅ | ✅ | ✅ | — |
-| 05 inventory er | ≈ ✅ | ✅ | ✅ | — |
+| 01 three site network | ≈ ⚠️ 3 cross, 3 thru title | ⚠️ 1 cross | ✅ | ≈ ✅ |
+| 02 pipeline tb | ≈ ✅ | ⚠️ 1 thru title | ✅ | ≈ ✅ |
+| 03 service lifecycle state | ≈ ⚠️ 1 cross, 1 thru node | ⚠️ 1 cross, 1 thru node | ✅ | ≈ ✅ |
+| 04 ssh cert sequence | ≈ ✅ | ✅ | ✅ | ≈ ✅ |
+| 05 inventory er | ≈ ✅ | ✅ | ✅ | ≈ ✅ |
 | 05.2 inventory er | ≈ ❌ error | — | — | — |
-| 06 backup class | ≈ ✅ | ✅ | ✅ | — |
-| 07 proxmox backup | — | ⚠️ 1 thru node | ✅ | — |
-| 08 incident triage | — | ✅ | ✅ | — |
+| 06 backup class | ≈ ✅ | ✅ | ✅ | ≈ ✅ |
+| 07 proxmox backup | — | ⚠️ 1 thru node | ✅ | ≈ ✅ |
+| 08 incident triage | — | ✅ | ✅ | ≈ ✅ |
 | Guide block 1 | ≈ ✅ | ✅ | ✅ | — |
 | Guide block 2 | ≈ ✅ | ✅ | ✅ | — |
 | Guide block 3 | ≈ ❌ error | ✅ | ✅ | — |
@@ -103,31 +116,32 @@ Real GitHub where it was measured; ≈ marks the jsDelivr approximation.
 | r1.1.4 | Mermaid 11, no ELK | 11.16.1 | 2026-12-04 | 14 |
 | r2.0.0 | GitHub (gist) | 12.3.0 | 2026-12-04 | 5 |
 | r2.0.0 | VS Code preview | 12.2.0 | 2026-12-04 | 5 |
-| r2.0.0 | GitHub approx. | 12.3.0 | 2026-12-04 | 5 |
-| r2.0.0 | Local dagre | 12.2.0 | 2026-12-04 | 5 |
-| r2.0.0 | Local ELK | 12.2.0 | 2026-12-04 | 5 |
-| r2.0.0 | Mermaid 11, no ELK | 11.16.1 | 2026-12-04 | 5 |
+| r2.0.0 | GitHub approx. | 12.3.0 | 2026-12-04 | 13 |
+| r2.0.0 | Local dagre | 12.2.0 | 2026-12-04 | 13 |
+| r2.0.0 | Local ELK | 12.2.0 | 2026-12-04 | 13 |
+| r2.0.0 | Mermaid 11, no ELK | 11.16.1 | 2026-12-04 | 13 |
 
 <!-- END MATRIX -->
 
 ## Recording a new run
 
-From `mermaid/`, after changing the guide, upgrading the local Mermaid, or seeing
-GitHub on a new version:
+From `mermaid/`, after changing the standard or the tests, upgrading the local
+Mermaid, or seeing GitHub on a new version (see [../README.md](../README.md) for
+the GitHub and VS Code runs):
 
 ```text
-E=eval-r1.1.4                       # the revision's evaluation folder
-~/.venv/bin/python tools/eval/evaluate.py $E/renders $E/0*.md mermaid-best-practices-r1.1.4.md > $E/renders/metrics.jsonl
-~/.venv/bin/python tools/eval/github/run_gist.py GIST_URL $E/renders/github > $E/renders/github/metrics.jsonl
-~/.venv/bin/python tools/eval/sites/run.py $E/renders/sites $E/0*.md mermaid-best-practices-r1.1.4.md > $E/renders/sites/metrics.jsonl
-~/.venv/bin/python test-matrix/record.py --rev r1.1.4 $E/renders/metrics.jsonl $E/renders/github/metrics.jsonl $E/renders/sites/metrics.jsonl
-~/.venv/bin/python test-matrix/gen.py && ~/.venv/bin/mdformat test-matrix/TEST-MATRIX.md
+mkdir -p eval/renders eval/renders/github eval/renders/sites
+~/.venv/bin/python tools/eval/evaluate.py eval/renders eval/tests/*.md eval/tests/variants/*.md templates/*.md > eval/renders/metrics.jsonl
+~/.venv/bin/python tools/eval/github/run_gist.py GIST_URL eval/renders/github > eval/renders/github/metrics.jsonl
+~/.venv/bin/python tools/eval/sites/run.py eval/renders/sites eval/tests/*.md > eval/renders/sites/metrics.jsonl
+~/.venv/bin/python eval/matrix/record.py --rev r2.0.0 eval/renders/metrics.jsonl eval/renders/github/metrics.jsonl eval/renders/sites/metrics.jsonl
+~/.venv/bin/python eval/matrix/gen.py && ~/.venv/bin/mdformat eval/matrix/TEST-MATRIX.md
 ```
 
 - A test's ID is its file's two-digit prefix, so keep the same number for the
-  same diagram in each new evaluation folder (`01-three-site-network.md` and so
-  on). Variants with a letter (`02b-...`) are skipped unless mapped with
-  `--alias 02a=02`.
+  same diagram when the test is updated (`01-three-site-network.md` and so on).
+  Variants with a letter (`02b-...`) are skipped unless mapped with
+  `--alias 02b=02`.
 - Guide blocks are recorded as `Guide block N` by position. Their content changes
   between revisions, so compare them across revisions with care.
 - Recording the same revision again replaces its earlier numbers in the matrix;
@@ -149,18 +163,19 @@ E=eval-r1.1.4                       # the revision's evaluation folder
   `layout: elk` no longer holds. The 07 cell now matches 12.x dagre (the
   Monitoring clip), not the 11.16.1 approximation. The fixes 02b, 02d, 03g, and
   07a all measured clean on GitHub except 03g's two crossings at its shared end
-  (see the evaluation). The guide blocks were measured in a later run the same day.
+  (see [the r1.1.3 findings](../FINDINGS.md#2026-12-04-r113-real-github-title-fixes-online-editors)). The guide blocks were measured in a later run the same day.
 - 2026-12-04, GitHub with `layout: elk`: 0 crossings and 0 edges through nodes
   in every diagram, including 03 with its composite intact; the cost is edges
   through group titles (02: 2, 07: 4) and about 1.1 to 2 times the drawn edge
   length. The title fixes 02b and 02d cleared 02 under ELK too. See the
-  evaluation's "Real GitHub" section.
+  r1.1.3 findings above.
 - r1.1.4 (ELK default) is the first revision with every diagram clean on GitHub.
   A state diagram with `layout: elk` fails on Mermaid 11 hosts without ELK (03
   on mermaid-drawing.com and in the "Mermaid 11, no ELK" column); GitHub and the
   VS Code preview load ELK and drew it cleanly. The guide keeps ELK for state
-  diagrams and warns about such hosts. See `../eval-r1.1.4/EVALUATION.md`.
+  diagrams and warns about such hosts. See
+  [the r1.1.4 findings](../FINDINGS.md#2026-12-04-r114-elk-default-vs-code-state-diagrams-without-elk).
 - Known open items in r1.1.3: 07's Monitoring clip under 12.x dagre (fixed by
   grouping, variant 07a), 03's transition through a composite (fixed by splitting,
   variant 03g), and title hits from edges entering a group from above. See
-  `../eval-r1.1.3/EVALUATION.md`, "Follow-up: the open items".
+  [the r1.1.3 findings](../FINDINGS.md#2026-12-04-r113-real-github-title-fixes-online-editors).
