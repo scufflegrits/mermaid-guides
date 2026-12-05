@@ -12,6 +12,65 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-04: second Haiku agent test, after the fixes
+
+The same test as the next entry, repeated after commits `bbeb719` to `bbe0ca3`
+(the "Add a test" fixes, offline renders from pinned Mermaid copies, the
+toolchain guide). A new Claude Haiku 5.5 subagent, a fresh clone, and the same
+task: add a home-lab DNS flowchart test, following the repository's documentation
+from the root `CLAUDE.md`. One change to the prompt: it said plainly that only
+publishing diagrams (gists, online editors) was off limits, and that running the
+repository's own tools was fine. The first agent had read "no external websites"
+as forbidding the harness.
+
+**It completed the whole workflow.** It found it by the same route as the first
+agent (`CLAUDE.md` → `mermaid/README.md` → `eval/README.md` → the standard, the
+skill, the flowchart template), then:
+
+- wrote `tests/09-home-lab-dns-resolution.md` from the template, linting clean;
+- ran the harness on the whole suite, offline, with the pinned copies;
+- looked at the dark screenshots, saw its legend sitting off the white card, and
+  moved it inside;
+- recorded the run (36 rows: tests 01–09 on four renderers), regenerated and
+  formatted the matrix, and wrote a `FINDINGS.md` entry with the open problem.
+
+Its test measured clean under ELK, dagre, and 12.3.0 as written (0 crossings, 0
+edges through nodes, 0 through titles). On Mermaid 11.16.1 without ELK the
+harness counted **1 label overlap**: "A record" and "no reply: timeout" stack
+against each other where both edges leave the authoritative server. The
+screenshot confirms it. The agent reported it rather than hiding it, and left it
+unfixed. Every number above was re-checked against its clone.
+
+**Documentation gaps it reported**, checked:
+
+1. **No rule covers overlapping labels.** MMD-VER-02 requires 0 crossings and 0
+   edges through nodes or titles; the harness also counts label and node
+   overlaps, and the matrix records them, but no rule says what to do with one.
+   Confirmed.
+1. **Which Python runs the Playwright tools.** MMD-VER-01, the
+   `mermaid-diagram` skill, `tools/README.md`, and the root `CLAUDE.md` show
+   `python3 mermaid/tools/render_check.py`. Where the system Python lacks
+   Playwright (as here), that prints an install hint and exits 2; the agent
+   recovered by using `~/.venv/bin/python`. Confirmed; the four now use
+   `~/.venv/bin/python`, and the script's error names the interpreter it ran
+   under.
+1. **The first agent's test is named but not kept.** The entry below names
+   `tests/09-home-lab-dns-resolution.md`, which was never committed, and this run
+   reused the number. The entry does say the file stayed in the throwaway
+   clone, so this is partly a misreading. Confirmed as confusing; the entry now
+   says "not kept" where it names the file.
+1. **The legend's place on the card.** MMD-STY-05 says to use the card and
+   MMD-STY-06 to build an `SG_LEGEND`, but only the flowchart template's notes
+   say the legend goes inside `SG_CARD`. The agent caught it only in the dark
+   screenshot. Confirmed; MMD-STY-06 now says so (a clarification of MMD-STY-05,
+   so no version bump).
+
+**Verdict:** the fixes worked. The first agent stopped at linting and missed a
+title hit; this one ran every local step, read the counts, used the screenshots
+to catch a mistake, and recorded honestly. What remains is in the rules and
+commands, not the layout: an overlap rule, the Python interpreter, and the
+legend. Its test was not added to the suite; it stays in the throwaway clone.
+
 ## 2026-12-04: a Haiku agent adds a test from the documentation alone
 
 This tested whether the `eval/` layout and its documentation are enough for a
@@ -29,8 +88,8 @@ the templates, or any command.
 - **It found the workflow:** root `CLAUDE.md` → `mermaid/README.md` →
   `eval/README.md` → the standard, the `mermaid-diagram` skill, and the flowchart
   template, then an existing test as an example.
-- **The test file followed the layout:** `eval/tests/09-home-lab-dns-resolution.md`,
-  the next two-digit prefix, started from the flowchart template, with a first
+- **The test file followed the layout:** a test 09 (`09-home-lab-dns-resolution.md`,
+  not kept, so the number is still free), the next two-digit prefix, started from the flowchart template, with a first
   line saying what it tests and which rules it exercises (every cited rule ID
   exists). It used ELK, the white card, groups, a legend, and distinct labels, and
   it linted clean on the first try. `test_lint.py` and `gen.py` ran as

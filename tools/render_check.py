@@ -165,8 +165,9 @@ def main(argv=None):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        print('Python Playwright is not installed (pip install playwright); use the render-check page instead: '
-              'mermaid/tools/render-check.html', file=sys.stderr)
+        print(f'Python Playwright is not installed for {sys.executable}. Run this with a Python that has it '
+              '(~/.venv/bin/python in this repository; see mermaid-toolchain-setup), or use the render-check page '
+              'instead: mermaid/tools/render-check.html', file=sys.stderr)
         return 2
     a.out.mkdir(parents=True, exist_ok=True)
     jobs = []

@@ -423,8 +423,9 @@ templates do. The card is presentational and carries no meaning.
 **SHOULD** · Check: review · Why: [legends](mermaid-best-practices-r1.1.4.md#legends)
 
 With more than three node classes, add a `SG_LEGEND` of swatch nodes that reuse
-the role classes, with no invisible chain. Explain edge patterns in a prose
-legend below the diagram.
+the role classes, with no invisible chain. Put it inside the white card
+(`SG_CARD`, MMD-STY-05) like every other node, or it sits on the host's page.
+Explain edge patterns in a prose legend below the diagram.
 
 ### MMD-STY-07: Write `classDef` colors as named CSS colors or unquoted hex
 
@@ -496,7 +497,8 @@ diagram renders or means what it should; MMD-VER-01 to 07 still apply.
 
 **MUST** · Check: render · Why: [render every block](mermaid-best-practices-r1.1.4.md#2-render-every-block-you-changed)
 
-Run `python3 mermaid/tools/render_check.py FILE`, or open
+Run `~/.venv/bin/python mermaid/tools/render_check.py FILE` (any Python with
+Playwright; see the [toolchain setup](mermaid-toolchain-setup-r1.0.1.md)), or open
 `mermaid/tools/render-check.html` with `?github=1` and "as written + elk +
 dagre". A parse check is not a render; use it only when no browser can
 run, and say so.
