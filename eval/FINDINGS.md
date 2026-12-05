@@ -12,6 +12,91 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-05: r2.2.0 and r1.1.6: MMD-LAYOUT-12 covers the spokes' side
+
+From the test 11 entry below. MMD-LAYOUT-12 now also says:
+
+- put a hub's spokes on one side of it and its other neighbours on the other,
+  writing every spoke exchange in the same direction, and leave the spokes'
+  group untitled when the edges enter it from above;
+- carry a reply to one spoke on that spoke's exchange label, not on an edge of
+  its own;
+- check a hub with `render_check.py --version 11.16.1` as well. Its dagre copy
+  and that run should show no edges through nodes and no label overlaps.
+
+The rationale guide's [hubs under dagre](../mermaid-best-practices-r1.1.6.md#hubs-under-dagre-outcomes-on-edges)
+section gives the evidence. The skill, the flowchart template's checks, and the
+root `CLAUDE.md` follow it. The suite was recorded as r2.2.0. Every result
+matches r2.1.0, and test 11 is clean on all four renderers.
+
+Not changed: MMD-VER-02. Every label overlap measured so far happened on
+Mermaid 11 without ELK: three model runs and 11c. None happened under a declared
+engine, so label overlaps stay a hub check under MMD-LAYOUT-12 rather than a
+general MUST.
+
+## 2026-12-05: test 11, home-lab backups, added
+
+[tests/11-home-lab-backup.md](tests/11-home-lab-backup.md) is the diagram Opus
+drew in model comparison B2-p1 (run 1), with a new opening line. It is a third
+hub, with the spokes (three backup clients) above the hub (the backup server)
+and a datastore below it. Two variants each change one thing:
+
+- [tests/variants/11b-backup-hub-first.md](tests/variants/11b-backup-hub-first.md)
+  writes each exchange server first (`PBS_SERVER_01 <--> PVE_NODE_01`), as two
+  B2 agents first did;
+- [tests/variants/11c-backup-error-edge.md](tests/variants/11c-backup-error-edge.md)
+  adds a failure edge from the server back to one client.
+
+| Diagram | 12.3.0 as written | 12.2.0 ELK | 12.2.0 dagre | 11.16.1 without ELK |
+| -- | -- | -- | -- | -- |
+| 11 | Clean | Clean | Clean | Clean |
+| 11b, server first | 1 through a title | 1 through a title | 2 through nodes | 1 through a node |
+| 11c, error edge | Clean | Clean | Clean | 2 label overlaps |
+
+Scratch copies of 11b separated the causes (not added as tests):
+
+| Change from 11b | 12.3.0 as written | 12.2.0 dagre | 11.16.1 without ELK |
+| -- | -- | -- | -- |
+| The server's group declared before the clients' | 1 through a title | 2 through nodes | 1 through a node |
+| Clients' group untitled | Clean | 2 through nodes | 1 through a node |
+| No datastore | 1 through a title | 1 through a title | 1 through a title |
+| No datastore, clients' group untitled | Clean | Clean | Clean |
+| 11 with the server's group declared first | Clean | Clean | Clean |
+
+**Why:**
+
+- **The title hit.** Written server first, the edges enter the clients' titled
+  group from above. That is MMD-LAYOUT-09's case.
+- **The edges through nodes.** These need the server first and the datastore
+  together. The server ranks above both, so the clients share the datastore's
+  rank, and dagre lays them out in a row beside the server's group, as with 09b's
+  outcome nodes. The 11b dagre screenshot shows the edges to pve2 and files1
+  running through pve1 and pve2.
+- **The group order** makes no difference.
+- **Tests 09 and 10** write their exchanges hub first and are clean. Their spokes'
+  group is untitled, and the hub's other neighbours (Pi-hole, Grafana) rank
+  above the hub, away from the spokes.
+
+**11c:**
+
+- The error edge runs against the order the exchanges set. On 11.16.1, files1
+  ranks below the server, out of its row, and its label and the datastore
+  edge's land on others (screenshot checked). The 12.3.0 dagre copy is clean,
+  so only a Mermaid 11 run shows it.
+- Other forms were tried: a short label (`"error"`) gave 2 overlaps, no label
+  gave 1, and a reversed arrow (`<--`) does not parse.
+- 11 itself carries the error on each exchange's label
+  (`/ finished or error`), and its legend says the error returns to the client
+  that sent the backup.
+
+**Screenshots and meaning:** the light and dark screenshots of 11, under
+12.3.0 as written and 11.16.1, show every node on the white card. The clients
+are in one row above the server. The B2 answer key, K1 to K6, was met by this
+diagram in run 1.
+
+**Not measured:** real GitHub, the VS Code preview, and the SharePoint web
+parts.
+
 ## 2026-12-05: render_check.py names problems and reports label overlaps
 
 Two gaps from the B2 round: agents could not tell which edge `render_check.py`

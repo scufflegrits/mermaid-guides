@@ -1,6 +1,6 @@
 # Mermaid tools
 
-Tools for [mermaid-standard-r2.1.0](../mermaid-standard-r2.1.0.md). Python 3.9 or
+Tools for [mermaid-standard-r2.2.0](../mermaid-standard-r2.2.0.md). Python 3.9 or
 later, standard library only.
 
 ## lint_mermaid.py
@@ -49,7 +49,7 @@ scratchpad or a `mktemp -d` folder.
   diagrams, a copy forced to dagre.
 - Prints `clean`, `CHECK` (edge crossings, edges through nodes or title text, or
   a negative size: MMD-VER-02), `LOOK` (edge labels overlapping another label
-  or a node, which no rule counts yet), or `FAILED` (with Mermaid's error) for
+  or a node, which only MMD-LAYOUT-12 counts, for a hub without ELK), or `FAILED` (with Mermaid's error) for
   each render, and saves PNGs on white and on `#0d1117` to `--out`.
 - Under each `CHECK` or `LOOK` line, names every problem: the two edges that
   cross, the edge and the node or title it runs through, the labels that

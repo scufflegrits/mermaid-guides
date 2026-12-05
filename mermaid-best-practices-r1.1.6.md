@@ -862,6 +862,47 @@ not as a node (`LAB_SERVFAIL_01["SERVFAIL"]`) between them. Then check the
 render check's dagre copy: it should show no edges through nodes. Crossings
 where edges meet at a shared end are acceptable, as under ELK.
 
+**The spokes on one side of the hub, everything else on the other.** An outcome
+node is one way to put something on the spokes' rank. Any other neighbour of the
+hub does the same if the edges' order ranks it there. The first node of an edge
+ranks above the second (MMD-LAYOUT-07). So writing every exchange hub first
+(`PBS_SERVER_01 <--> PVE_NODE_01`) puts the spokes below the hub, next to the
+hub's datastore. Written spoke first, the spokes sit above the hub and the
+datastore below it. A backup hub (`mermaid/eval/`, test 11 and variants 11b
+and 11c, December 5, 2026), with three clients, a datastore, and a datastore-full
+failure edge:
+
+| Diagram | 12.3.0 as written | 12.2.0 ELK | 12.2.0 dagre | 11.16.1 without ELK |
+| -- | -- | -- | -- | -- |
+| Exchanges written client first (11) | Clean | Clean | Clean | Clean |
+| Written server first (11b) | 1 edge through a title | 1 edge through a title | 2 edges through nodes | 1 edge through a node |
+| Client first, plus an error edge from the server to one client (11c) | Clean | Clean | Clean | 2 label overlaps |
+
+Scratch copies of 11b settled what causes what. Declaring the server's group
+before the clients' changed nothing. Without the datastore, writing the
+exchanges server first left no edges through nodes, only the title hit. With
+the clients' group untitled, the title hit went but the edges through nodes
+stayed. Tests 09 and 10 write their exchanges hub first and are clean, because
+their spokes' group is untitled (MMD-LAYOUT-09) and the hub's other neighbours
+(Pi-hole, Grafana) sit on the far side of the hub, above it. Two agents in a
+model comparison wrote 11's exchanges server first. Both blamed the datastore's
+group and moved it, which changed nothing.
+
+The error edge in 11c runs from the server back to one client, against the
+order the exchanges set. On Mermaid 11 without ELK, dagre then ranks that client
+below the server, out of its row, and its labels land on the datastore's. The
+12.3.0 dagre copy does not show this; render with Mermaid 11.16.1 to see it.
+
+**Do this:** in a hub, write every exchange with the spokes on the same side,
+spoke first or hub first, and put the hub's other neighbours on the other side.
+If the edges enter the spokes' group from above, leave that group untitled.
+Carry a reply to one spoke on that spoke's exchange
+(`"pve1 starts vzdump, uploads over HTTPS :8007 / finished or error"`), and say in the legend
+that an error returns to the client that sent the backup. Do not give it an
+edge of its own. Check a hub with
+`render_check.py --version 11.16.1` as well, which draws it without ELK: it
+should show no edges through nodes and no label overlaps (`LOOK`).
+
 ### Two columns for a long list
 
 One invisible chain stacks a long list into a tall column, and no chain spreads it
@@ -2406,6 +2447,14 @@ purpose (see [emoji in labels](#emoji-in-labels)).
 | 📌 | `U+1F4CC` | Important reference |
 
 ## Revision history
+
+**r1.1.6 (Dec. 5, 2026).** One lesson, from eval test 11 and its variants
+(`mermaid/eval/FINDINGS.md`, "test 11, home-lab backups, added"):
+
+- [Hubs under dagre](#hubs-under-dagre-outcomes-on-edges) adds the spokes'
+  side: a hub's spokes go on one side of it and its other neighbours on the
+  other, and a reply to one spoke rides on that spoke's exchange, not on an
+  edge of its own. The standard extends MMD-LAYOUT-12 (r2.2.0).
 
 **r1.1.5 (Dec. 4, 2026).** One lesson, from eval tests 09 and 10 and their
 variants (`mermaid/eval/FINDINGS.md`, "hubs under the dagre fallback"):

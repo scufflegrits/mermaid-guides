@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint Mermaid diagrams against mermaid-standard-r2.1.0.md.
+"""Lint Mermaid diagrams against mermaid-standard-r2.2.0.md.
 
 Usage:
   lint_mermaid.py [--json] [--standard PATH] FILE [FILE ...]
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.1.0.md'
+DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.2.0.md'
 
 # Diagram types and their layout policy (MMD-LAYOUT-01, 02).
 ELK_TYPES = {'flowchart', 'state', 'class', 'er'}

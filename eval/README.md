@@ -1,6 +1,6 @@
 # Mermaid evaluation suite
 
-The evidence behind the [Mermaid standard](../mermaid-standard-r2.1.0.md): test
+The evidence behind the [Mermaid standard](../mermaid-standard-r2.2.0.md): test
 diagrams kept current with the standard, what each evaluation found, and how each
 test renders per host and revision.
 
@@ -50,8 +50,10 @@ template fail (a state diagram with `layout: elk` needs ELK) and 05 and the ER
 template fail (the ER card needs 11.17.0); under dagre, 01 has 1 crossing, 03
 has 1 crossing and 1 edge through a node, and the state template has 2
 crossings; 01 also has 1 crossing on 11.16.1. 03g counts two crossings where
-`crash` and `exit before ready` meet at their shared end, and the variants 09b
-and 10b show the MMD-LAYOUT-12 problem under dagre and on 11.16.1 by design.
+`crash` and `exit before ready` meet at their shared end. The variants 09b,
+10b, and 11b show the MMD-LAYOUT-12 problem by design: edges through nodes
+under dagre and on 11.16.1, and for 11b also an edge through a title under ELK
+and 12.3.0. 11c has 2 label overlaps on 11.16.1, also by design.
 
 ### Real GitHub
 
@@ -84,7 +86,7 @@ measures their drawings. Paste only fictitious test diagrams.
 From `mermaid/`, with the standard's revision:
 
 ```bash
-~/.venv/bin/python eval/matrix/record.py --rev r2.1.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
+~/.venv/bin/python eval/matrix/record.py --rev r2.2.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
 ~/.venv/bin/python eval/matrix/gen.py && ~/.venv/bin/mdformat eval/matrix/TEST-MATRIX.md
 ```
 

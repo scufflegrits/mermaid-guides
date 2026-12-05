@@ -36,7 +36,7 @@ def lint(path):
     return out
 
 
-standard = (MERMAID / 'mermaid-standard-r2.1.0.md').read_text(encoding='utf-8')
+standard = (MERMAID / 'mermaid-standard-r2.2.0.md').read_text(encoding='utf-8')
 known = set(re.findall(r'^### (MMD-[A-Z]+-\d{2}):', standard, re.M))
 
 # 1. Templates are clean.
@@ -70,7 +70,7 @@ not_checked = sorted(lint_rules - emitted)
 check(not not_checked, 'every rule marked "Check: lint" is checked by the linter' + (f': not {not_checked}' if not_checked else ''))
 
 # 5. The standalone render-check page matches the copy in the rationale guide.
-guide = (MERMAID / 'mermaid-best-practices-r1.1.5.md').read_text(encoding='utf-8')
+guide = (MERMAID / 'mermaid-best-practices-r1.1.6.md').read_text(encoding='utf-8')
 gpage = re.search(r'^````html\n(.*?)^````', guide[guide.index('## Appendix: Portable render-check page'):], re.S | re.M).group(1)
 check(gpage == (TOOLS / 'render-check.html').read_text(encoding='utf-8'), 'tools/render-check.html matches the guide appendix')
 

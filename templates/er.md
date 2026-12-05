@@ -1,6 +1,6 @@
 ---
 Template: erDiagram
-Standard: mermaid-standard-r2.1.0.md
+Standard: mermaid-standard-r2.2.0.md
 Updated: 2026-12-04
 Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval/FINDINGS.md
 Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, MMD-SRC-01, MMD-TYPE-01

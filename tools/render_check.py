@@ -16,8 +16,9 @@ For each block, in a headless Chromium-based browser:
 
 Prints one line per render, with one indented line per problem found, and a
 summary. Status: FAILED (an error), CHECK (a negative size, a crossing, an edge
-through a node or a title: MMD-VER-02), LOOK (label overlaps only; no rule
-counts them yet, so open the screenshot and fix or report what you see), or
+through a node or a title: MMD-VER-02), LOOK (label overlaps only; only
+MMD-LAYOUT-12 counts them, for a hub drawn without ELK: --version 11.16.1;
+otherwise open the screenshot and fix or report what you see), or
 clean. Exit status: 1 if a block fails to render or the as-written render is
 CHECK, 2 on a usage error, else 0. The dagre copy is reported but never fails
 the run.

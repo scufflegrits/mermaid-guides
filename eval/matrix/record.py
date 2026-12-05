@@ -1,6 +1,6 @@
 """Append measurements to results.jsonl, the test matrix's data file.
 
-Usage: python record.py --rev r2.1.0 [--date YYYY-MM-DD] [--alias 02a=02 ...] METRICS.jsonl [...]
+Usage: python record.py --rev r2.2.0 [--date YYYY-MM-DD] [--alias 02a=02 ...] METRICS.jsonl [...]
 
 Reads output from mermaid/tools/eval/evaluate.py, tools/eval/sites/run.py,
 tools/eval/github/run_gist.py, and tools/eval/vscode/measure.py, run on
