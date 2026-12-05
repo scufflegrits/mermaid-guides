@@ -157,7 +157,7 @@ mkdir -p eval/renders eval/renders/github eval/renders/sites
 ~/.venv/bin/python tools/eval/evaluate.py eval/renders eval/tests/*.md eval/tests/variants/*.md templates/*.md > eval/renders/metrics.jsonl
 ~/.venv/bin/python tools/eval/github/run_gist.py GIST_URL eval/renders/github > eval/renders/github/metrics.jsonl
 ~/.venv/bin/python tools/eval/sites/run.py eval/renders/sites eval/tests/*.md > eval/renders/sites/metrics.jsonl
-~/.venv/bin/python eval/matrix/record.py --rev r2.0.0 eval/renders/metrics.jsonl eval/renders/github/metrics.jsonl eval/renders/sites/metrics.jsonl
+~/.venv/bin/python eval/matrix/record.py --rev r2.1.0 eval/renders/metrics.jsonl eval/renders/github/metrics.jsonl eval/renders/sites/metrics.jsonl
 ~/.venv/bin/python eval/matrix/gen.py && ~/.venv/bin/mdformat eval/matrix/TEST-MATRIX.md
 ```
 

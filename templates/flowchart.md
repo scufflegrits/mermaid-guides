@@ -179,6 +179,12 @@ ownership; they do not establish network isolation.
 1. **Write each edge from inside its group outward** (MMD-LAYOUT-07), give
    styled edges an `edge_` ID (MMD-ID-03), and label them with what differs
    (MMD-REL-07).
+1. **Draw failures and replies as edges.** A path that ends in a failure or a
+   reply goes back to the node that receives it as a labelled edge, not as an
+   outcome node, with a failure class such as
+   `classDef edgeFailure stroke:#dc2626,stroke-width:2px,stroke-dasharray:6 4`
+   (MMD-LAYOUT-12; outcome nodes beside a hub put edges through nodes under
+   dagre).
 1. **Keep only the classes you use,** and update every `class` line when you add,
    rename, or delete an element (MMD-STY-01). Keep the legend's swatches in step
    with the role classes (MMD-STY-06); delete the legend if the diagram uses

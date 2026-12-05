@@ -30,12 +30,15 @@ three). No network is needed; a pinned version that is missing loads from
 jsDelivr instead, with a warning. From `mermaid/eval/`:
 
 ```bash
-python3 ../tools/lint_mermaid.py tests/*.md tests/variants/*.md
+python3 ../tools/lint_mermaid.py tests/*.md tests/variants/*.md ../templates/*.md
 mkdir -p renders
-~/.venv/bin/python ../tools/eval/evaluate.py renders tests/*.md tests/variants/*.md > renders/metrics.jsonl
+~/.venv/bin/python ../tools/eval/evaluate.py renders tests/*.md tests/variants/*.md ../templates/*.md > renders/metrics.jsonl
 ```
 
-The lint must exit 0. `evaluate.py` renders each block with local Mermaid 12.2.0
+Include the templates: they are recorded with the tests. The same run from
+`mermaid/`, with the GitHub and site runs, is in the matrix's
+[recording a new run](matrix/TEST-MATRIX.md#recording-a-new-run). The lint must
+exit 0. `evaluate.py` renders each block with local Mermaid 12.2.0
 forced to ELK and to dagre, and as written with 12.3.0 (the GitHub approximation)
 and 11.16.1 with no ELK. It writes light and dark screenshots to `renders/`. Look
 at the dark ones: the counts are heuristics.
@@ -90,12 +93,19 @@ line.
    (`ls tests/`); numbers named in `FINDINGS.md` or `matrix/results.jsonl` for
    tests that were never added do not count. A variant of an existing test gets
    a letter (`03h-...`) and goes in `tests/variants/`.
-1. Start from the template for its type in `../templates/`, and open it with one
-   line saying what it tests and which rules it exercises.
+1. Start from the template for its type in `../templates/`. Open the file with a
+   `#` title naming the subject and `(new diagram)` (a variant: the subject and
+   `(variant)`), then one line saying what it tests and which rule IDs it
+   exercises; see `tests/10-home-lab-monitoring.md`.
 1. Lint it clean, run the suite, and look at the screenshots. Read the
    harness's counts, not only the pictures: a title hit is easy to miss in a
    screenshot.
-1. Record the run, and add a `FINDINGS.md` entry for what it showed.
+1. Record the run, and add a `FINDINGS.md` entry for what it showed, at the
+   top, newest first. Head it `## YYYY-MM-DD: test NN, <subject>, added`; link
+   the test; give its crossings, edges through nodes, and edges through titles
+   per renderer in a table; say what the screenshots showed on white and dark,
+   how its meaning was checked, and what was not measured. The test 09 and 10
+   entries are examples.
 
 If the suite cannot run (no Playwright, or no browser), do
 not record anything: the matrix holds only measured runs. Lint the test, add it,
