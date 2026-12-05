@@ -48,10 +48,16 @@ scratchpad or a `mktemp -d` folder.
   version not installed there loads from jsDelivr) and, for flowchart, state, class, and ER
   diagrams, a copy forced to dagre.
 - Prints `clean`, `CHECK` (edge crossings, edges through nodes or title text, or
-  a negative size), or `FAILED` (with Mermaid's error) for each render, and
-  saves PNGs on white and on `#0d1117` to `--out`.
-- Exits 1 if any as-written render fails or has a layout problem. The dagre
-  copy is reported but never fails the run.
+  a negative size: MMD-VER-02), `LOOK` (edge labels overlapping another label
+  or a node, which no rule counts yet), or `FAILED` (with Mermaid's error) for
+  each render, and saves PNGs on white and on `#0d1117` to `--out`.
+- Under each `CHECK` or `LOOK` line, names every problem: the two edges that
+  cross, the edge and the node or title it runs through, the labels that
+  overlap. An edge is named by its end nodes and its edge ID, if it has one.
+  Labels are checked against leaf nodes only, not against the card or a
+  composite state that holds them.
+- Exits 1 if any as-written render fails or is `CHECK`. `LOOK` and the dagre
+  copy are reported but never fail the run.
 - Needs Python Playwright and a Chromium-based browser (`BROWSER`, or
   `playwright install chromium`), and `npm ci` run once in `mermaid/`. No
   network is needed for the default version.

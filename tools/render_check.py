@@ -9,17 +9,26 @@ For each block, in a headless Chromium-based browser:
   flowchart, state, class, and ER diagrams, a copy forced to dagre (the
   fallback a host without ELK draws);
 - reports parse or render errors, negative sizes, edge crossings, edges through
-  nodes, and edges through group-title text;
+  nodes, edges through group-title text, and edge labels that overlap another
+  label or a node, naming the edges, nodes, labels, and titles involved;
 - saves PNG screenshots on white and on #0d1117 (GitHub dark) to --out, for
   looking at (MMD-VER-04).
 
-Prints one line per render and a summary. Exit status: 1 if a block fails to
-render or the as-written render has a layout problem, 2 on a usage error,
-else 0. The dagre copy is reported but never fails the run.
+Prints one line per render, with one indented line per problem found, and a
+summary. Status: FAILED (an error), CHECK (a negative size, a crossing, an edge
+through a node or a title: MMD-VER-02), LOOK (label overlaps only; no rule
+counts them yet, so open the screenshot and fix or report what you see), or
+clean. Exit status: 1 if a block fails to render or the as-written render is
+CHECK, 2 on a usage error, else 0. The dagre copy is reported but never fails
+the run.
 
 Counts are heuristics: crossings within 14 px of an edge's own ends are not
 counted, and node boxes are rectangles, so look at every flagged drawing; two
-edges meeting at their shared end can still count as a crossing.
+edges meeting at their shared end can still count as a crossing. An edge is
+named by the nodes at its ends (and its edge ID, if it has one); the ends are
+found from the drawing, so a reply drawn as its own edge may name them in either
+order. Labels are checked against leaf nodes only: a label touching the border
+of a container (the card, a composite state) is not counted.
 
 Needs Python Playwright (pip install playwright) and a Chromium-based browser:
 set BROWSER to its executable, or run "playwright install chromium" once.
@@ -65,12 +74,21 @@ async (src) => {
   const toScreen = (p, pt) => { const m = p.getScreenCTM(); return { x: pt.x * m.a + pt.y * m.c + m.e, y: pt.x * m.b + pt.y * m.d + m.f }; };
   const polys = paths.map(p => { const L = p.getTotalLength(), n = Math.max(2, Math.ceil(L / 4)), pts = [];
     for (let i = 0; i <= n; i++) pts.push(toScreen(p, p.getPointAtLength(L * i / n))); return pts; });
+  // A node's name is its ID in the source where Mermaid keeps it (d123-flowchart-NAME-0 gives NAME).
+  const nodeName = g => g.getAttribute('data-id') || g.id.replace(/^d\d+-/, '').replace(/^(flowchart|state|classId|entity)-/, '').replace(/-\d+$/, '');
   const nodes = [...svg.querySelectorAll('g.node, g.statediagram-state, g.classGroup, g.er.entityBox')]
-    .map(g => ({ id: g.id, r: g.getBoundingClientRect() })).filter(n => n.r.width > 2 && n.r.height > 2);
+    .map(g => ({ id: nodeName(g), r: g.getBoundingClientRect() })).filter(n => n.r.width > 2 && n.r.height > 2);
+  // An edge's name: the nodes at its two ends, and its edge ID if the source gave one.
+  const near6 = (pt, r) => pt.x > r.left - 6 && pt.x < r.right + 6 && pt.y > r.top - 6 && pt.y < r.bottom + 6;
+  const endOf = pt => (nodes.filter(n => near6(pt, n.r)).sort((a, b) => a.r.width * a.r.height - b.r.width * b.r.height)[0] || { id: '?' }).id;
+  const edgeNames = polys.map((P, i) => { const id = paths[i].getAttribute('data-id') || paths[i].id || '', s = `${endOf(P[0])} -- ${endOf(P[P.length - 1])}`;
+    return /^(L[-_]|edge\d|id\d|$)/.test(id) ? s : `${s} (${id})`; });
+  const short = t => { t = t.replace(/\s+/g, ' ').trim(); return t.length > 40 ? t.slice(0, 39) + '…' : t; };
   // Outermost edge-label elements only (a label's inner span matches too).
   const labelEls = [...svg.querySelectorAll('g.edgeLabel, .edgeLabel')];
   const labels = labelEls.filter(e => !labelEls.some(o => o !== e && o.contains(e)))
-    .map(g => g.getBoundingClientRect()).filter(r => r.width > 2 && r.height > 2);
+    .map(g => ({ r: g.getBoundingClientRect(), t: short(g.textContent || '') })).filter(l => l.r.width > 2 && l.r.height > 2);
+  const details = { crossings: [], through: [], titleHits: [], labelOverlap: [] };
   const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) < d;
   const inter = (p1, p2, p3, p4) => { const d = (p2.x - p1.x) * (p4.y - p3.y) - (p2.y - p1.y) * (p4.x - p3.x);
     if (Math.abs(d) < 1e-9) return null; const t = ((p3.x - p1.x) * (p4.y - p3.y) - (p3.y - p1.y) * (p4.x - p3.x)) / d,
@@ -85,15 +103,17 @@ async (src) => {
       if (h && !ends.some(e => near(e, h, 14)) && !hits.some(x => near(x, h, 10))) hits.push(h);
     }
     crossings.push(...hits);
+    for (const h of hits) details.crossings.push(`${edgeNames[i]} crosses ${edgeNames[j]}`);
   }
   // Edges passing through a node that is not one of their endpoints.
   const inside = (pt, r, pad) => pt.x > r.left + pad && pt.x < r.right - pad && pt.y > r.top + pad && pt.y < r.bottom - pad;
   let through = 0;
-  for (const P of polys) {
+  polys.forEach((P, k) => {
     const endNodes = nodes.filter(n => inside(P[0], n.r, -6) || inside(P[P.length - 1], n.r, -6));
     const hit = nodes.filter(n => !endNodes.includes(n) && P.some(pt => inside(pt, n.r, 3)));
     through += hit.length;
-  }
+    for (const n of hit) details.through.push(`${edgeNames[k]} runs through node ${n.id}`);
+  });
   // Edges that run through a subgraph title (excluding the edge's own end nodes' areas).
   // A title's visible text, without padding or spaces (a padded title can sit off center).
   const textBox = (el) => {
@@ -108,23 +128,30 @@ async (src) => {
   };
   const titles = [...svg.querySelectorAll('g.cluster-label, .cluster-label')]
     .filter((e, i, a) => !a.some(o => o !== e && o.contains(e)))
-    .map(textBox).filter(Boolean);
+    .map(e => ({ r: textBox(e), t: short(e.textContent || '') })).filter(x => x.r);
   let titleHits = 0;
-  for (const P of polys) for (const r of titles) if (P.some(pt => inside(pt, r, 0))) titleHits++;
+  polys.forEach((P, k) => { for (const x of titles) if (P.some(pt => inside(pt, x.r, 0))) {
+    titleHits++; details.titleHits.push(`${edgeNames[k]} runs through title "${x.t}"`); } });
   const ov = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
   let nodeOverlap = 0, labelOverlap = 0;
   for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++)
     if (ov(nodes[i].r, nodes[j].r) && !(nodes[i].r.left <= nodes[j].r.left && nodes[i].r.right >= nodes[j].r.right && nodes[i].r.top <= nodes[j].r.top && nodes[i].r.bottom >= nodes[j].r.bottom) && !(nodes[j].r.left <= nodes[i].r.left && nodes[j].r.right >= nodes[i].r.right && nodes[j].r.top <= nodes[i].r.top && nodes[j].r.bottom >= nodes[i].r.bottom)) nodeOverlap++;
+  // Labels are checked against leaf nodes only: a box that holds another node (the card, a composite
+  // state, a concurrency region) is a container, and a label touching its border is not an overlap.
+  const holds = (o, r) => o.left <= r.left && o.right >= r.right && o.top <= r.top && o.bottom >= r.bottom;
+  const leaves = nodes.filter(n => !nodes.some(o => o !== n && holds(n.r, o.r)));
   for (let i = 0; i < labels.length; i++) {
-    for (let j = i + 1; j < labels.length; j++) if (ov(labels[i], labels[j])) labelOverlap++;
-    for (const n of nodes) if (ov(labels[i], n.r)) labelOverlap++;
+    for (let j = i + 1; j < labels.length; j++) if (ov(labels[i].r, labels[j].r)) {
+      labelOverlap++; details.labelOverlap.push(`label "${labels[i].t}" overlaps label "${labels[j].t}"`); }
+    for (const n of leaves) if (ov(labels[i].r, n.r)) {
+      labelOverlap++; details.labelOverlap.push(`label "${labels[i].t}" overlaps node ${n.id}`); }
   }
   const bend = polys.reduce((s, P) => { let k = 0; for (let i = 1; i < P.length - 1; i++) {
     const a = Math.atan2(P[i].y - P[i - 1].y, P[i].x - P[i - 1].x), b = Math.atan2(P[i + 1].y - P[i].y, P[i + 1].x - P[i].x);
     let d = Math.abs(a - b); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 0.5) k++; } return s + k; }, 0);
   const edgeLen = Math.round(polys.reduce((s, P) => s + P.slice(1).reduce((t, p, i) => t + Math.hypot(p.x - P[i].x, p.y - P[i].y), 0), 0));
   return { w: Math.round(vb.width), h: Math.round(vb.height), neg, edges: polys.length, nodes: nodes.length,
-           crossings: crossings.length, through, titleHits, nodeOverlap, labelOverlap, sharpBends: bend, edgeLen };
+           crossings: crossings.length, through, titleHits, nodeOverlap, labelOverlap, sharpBends: bend, edgeLen, details };
 }
 """
 
@@ -203,9 +230,9 @@ def main(argv=None):
                     r['status'] = 'FAILED'
                     r['error'] = ' '.join(m['error'].split())[:200]
                 else:
-                    r.update({k: m[k] for k in ('w', 'h', 'neg', 'crossings', 'through', 'titleHits')})
+                    r.update({k: m[k] for k in ('w', 'h', 'neg', 'crossings', 'through', 'titleHits', 'labelOverlap', 'details')})
                     problems = m['neg'] or m['crossings'] or m['through'] or m['titleHits']
-                    r['status'] = 'CHECK' if problems else 'clean'
+                    r['status'] = 'CHECK' if problems else 'LOOK' if m['labelOverlap'] else 'clean'
                     shots = []
                     for name, bg in (('light', '#ffffff'), ('dark', '#0d1117')):
                         pg.evaluate(f"document.body.style.background='{bg}'")
@@ -213,7 +240,7 @@ def main(argv=None):
                         pg.locator('#c').screenshot(path=str(shot))
                         shots.append(str(shot))
                     r['screenshots'] = shots
-                if lay == 'as-written' and r['status'] != 'clean':
+                if lay == 'as-written' and r['status'] in ('FAILED', 'CHECK'):
                     failed = True
                 results.append(r)
                 if a.json:
@@ -222,12 +249,18 @@ def main(argv=None):
                     print(f"{f}:{line}: {lay}: FAILED {r['error']}")
                 else:
                     detail = ', '.join(f'{r[k]} {n}' for k, n in (('neg', 'negative size'), ('crossings', 'crossings'),
-                                       ('through', 'through nodes'), ('titleHits', 'through titles')) if r[k]) or 'no layout problems'
+                                       ('through', 'through nodes'), ('titleHits', 'through titles'),
+                                       ('labelOverlap', 'label overlaps')) if r[k]) or 'no layout problems'
                     print(f"{f}:{line}: {lay}: {r['status']} {r['w']}x{r['h']}, {detail}")
+                    for k in ('crossings', 'through', 'titleHits', 'labelOverlap'):
+                        for x in r['details'][k]:
+                            print(f'    {x}')
         b.close()
-    bad = sum(r['status'] != 'clean' for r in results if r['layout'] == 'as-written')
-    print(f'{len(jobs)} block(s) rendered with Mermaid {a.version}; {bad} as-written render(s) need attention; '
-          f'screenshots in {a.out}/', file=sys.stderr)
+    bad = sum(r['status'] in ('FAILED', 'CHECK') for r in results if r['layout'] == 'as-written')
+    look = sum(r['status'] == 'LOOK' for r in results)
+    print(f'{len(jobs)} block(s) rendered with Mermaid {a.version}; {bad} as-written render(s) need attention'
+          + (f', {look} render(s) with label overlaps to look at' if look else '')
+          + f'; screenshots in {a.out}/', file=sys.stderr)
     return 1 if failed else 0
 
 

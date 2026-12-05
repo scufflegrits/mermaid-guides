@@ -12,6 +12,37 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-05: render_check.py names problems and reports label overlaps
+
+Two gaps from the B2 round: agents could not tell which edge `render_check.py`
+counted, and it did not report label overlaps, so the error-edge overlap in B2
+showed only in screenshots.
+
+- **Named problems.** Under each `CHECK` or `LOOK` line, one line per problem names the
+  two edges that cross, the edge and the node or title it runs through, or the
+  labels that overlap. An edge is named by its end nodes, found from the
+  drawing, and its edge ID if it has one.
+- **Label overlaps, status `LOOK`.** No rule counts label overlaps yet
+  (MMD-VER-02 covers crossings and edges through nodes and titles), so they get
+  their own status, which does not fail the run.
+- **Leaf nodes only**, in `render_check.py` and `evaluate.py`. The old count
+  included labels touching the card, a composite state, or a concurrency
+  region: 20 on test 03 and the state template, none of them a real overlap (see
+  the 03 note in the r2.0.0 entry below). Counting against nodes that hold no
+  other node leaves 0 on every test and template, on 12.3.0 and 11.16.1.
+
+Checked: every test, variant, and template on 12.3.0 and 11.16.1 (as written and
+dagre). The counts for crossings, edges through nodes, and title hits are
+unchanged, and the named problems match the known results in the README. The B2
+error-edge variant shows `LOOK` with 2 label overlaps on 11.16.1, as the
+screenshots did. The three recorded model runs with label overlaps (B1-p1 Haiku
+1, B2-p1 Sonnet 2 and Opus 2, all on 11.16.1) measure the same as recorded.
+`tools/tests/test_lint.py` passes.
+
+Not changed: `render-check.html` (the guide appendix's page) still counts
+crossings, edges through nodes, and titles only. Leads to: a proposal to add
+label overlaps to MMD-VER-02 at the next standard revision.
+
 ## 2026-12-05: model comparison B2-p1: a backup hub on the r2.1.0 docs
 
 Six agents (Haiku, Sonnet, Opus, two runs each) added a home-lab backup test:

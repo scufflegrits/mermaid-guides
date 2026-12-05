@@ -108,9 +108,13 @@ async (src) => {
   let nodeOverlap = 0, labelOverlap = 0;
   for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++)
     if (ov(nodes[i].r, nodes[j].r) && !(nodes[i].r.left <= nodes[j].r.left && nodes[i].r.right >= nodes[j].r.right && nodes[i].r.top <= nodes[j].r.top && nodes[i].r.bottom >= nodes[j].r.bottom) && !(nodes[j].r.left <= nodes[i].r.left && nodes[j].r.right >= nodes[i].r.right && nodes[j].r.top <= nodes[i].r.top && nodes[j].r.bottom >= nodes[i].r.bottom)) nodeOverlap++;
+  // Labels are checked against leaf nodes only: a box that holds another node (the card, a composite
+  // state, a concurrency region) is a container, and a label touching its border is not an overlap.
+  const holds = (o, r) => o.left <= r.left && o.right >= r.right && o.top <= r.top && o.bottom >= r.bottom;
+  const leaves = nodes.filter(n => !nodes.some(o => o !== n && holds(n.r, o.r)));
   for (let i = 0; i < labels.length; i++) {
     for (let j = i + 1; j < labels.length; j++) if (ov(labels[i], labels[j])) labelOverlap++;
-    for (const n of nodes) if (ov(labels[i], n.r)) labelOverlap++;
+    for (const n of leaves) if (ov(labels[i], n.r)) labelOverlap++;
   }
   const bend = polys.reduce((s, P) => { let k = 0; for (let i = 1; i < P.length - 1; i++) {
     const a = Math.atan2(P[i].y - P[i - 1].y, P[i].x - P[i - 1].x), b = Math.atan2(P[i + 1].y - P[i].y, P[i + 1].x - P[i].x);

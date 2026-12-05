@@ -42,8 +42,8 @@ exit 0. `evaluate.py` renders each block with local Mermaid 12.2.0 forced to
 ELK and to dagre, and as written with 12.3.0 (the GitHub approximation) and
 11.16.1 with no ELK. It writes light and dark screenshots to `renders/`. Look at
 both: the counts are heuristics. It also counts `labelOverlap`, edge labels
-drawn on top of each other, which the matrix and `render_check.py` do not show;
-when it is above 0, open that screenshot.
+drawn on a label or a node, which the matrix does not show; when it is above 0,
+open that screenshot. `render_check.py` names the labels (status `LOOK`).
 
 Known results, all in the matrix's Current table: on 11.16.1, 03 and the state
 template fail (a state diagram with `layout: elk` needs ELK) and 05 and the ER
