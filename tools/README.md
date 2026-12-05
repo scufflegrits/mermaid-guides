@@ -40,8 +40,9 @@ python3 mermaid/tools/render_check.py --out OUT_DIR FILE.md
 `OUT_DIR` is any scratch folder outside the repository, such as a session
 scratchpad or a `mktemp -d` folder.
 
-- Renders each block as written with Mermaid 12.3.0 from jsDelivr (GitHub's
-  version; `--version` changes it) and, for flowchart, state, class, and ER
+- Renders each block as written with Mermaid 12.3.0 from
+  `node_modules/mermaid-12.3.0` (GitHub's version; `--version` changes it, and a
+  version not installed there loads from jsDelivr) and, for flowchart, state, class, and ER
   diagrams, a copy forced to dagre.
 - Prints `clean`, `CHECK` (edge crossings, edges through nodes or title text, or
   a negative size), or `FAILED` (with Mermaid's error) for each render, and
@@ -49,7 +50,8 @@ scratchpad or a `mktemp -d` folder.
 - Exits 1 if any as-written render fails or has a layout problem. The dagre
   copy is reported but never fails the run.
 - Needs Python Playwright and a Chromium-based browser (`BROWSER`, or
-  `playwright install chromium`), and network access to `cdn.jsdelivr.net`.
+  `playwright install chromium`), and `npm ci` run once in `mermaid/`. No
+  network is needed for the default version.
 
 The counts are heuristics; look at every flagged drawing.
 
@@ -68,11 +70,34 @@ README for the commands):
 
 | Tool | Does |
 | -- | -- |
-| `eval/evaluate.py OUT FILE...` | Renders every block with local Mermaid 12.2.0 forced to ELK and to dagre, and with 12.3.0 and 11.16.1 (no ELK) from jsDelivr; layout metrics and light/dark screenshots |
+| `eval/evaluate.py OUT FILE...` | Renders every block with local Mermaid 12.2.0 forced to ELK and to dagre, and with 12.3.0 and 11.16.1 (no ELK) from their local npm aliases; layout metrics and light/dark screenshots |
 | `eval/github/run_gist.py GIST_URL OUT [SITE]` | Measures GitHub's own renders on a secret gist |
 | `eval/sites/run.py OUT [--sites viewer,drawing] FILE...` | Pastes diagrams into public online editors and measures their drawings; paste only fictitious diagrams |
 | `eval/vscode/preview.py`, `measure.py`, `svgshot.py` | Opens a real VS Code's Markdown preview under Xvfb and measures its SVGs |
 | `eval/test_render_page.py PAGE.html FILE.md` | Drives the render-check page headlessly |
+
+## Pinned Mermaid versions
+
+The render check and the harness render offline with three Mermaid copies under
+`mermaid/node_modules`, all installed by `npm ci` from `package.json`:
+
+| Copy | Stands for | Used by |
+| -- | -- | -- |
+| `mermaid` 12.2.0 (through `@mermaid-js/mermaid-cli`) | Local authoring, forced to ELK and to dagre | `evaluate.py` |
+| `mermaid-12.3.0` (npm alias) | GitHub, which reported 12.3.0 on 2026-12-04 | `render_check.py` default, `evaluate.py` |
+| `mermaid-11.16.1` (npm alias) | A Mermaid 11 host without ELK | `evaluate.py` |
+
+When an `info` block shows GitHub on a new version, install it the same way and
+point the defaults at it, for example for 12.4.0:
+
+```bash
+cd mermaid
+npm install --save-dev --save-exact "mermaid-12.4.0@npm:mermaid@12.4.0"
+```
+
+Then change `--version`'s default in `render_check.py` and the `pinned('12.3.0')`
+call in `eval/evaluate.py`, update the standard and the matrix's renderer notes,
+and record a new run. Remove an alias with `npm uninstall` once nothing uses it.
 
 ## Claude Code skill
 

@@ -4,7 +4,7 @@
 Usage:
   render_check.py [--out DIR] [--version 12.3.0] [--no-dagre] FILE [FILE ...]
 
-For each block, in a headless Chromium-based browser with Mermaid from jsDelivr:
+For each block, in a headless Chromium-based browser:
 - renders it as written (the GitHub view: Mermaid 12.3.0 by default) and, for
   flowchart, state, class, and ER diagrams, a copy forced to dagre (the
   fallback a host without ELK draws);
@@ -23,7 +23,9 @@ edges meeting at their shared end can still count as a crossing.
 
 Needs Python Playwright (pip install playwright) and a Chromium-based browser:
 set BROWSER to its executable, or run "playwright install chromium" once.
-Needs network access to cdn.jsdelivr.net.
+Mermaid loads from mermaid/node_modules/mermaid-<version> (12.3.0 is installed
+by npm ci in mermaid/), so no network is needed; any other --version loads from
+cdn.jsdelivr.net.
 """
 import argparse
 import json
@@ -181,7 +183,12 @@ def main(argv=None):
         b = p.chromium.launch(executable_path=exe, args=['--no-sandbox']) if exe else p.chromium.launch()
         pg = b.new_page(viewport={'width': 2400, 'height': 1600})
         pg.set_content('<html><body style="margin:0"><div id="c" style="display:inline-block;padding:16px"></div></body></html>')
-        pg.add_script_tag(url=f'https://cdn.jsdelivr.net/npm/mermaid@{a.version}/dist/mermaid.min.js')
+        local = Path(__file__).resolve().parent.parent / f'node_modules/mermaid-{a.version}/dist/mermaid.min.js'
+        if local.exists():
+            pg.add_script_tag(path=str(local))
+        else:
+            print(f'{local} not found; loading Mermaid {a.version} from jsDelivr', file=sys.stderr)
+            pg.add_script_tag(url=f'https://cdn.jsdelivr.net/npm/mermaid@{a.version}/dist/mermaid.min.js')
         pg.evaluate("mermaid.initialize({startOnLoad:false})")
         for f, line, src in jobs:
             variants = [('as-written', src)]

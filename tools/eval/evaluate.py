@@ -3,9 +3,12 @@ screenshot each on white and on #0d1117, and measure layout quality.
 
 Usage: python evaluate.py OUT_DIR file.md [...]
 Renderers: Mermaid 12.2.0 (local) with layout forced to elk and to dagre;
-Mermaid 12.3.0 from jsDelivr as written (approximates GitHub, Dec. 2026); and
-Mermaid 11.16.1 from jsDelivr with no ELK loader, as written (a host that falls
-back to dagre, as GitHub did in Aug. 2026).
+Mermaid 12.3.0 as written (approximates GitHub, Dec. 2026); and Mermaid 11.16.1
+with no ELK loader, as written (a host that falls back to dagre, as GitHub did
+in Aug. 2026).
+All three load from mermaid/node_modules (12.3.0 and 11.16.1 are the npm aliases
+mermaid-12.3.0 and mermaid-11.16.1 in package.json; run npm ci in mermaid/), so
+no network is needed. A version that is not installed loads from jsDelivr.
 Needs Python Playwright and a Chromium-based browser (BROWSER env var).
 """
 import json, os, re, sys
@@ -13,9 +16,19 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
-LOCAL = HERE.parent.parent / 'node_modules/mermaid/dist/mermaid.min.js'
-CDN11 = 'https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.min.js'
-CDN12 = 'https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js'
+NODE_MODULES = HERE.parent.parent / 'node_modules'
+LOCAL = NODE_MODULES / 'mermaid/dist/mermaid.min.js'
+
+
+def pinned(version):
+    """Script source for a pinned Mermaid: the local npm alias, else jsDelivr."""
+    f = NODE_MODULES / f'mermaid-{version}/dist/mermaid.min.js'
+    if f.exists():
+        return {'path': str(f)}
+    print(f'evaluate.py: {f} not found (run npm ci in mermaid/); loading Mermaid {version} from jsDelivr',
+          file=sys.stderr)
+    return {'url': f'https://cdn.jsdelivr.net/npm/mermaid@{version}/dist/mermaid.min.js'}
+
 BROWSER = os.environ.get('BROWSER', '/opt/brave.com/brave/brave')
 
 def with_layout(src, lay):
@@ -115,8 +128,8 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=BROWSER, args=['--no-sandbox'])
         for rname, script, layouts in (('m12', {'path': str(LOCAL)}, ('elk', 'dagre')),
-                                       ('m12-github', {'url': CDN12}, ('as-written',)),
-                                       ('m11-noelk', {'url': CDN11}, ('as-written',))):
+                                       ('m12-github', pinned('12.3.0'), ('as-written',)),
+                                       ('m11-noelk', pinned('11.16.1'), ('as-written',))):
             pg = b.new_page(viewport={'width': 2400, 'height': 1600})
             pg.set_content('<html><body style="margin:0"><div id="c" style="display:inline-block;padding:16px"></div></body></html>')
             pg.add_script_tag(**script)

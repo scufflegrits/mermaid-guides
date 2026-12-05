@@ -23,8 +23,11 @@ tagged with the revision they ran against.
 ## Run the suite
 
 Python Playwright, a Chromium-based browser (`BROWSER`, default
-`/opt/brave.com/brave/brave`), the local `../node_modules` Mermaid, and network
-access to jsDelivr are needed. From `mermaid/eval/`:
+`/opt/brave.com/brave/brave`), and the local Mermaid copies in `../node_modules`
+are needed: 12.2.0, plus 12.3.0 and 11.16.1 installed as the npm aliases
+`mermaid-12.3.0` and `mermaid-11.16.1` (`npm ci` in `mermaid/` installs all
+three). No network is needed; a pinned version that is missing loads from
+jsDelivr instead, with a warning. From `mermaid/eval/`:
 
 ```bash
 python3 ../tools/lint_mermaid.py tests/*.md tests/variants/*.md
@@ -92,7 +95,7 @@ line.
    screenshot.
 1. Record the run, and add a `FINDINGS.md` entry for what it showed.
 
-If the suite cannot run (no network access to jsDelivr, or no Playwright), do
+If the suite cannot run (no Playwright, or no browser), do
 not record anything: the matrix holds only measured runs. Lint the test, add it,
 and say in your report and in the `FINDINGS.md` entry that it is not yet
 measured; the next full run records it.

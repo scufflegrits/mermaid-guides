@@ -18,6 +18,7 @@ which runs this workflow.
 | -- | -- |
 | [Rationale guide r1.1.4](mermaid-best-practices-r1.1.4.md) | Why each rule is what it is: the measurements, failure stories, and host findings behind the standard |
 | [Installation and setup](mermaid-install-r1.0.1.md) | Node.js, Mermaid CLI, Puppeteer browser, fonts, verification, and troubleshooting |
+| [Toolchain setup](mermaid-toolchain-setup-r1.0.0.md) | Python (venv or uv) with mdformat and Playwright, a browser, Node.js and `npm ci` for the lint, render, and evaluation tools, on Debian 13 and Windows 11 PowerShell |
 | [Authoring and export reference](mermaid-reference.md) | Syntax, infrastructure examples, layout, styling, export options, and official reference links |
 | [Engineering examples](mermaid-engineering-examples.md) | A gallery of diagram types; the examples predate the standard |
 | [Text diagram tools](diagrams-reference.md) | Graph-Easy and PlantUML examples, compared with Mermaid image output |
