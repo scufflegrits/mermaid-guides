@@ -12,6 +12,58 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-04: model comparison, prompt B1-p2 (a checklist) on r2.0.0
+
+The same six runs as the next entry, on the same docs commit (`c78319a`), with
+one change: prompt [models/prompts/B1-p2.md](models/prompts/B1-p2.md) adds a
+checklist the agent copies into its report and ticks only for what it verified,
+saying how. The checklist states the answer key as requirements, names the
+prompt as the source of truth for meaning, and lists the checks to pass. The
+question was whether the first round's meaning errors came from the models or
+from the instructions.
+
+| Model | Time (two runs) | Meaning (key items missed) | Unearned ticks | dagre or Mermaid 11 |
+| -- | -- | -- | -- | -- |
+| Haiku | 3:54, 3:10 | None, None | 0, 0 | Edges through nodes in both |
+| Sonnet | 2:17, 2:28 | None, None | 1, 1 | Crossings or edges through nodes in both |
+| Opus | 3:35, 2:43 | None, None | 0, 0 | Clean in both |
+
+**Every meaning error went away.** With B1-p1, five of six runs missed at least
+one key item (Haiku's legend and bypassed resolver, Sonnet's root-to-TLD chain).
+With B1-p2, none did. So those errors came from the instructions: the prompt
+left the requirements unstated, and the documentation gave the agents nothing
+to check meaning against (MMD-VER-05 names code, configuration, or a system,
+none of which a new diagram has). What stays a model difference is what each
+model supplies when the request is silent.
+
+**The checklist cost time, mostly for Sonnet.** Both Sonnet runs took about a
+minute longer than with B1-p1. Haiku and Opus each took about a minute longer in
+one run and about the same in the other. Sonnet was still the fastest.
+
+**Ticks were mostly honest.** Both Haiku runs left "the render check passes,
+and every problem it reported was fixed" unticked, because the dagre copy still
+had edges through nodes. Both Sonnet runs ticked it with the same problem
+unfixed (each explained that the standard does not judge dagre). The Opus runs
+had nothing unfixed. No run ticked a content item its diagram does not show.
+
+**The dagre result now depends on outcome nodes, not on the model.** Every run
+drew the correct shape, one resolver with an exchange to each public server.
+The four that also drew the blocked reply or SERVFAIL as nodes in the home-lab
+group put edges through nodes under dagre. Both Opus runs carried those outcomes
+on edges instead, leaving three nodes in the group, and were clean on all four
+renderers. That is the fix test 09 needed before a dagre rule for flowcharts can
+be written.
+
+**Documentation gaps, checked:** the dagre gap again (five runs; the skill's
+"fix CHECK on the as-written render" leaves a dagre CHECK unclear); no format
+for a findings entry, and no description of a test's `#` title; the flowchart
+template has no class for an outcome such as a failure; and the matrix's
+"Recording a new run" command includes `templates/*.md` while the README's does
+not, so a README run never re-measures the templates.
+
+**Limits:** two runs per model, started in parallel; one reviewer's reading of
+the key and of each tick.
+
 ## 2026-12-04: model comparison, prompt B1-p1 on r2.0.0
 
 The first runs in the matrix's "Model runs" table: Haiku 5.5, Sonnet 5.5, and

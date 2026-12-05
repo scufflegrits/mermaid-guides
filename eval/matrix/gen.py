@@ -49,10 +49,11 @@ def model_runs():
     out = ['', '### Model runs', '',
            'One agent per row, given a frozen prompt from `../models/prompts/` and the repository at `Docs`. '
            'Time, steps, and screenshots come from the agent\'s transcript; the layout cells are re-measured. '
-           'Meaning lists the answer-key items missed (`../models/keys/`).', '',
+           'Meaning lists the answer-key items missed (`../models/keys/`). '
+           'Unearned ticks counts checklist items an agent ticked that its transcript or diagram does not bear out (— where the prompt has no checklist).', '',
            '| Prompt | Docs | Model | Run | Time | Tokens in / out | Steps missed | Screenshots (light / dark) | Fixed after render | '
-           + ' | '.join(n for _, n in MODEL_COLS) + ' | Meaning | Doc gaps (confirmed / reported) |',
-           '| -- | -- | -- | -: | -: | -: | -- | -- | -- | ' + ' | '.join('--' for _ in MODEL_COLS) + ' | -- | -- |']
+           + ' | '.join(n for _, n in MODEL_COLS) + ' | Meaning | Unearned ticks | Doc gaps (confirmed / reported) |',
+           '| -- | -- | -- | -: | -: | -: | -- | -- | -- | ' + ' | '.join('--' for _ in MODEL_COLS) + ' | -- | -: | -- |']
     order = {'haiku': 0, 'sonnet': 1, 'opus': 2, 'fable': 3}
     for r in sorted(rows, key=lambda r: (r['prompt'], r['docs_commit'], order.get(r['model'], 9), r['run'])):
         missed = [n for k, n in STEP_NAMES if not r['steps'].get(k)] + ([] if r.get('findings_entry') else ['findings'])
@@ -65,7 +66,7 @@ def model_runs():
                    f"{r['tokens_in'] // 1000}k / {r['tokens_out'] // 1000}k | {', '.join(missed) or 'none'} | "
                    f"{r['screens']['light']} / {r['screens']['dark']} | {'yes' if r.get('fixed_after_render') else 'no'} | "
                    + ' | '.join(cell(render.get(k)) if r.get('test') else '— no test' for k, _ in MODEL_COLS)
-                   + f" | {', '.join(r['meaning']) or '✅'} | {gaps} |")
+                   + f" | {', '.join(r['meaning']) or '✅'} | {'—' if r.get('false_ticks') is None else r['false_ticks']} | {gaps} |")
     return out
 
 def main():

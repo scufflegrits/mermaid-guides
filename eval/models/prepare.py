@@ -1,8 +1,8 @@
 """Prepare one model run: a clean copy of the repository and the exact prompt.
 
-Usage: python prepare.py PROMPT_ID RUN_DIR      (for example B1-p1)
+Usage: python prepare.py PROMPT_ID RUN_DIR [COMMIT]   (for example B1-p1)
 
-Creates RUN_DIR/work, a snapshot of the repository's committed HEAD as a fresh
+Creates RUN_DIR/work, a snapshot of COMMIT (default HEAD) as a fresh
 git repository with one commit and no remote, without mermaid/eval/models/ and
 matrix/model-runs.jsonl, so the agent cannot read the answer key or earlier
 runs. Links mermaid/node_modules to this checkout's, creates RUN_DIR/tmp, and
@@ -34,9 +34,10 @@ def sha(text):
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     prompt_id, run_dir = sys.argv[1], Path(sys.argv[2]).resolve()
+    rev = sys.argv[3] if len(sys.argv) == 4 else 'HEAD'
     tpl = template(prompt_id)
     h = sha(tpl)
     if RUNS.exists():
@@ -49,9 +50,9 @@ def main():
     work, tmp = run_dir / 'work', run_dir / 'tmp'
     work.mkdir(parents=True)
     tmp.mkdir()
-    commit = subprocess.run(['git', '-C', str(REPO), 'rev-parse', '--short', 'HEAD'],
+    commit = subprocess.run(['git', '-C', str(REPO), 'rev-parse', '--short', rev],
                             capture_output=True, text=True, check=True).stdout.strip()
-    arch = subprocess.run(['git', '-C', str(REPO), 'archive', 'HEAD'], capture_output=True, check=True).stdout
+    arch = subprocess.run(['git', '-C', str(REPO), 'archive', rev], capture_output=True, check=True).stdout
     subprocess.run(['tar', '-x', '-C', str(work)], input=arch, check=True)
     shutil.rmtree(work / 'mermaid/eval/models', ignore_errors=True)
     (work / 'mermaid/eval/matrix/model-runs.jsonl').unlink(missing_ok=True)

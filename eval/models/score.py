@@ -2,7 +2,7 @@
 
 Usage: python score.py RUN_DIR --model haiku --run 1 --transcript AGENT.jsonl
          [--meaning K7,...] [--gaps-reported N] [--gaps-confirmed N]
-         [--notes TEXT] [--dry-run]
+         [--false-ticks N] [--notes TEXT] [--dry-run]
 
 Measured, not taken from the agent's report:
 - time, tokens, and tool calls, from the agent's transcript (Claude Code keeps
@@ -16,7 +16,9 @@ Measured, not taken from the agent's report:
   checkout's linter and harness (Mermaid 12.3.0 as written, 12.2.0 ELK and
   dagre, 11.16.1 without ELK).
 Judged by a reviewer and passed as options: answer-key items missed (--meaning,
-see keys/), documentation gaps reported and confirmed.
+see keys/), documentation gaps reported and confirmed, and, for a prompt with a
+checklist, how many items the agent ticked that its transcript or diagram does
+not bear out (--false-ticks).
 Use --dry-run first to see the measured part and the test's path.
 """
 import argparse, datetime, json, re, subprocess, sys
@@ -87,14 +89,17 @@ def runs(script, c):
 
 
 def bash_edit(c, name):
-    """A shell command that names the test and rewrites a file: sed or perl in
-    place, a redirect or cp onto it, or a script that writes a file and names no
+    """A shell command that names the test and rewrites a file: a redirect or cp
+    onto it, or sed or perl in place or a script that writes a file, naming no
     other document. A heuristic: check the transcript when it matters."""
     ref = r'\S*tests/(?:variants/)?' + re.escape(name[:2])
     if not re.search(ref, c):
         return False
-    if re.search(r'(?:sed|perl) -i|>\s*' + ref + r'|\bcp\s+\S+\s+' + ref, c):
+    if re.search(r'>\s*' + ref + r'|\bcp\s+\S+\s+' + ref, c):
         return True
+    for seg in re.split(r'&&|\|\||[;|\n]', c):
+        if re.search(r'\b(?:sed|perl)\s+(-\S+\s+)*-i', seg) and (re.search(ref, seg) or re.search(r'"?\$\{?F\b', seg)):
+            return True
     return bool(re.search(r'\.write\(|write_text|open\([^)]*[\'"]w', c)) and not re.search(
         r'FINDINGS\.md|TEST-MATRIX\.md|results\.jsonl|README\.md', c)
 
@@ -108,6 +113,7 @@ def main():
     ap.add_argument('--meaning', default='')
     ap.add_argument('--gaps-reported', type=int)
     ap.add_argument('--gaps-confirmed', type=int)
+    ap.add_argument('--false-ticks', type=int)
     ap.add_argument('--notes', default='')
     ap.add_argument('--date', default=datetime.date.today().isoformat())
     ap.add_argument('--dry-run', action='store_true')
@@ -139,7 +145,7 @@ def main():
     if test:
         rec['lint'], rec['render'] = measure(test, run_dir / 'score-renders')
     rec.update({'meaning': [x for x in a.meaning.split(',') if x], 'gaps_reported': a.gaps_reported,
-                'gaps_confirmed': a.gaps_confirmed, 'notes': a.notes})
+                'gaps_confirmed': a.gaps_confirmed, 'false_ticks': a.false_ticks, 'notes': a.notes})
     print(json.dumps(rec, indent=1))
     if not a.dry_run:
         with RUNS.open('a', encoding='utf-8', newline='\n') as f:

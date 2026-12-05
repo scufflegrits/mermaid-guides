@@ -123,16 +123,22 @@ Real GitHub where it was measured; ≈ marks the jsDelivr approximation.
 
 ### Model runs
 
-One agent per row, given a frozen prompt from `../models/prompts/` and the repository at `Docs`. Time, steps, and screenshots come from the agent's transcript; the layout cells are re-measured. Meaning lists the answer-key items missed (`../models/keys/`).
+One agent per row, given a frozen prompt from `../models/prompts/` and the repository at `Docs`. Time, steps, and screenshots come from the agent's transcript; the layout cells are re-measured. Meaning lists the answer-key items missed (`../models/keys/`). Unearned ticks counts checklist items an agent ticked that its transcript or diagram does not bear out (— where the prompt has no checklist).
 
-| Prompt | Docs | Model | Run | Time | Tokens in / out | Steps missed | Screenshots (light / dark) | Fixed after render | GitHub approx. | ELK | dagre | Mermaid 11, no ELK | Meaning | Doc gaps (confirmed / reported) |
-| -- | -- | -- | -: | -: | -: | -- | -- | -- | -- | -- | -- | -- | -- | -- |
-| B1-p1 | `c78319a` (r2.0.0) | haiku | 1 | 2:42 | 2149k / 29k | none | 1 / 2 | yes | ✅ | ✅ | ⚠️ 2 thru node | ✅ | K7 | 3 / 4 |
-| B1-p1 | `c78319a` (r2.0.0) | haiku | 2 | 3:18 | 2476k / 32k | none | 2 / 1 | yes | ✅ | ✅ | ⚠️ 2 cross, 2 thru node | ⚠️ 2 cross, 2 thru node | K4, K5, K7 | 2 / 4 |
-| B1-p1 | `c78319a` (r2.0.0) | sonnet | 1 | 1:28 | 509k / 6k | render check | 1 / 1 | yes | ✅ | ✅ | ✅ | ✅ | K3, K5 | 2 / 3 |
-| B1-p1 | `c78319a` (r2.0.0) | sonnet | 2 | 1:27 | 790k / 8k | none | 1 / 2 | no | ✅ | ✅ | ✅ | ✅ | K3 | 4 / 6 |
-| B1-p1 | `c78319a` (r2.0.0) | opus | 1 | 2:35 | 1361k / 14k | none | 1 / 3 | yes | ✅ | ✅ | ⚠️ 2 thru node | ⚠️ 1 thru node | ✅ | 4 / 6 |
-| B1-p1 | `c78319a` (r2.0.0) | opus | 2 | 2:40 | 1465k / 15k | none | 1 / 3 | yes | ✅ | ✅ | ⚠️ 1 thru node | ✅ | ✅ | 6 / 7 |
+| Prompt | Docs | Model | Run | Time | Tokens in / out | Steps missed | Screenshots (light / dark) | Fixed after render | GitHub approx. | ELK | dagre | Mermaid 11, no ELK | Meaning | Unearned ticks | Doc gaps (confirmed / reported) |
+| -- | -- | -- | -: | -: | -: | -- | -- | -- | -- | -- | -- | -- | -- | -: | -- |
+| B1-p1 | `c78319a` (r2.0.0) | haiku | 1 | 2:42 | 2149k / 29k | none | 1 / 2 | yes | ✅ | ✅ | ⚠️ 2 thru node | ✅ | K7 | — | 3 / 4 |
+| B1-p1 | `c78319a` (r2.0.0) | haiku | 2 | 3:18 | 2476k / 32k | none | 2 / 1 | yes | ✅ | ✅ | ⚠️ 2 cross, 2 thru node | ⚠️ 2 cross, 2 thru node | K4, K5, K7 | — | 2 / 4 |
+| B1-p1 | `c78319a` (r2.0.0) | sonnet | 1 | 1:28 | 509k / 6k | render check | 1 / 1 | yes | ✅ | ✅ | ✅ | ✅ | K3, K5 | — | 2 / 3 |
+| B1-p1 | `c78319a` (r2.0.0) | sonnet | 2 | 1:27 | 790k / 8k | none | 1 / 2 | no | ✅ | ✅ | ✅ | ✅ | K3 | — | 4 / 6 |
+| B1-p1 | `c78319a` (r2.0.0) | opus | 1 | 2:35 | 1361k / 14k | none | 1 / 3 | yes | ✅ | ✅ | ⚠️ 2 thru node | ⚠️ 1 thru node | ✅ | — | 4 / 6 |
+| B1-p1 | `c78319a` (r2.0.0) | opus | 2 | 2:40 | 1465k / 15k | none | 1 / 3 | yes | ✅ | ✅ | ⚠️ 1 thru node | ✅ | ✅ | — | 6 / 7 |
+| B1-p2 | `c78319a` (r2.0.0) | haiku | 1 | 3:54 | 2930k / 44k | none | 4 / 2 | yes | ✅ | ✅ | ⚠️ 2 thru node | ⚠️ 1 thru node | ✅ | 0 | 2 / 4 |
+| B1-p2 | `c78319a` (r2.0.0) | haiku | 2 | 3:10 | 1490k / 38k | none | 1 / 3 | no | ✅ | ✅ | ⚠️ 2 thru node | ⚠️ 1 thru node | ✅ | 0 | 2 / 4 |
+| B1-p2 | `c78319a` (r2.0.0) | sonnet | 1 | 2:17 | 1152k / 15k | none | 1 / 2 | yes | ✅ | ✅ | ⚠️ 2 cross, 1 thru node | ⚠️ 2 cross | ✅ | 1 | 2 / 5 |
+| B1-p2 | `c78319a` (r2.0.0) | sonnet | 2 | 2:28 | 1377k / 15k | none | 1 / 3 | yes | ✅ | ✅ | ⚠️ 2 thru node | ⚠️ 1 thru node | ✅ | 1 | 2 / 3 |
+| B1-p2 | `c78319a` (r2.0.0) | opus | 1 | 3:35 | 1782k / 21k | none | 1 / 3 | yes | ✅ | ✅ | ✅ | ✅ | ✅ | 0 | 3 / 5 |
+| B1-p2 | `c78319a` (r2.0.0) | opus | 2 | 2:43 | 1232k / 16k | none | 1 / 3 | no | ✅ | ✅ | ✅ | ✅ | ✅ | 0 | 3 / 4 |
 
 <!-- END MATRIX -->
 

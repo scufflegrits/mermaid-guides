@@ -117,15 +117,18 @@ and by which models; the runs are in the matrix's "Model runs" table.
 
 A change to the documentation the agents read shows as a new `Docs` commit in
 the table; a change to the prompt, as a new prompt version. Compare runs only
-within one prompt version and one docs commit. From `mermaid/eval/`:
+within one prompt version and one docs commit. To compare prompts, pin the docs: give
+`prepare.py` the earlier runs' commit. From `mermaid/eval/`:
 
 ```bash
-python3 models/prepare.py B1-p1 RUN_DIR      # then give RUN_DIR/prompt.txt to the agent
+python3 models/prepare.py B1-p1 RUN_DIR [COMMIT]   # then give RUN_DIR/prompt.txt to the agent
 ~/.venv/bin/python models/score.py RUN_DIR --model haiku --run 1 --transcript AGENT.jsonl --dry-run
 ```
 
 Read the agent's diagram against the key and its report against the
 documentation, then run `score.py` again without `--dry-run`, with `--meaning`
-(missed key items), `--gaps-reported`, and `--gaps-confirmed`, and regenerate
+(missed key items), `--gaps-reported`, `--gaps-confirmed`, and, for a prompt
+with a checklist, `--false-ticks` (items ticked that the transcript or diagram
+does not bear out), and regenerate
 the matrix. The agent's transcript is the subagent's `.jsonl` under the Claude
 Code session's `subagents/` folder.
