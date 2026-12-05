@@ -59,6 +59,7 @@ the last diagram that rendered after an error. See
 | 06 backup class | — | — | ✅ | ✅ | ✅ | ✅ |
 | 07 proxmox backup | — | — | ✅ | ✅ | ✅ | ✅ |
 | 08 incident triage | — | — | ✅ | ✅ | ✅ | ✅ |
+| 09 home lab dns resolution | — | — | ✅ | ✅ | ✅ | ✅ |
 | Template: flowchart | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Template: state | ✅ | ✅ | ✅ | ⚠️ 2 cross | ✅ | ❌ error |
 | Template: class | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -80,6 +81,7 @@ Real GitHub where it was measured; ≈ marks the jsDelivr approximation.
 | 06 backup class | ≈ ✅ | ✅ | ✅ | ≈ ✅ |
 | 07 proxmox backup | — | ⚠️ 1 thru node | ✅ | ≈ ✅ |
 | 08 incident triage | — | ✅ | ✅ | ≈ ✅ |
+| 09 home lab dns resolution | — | — | — | ≈ ✅ |
 | Guide block 1 | ≈ ✅ | ✅ | ✅ | — |
 | Guide block 2 | ≈ ✅ | ✅ | ✅ | — |
 | Guide block 3 | ≈ ❌ error | ✅ | ✅ | — |
@@ -116,10 +118,10 @@ Real GitHub where it was measured; ≈ marks the jsDelivr approximation.
 | r1.1.4 | Mermaid 11, no ELK | 11.16.1 | 2026-12-04 | 14 |
 | r2.0.0 | GitHub (gist) | 12.3.0 | 2026-12-04 | 5 |
 | r2.0.0 | VS Code preview | 12.2.0 | 2026-12-04 | 5 |
-| r2.0.0 | GitHub approx. | 12.3.0 | 2026-12-04 | 13 |
-| r2.0.0 | Local dagre | 12.2.0 | 2026-12-04 | 13 |
-| r2.0.0 | Local ELK | 12.2.0 | 2026-12-04 | 13 |
-| r2.0.0 | Mermaid 11, no ELK | 11.16.1 | 2026-12-04 | 13 |
+| r2.0.0 | GitHub approx. | 12.3.0 | 2026-12-04 | 14 |
+| r2.0.0 | Local dagre | 12.2.0 | 2026-12-04 | 14 |
+| r2.0.0 | Local ELK | 12.2.0 | 2026-12-04 | 14 |
+| r2.0.0 | Mermaid 11, no ELK | 11.16.1 | 2026-12-04 | 14 |
 
 ### Model runs
 

@@ -12,6 +12,34 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-04: test 09, home-lab DNS resolution, added
+
+[tests/09-home-lab-dns-resolution.md](tests/09-home-lab-dns-resolution.md) is
+the diagram Opus drew in the B1-p2 model comparison (run 2), with a new opening
+line. It is the first test of a hub, one recursive resolver with a two-way
+exchange to each of three public servers, under the dagre fallback.
+
+| Renderer | Crossings | Through nodes | Through titles |
+| -- | -: | -: | -: |
+| 12.3.0 as written | 0 | 0 | 0 |
+| 12.2.0, ELK | 0 | 0 | 0 |
+| 12.2.0, dagre | 0 | 0 | 0 |
+| 11.16.1 without ELK | 0 | 0 | 0 |
+
+The render check was clean as written and in its dagre copy. The light and dark
+screenshots show every node on the white card and in its group. Under dagre and
+Mermaid 11 the legend moves below the diagram, leaving empty card space; under
+ELK the public servers read authoritative, root, TLD from left to right, so the
+step numbers carry the order. Meaning checked against
+[models/keys/B1.md](models/keys/B1.md): every item met.
+
+**What it shows for a dagre rule:** the hub itself is not the problem. In the
+model comparison, the same hub with the blocked reply or SERVFAIL drawn as nodes
+put edges through nodes under dagre in all eight runs that drew one; drawn as
+edges, as here, it was clean on all four renderers. One diagram is not yet a
+rule: a second hub test, of another subject, should show the same before the
+standard says so. Real GitHub and the VS Code preview were not measured.
+
 ## 2026-12-04: model comparison, prompt B1-p2 (a checklist) on r2.0.0
 
 The same six runs as the next entry, on the same docs commit (`c78319a`), with
