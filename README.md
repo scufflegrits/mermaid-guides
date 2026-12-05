@@ -8,7 +8,7 @@ which runs this workflow.
 
 | Document | Purpose |
 | -- | -- |
-| [Diagram standard r2.0.0](mermaid-standard-r2.0.0.md) | The rules new diagrams are generated from, each with an ID, a level, a check, and a link to its rationale; written for AI agents |
+| [Diagram standard r2.1.0](mermaid-standard-r2.1.0.md) | The rules new diagrams are generated from, each with an ID, a level, a check, and a link to its rationale; written for AI agents |
 | [Templates](templates/) | One tested starting block per diagram type: [flowchart](templates/flowchart.md), [state](templates/state.md), [class](templates/class.md), [ER](templates/er.md), [sequence](templates/sequence.md) |
 | [Tools](tools/README.md) | `lint_mermaid.py` checks source against the standard by rule ID; `render_check.py` renders and measures each block and saves light and dark screenshots; `render-check.html` does the same in any browser; `eval/` holds the evaluation harness |
 
@@ -16,7 +16,7 @@ which runs this workflow.
 
 | Document | Purpose |
 | -- | -- |
-| [Rationale guide r1.1.4](mermaid-best-practices-r1.1.4.md) | Why each rule is what it is: the measurements, failure stories, and host findings behind the standard |
+| [Rationale guide r1.1.5](mermaid-best-practices-r1.1.5.md) | Why each rule is what it is: the measurements, failure stories, and host findings behind the standard |
 | [Installation and setup](mermaid-install-r1.0.1.md) | Node.js, Mermaid CLI, Puppeteer browser, fonts, verification, and troubleshooting |
 | [Toolchain setup](mermaid-toolchain-setup-r1.0.1.md) | Python (venv or uv) with mdformat and Playwright, a browser, Node.js and `npm ci` for the lint, render, and evaluation tools, on Debian 13 and Windows 11 PowerShell |
 | [Authoring and export reference](mermaid-reference.md) | Syntax, infrastructure examples, layout, styling, export options, and official reference links |
@@ -37,7 +37,7 @@ it only under the conditions in
 
 | Document | Purpose |
 | -- | -- |
-| [Evaluation findings](eval/FINDINGS.md) | Every evaluation, newest first: the r2.0.0 templates and white cards, ELK as the default (r1.1.4), real GitHub and the title fixes (r1.1.3), ELK against dagre (r1.1.2) |
+| [Evaluation findings](eval/FINDINGS.md) | Every evaluation, newest first: hubs under the dagre fallback (r2.1.0), model comparisons, the r2.0.0 templates and white cards, ELK as the default (r1.1.4), real GitHub and the title fixes (r1.1.3), ELK against dagre (r1.1.2) |
 | [Render test matrix](eval/matrix/TEST-MATRIX.md) | Each test diagram's result per renderer and per revision, generated from recorded runs |
 
 The tests themselves, and how to run and record them, are in

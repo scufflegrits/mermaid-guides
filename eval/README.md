@@ -1,6 +1,6 @@
 # Mermaid evaluation suite
 
-The evidence behind the [Mermaid standard](../mermaid-standard-r2.0.0.md): test
+The evidence behind the [Mermaid standard](../mermaid-standard-r2.1.0.md): test
 diagrams kept current with the standard, what each evaluation found, and how each
 test renders per host and revision.
 
@@ -75,7 +75,7 @@ measures their drawings. Paste only fictitious test diagrams.
 From `mermaid/`, with the standard's revision:
 
 ```bash
-~/.venv/bin/python eval/matrix/record.py --rev r2.0.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
+~/.venv/bin/python eval/matrix/record.py --rev r2.1.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
 ~/.venv/bin/python eval/matrix/gen.py && ~/.venv/bin/mdformat eval/matrix/TEST-MATRIX.md
 ```
 

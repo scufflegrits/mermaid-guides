@@ -12,6 +12,63 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-04: r2.1.0 and r1.1.5: MMD-LAYOUT-12 for hubs under dagre
+
+From the next entry's evidence. The rationale guide (r1.1.5) adds the section
+"Hubs under dagre: outcomes on edges", and the standard (r2.1.0) adds
+**MMD-LAYOUT-12** (SHOULD, check: render): when one node exchanges with three or
+more nodes in another group, draw the replies and failures that end a path as
+edges, not nodes, so the render check's dagre copy has no edges through nodes.
+MMD-VER-02 now says the dagre copy is judged by MMD-LAYOUT-12. The flowchart
+template's checks, the skill's render step, and the root `CLAUDE.md` name the
+rule. The r1.1.4 guide and r2.0.0 standard are in `mermaid/99_Archive/`.
+
+Earlier entries keep the revision they tested. Runs recorded from here on use
+`--rev r2.1.0`; the tests did not change, so the r2.0.0 numbers stand for them.
+
+## 2026-12-04: hubs under the dagre fallback: outcomes as edges, not nodes
+
+Settles whether a flowchart that is clean under ELK can be kept clean under the
+dagre fallback (the gap three agent tests reported). Two matched pairs, each
+differing only in how the failure path is drawn:
+
+- [tests/10-home-lab-monitoring.md](tests/10-home-lab-monitoring.md), new: a
+  second hub of another subject. Prometheus has a two-way exchange with each of
+  three scraped hosts; the failure path (a scrape timeout, then Grafana's alert)
+  is drawn as edges.
+- [tests/variants/09b-dns-outcome-nodes.md](tests/variants/09b-dns-outcome-nodes.md)
+  and
+  [tests/variants/10b-monitoring-outcome-nodes.md](tests/variants/10b-monitoring-outcome-nodes.md):
+  09 and 10 with the failure path drawn as outcome nodes in the hub's group.
+
+| Diagram | Failure path | 12.3.0 as written | 12.2.0 ELK | 12.2.0 dagre | 11.16.1 without ELK |
+| -- | -- | -- | -- | -- | -- |
+| 09 DNS | Edges | Clean | Clean | Clean | Clean |
+| 09b DNS | Nodes | Clean | Clean | 1 crossing, 2 through nodes | 1 crossing |
+| 10 monitoring | Edges | Clean | Clean | Clean | Clean |
+| 10b monitoring | Nodes | Clean | Clean | 1 crossing, 2 through nodes | 1 crossing, 1 through a node |
+
+**Why:** the dagre screenshots show the mechanism. Dagre ranks the outcome
+nodes between the hub and the group it talks to, so it places that group beside
+the hub's group instead of below it, in a row. The hub's edges then run
+sideways, and each one to a farther node passes through the nearer ones. With
+the outcomes on edges, the group sits below the hub and every edge drops
+straight to its node. ELK places both forms cleanly.
+
+**With the model comparison:** every hub drawn with outcome nodes, ten in all
+(the eight agent diagrams and 09b and 10b), had edges through nodes under
+dagre. Every hub drawn with outcomes on edges, three in all (both Opus B1-p2
+runs, one of them now test 09, and test 10), was clean on all four renderers.
+
+**Not measured:** real GitHub, the VS Code preview, and the SharePoint web
+parts (Mermaid 11.12 and 11.15 without ELK); the 11.16.1 run stands in for them.
+The ELK screenshot of 10 and the dagre screenshots of 09b and 10b were looked at
+on white and on the dark page.
+
+**Leads to:** a rule for flowcharts in the next standard revision. A hub's
+outcomes go on edges, and the render check's dagre copy is expected to show no
+edges through nodes.
+
 ## 2026-12-04: test 09, home-lab DNS resolution, added
 
 [tests/09-home-lab-dns-resolution.md](tests/09-home-lab-dns-resolution.md) is

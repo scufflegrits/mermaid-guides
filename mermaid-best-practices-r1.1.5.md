@@ -451,7 +451,9 @@ bracket's conversion changed nothing in its render.
 **Recommendation:** set `layout: elk` by default, and author and check the
 diagram under ELK. Also render a dagre copy and make sure it still reads: a host
 running Mermaid 11 without an ELK loader, or a build without ELK, draws a
-flowchart, class, or ER diagram with dagre without a warning. **A state diagram
+flowchart, class, or ER diagram with dagre without a warning. The usual way a
+flowchart breaks there is a hub whose replies and failures are drawn as nodes;
+see [hubs under dagre](#hubs-under-dagre-outcomes-on-edges). **A state diagram
 is the exception: on such a host, `layout: elk` fails to render at all** (see
 [state diagrams](#state-diagrams)). Use `layout: dagre` instead when dagre
 draws a diagram better after rendering both, or when the diagram depends on a
@@ -815,6 +817,50 @@ config:
   layout: dagre
 ---
 ```
+
+### Hubs under dagre: outcomes on edges
+
+A hub is one node that exchanges with three or more nodes in another group: a
+recursive resolver and the public DNS servers, Prometheus and the hosts it
+scrapes, a backup server and its clients. Under ELK a hub draws cleanly however
+its outcomes are drawn. Under dagre, which hosts without ELK use (Mermaid 11
+without the ELK loader, such as the open-source SharePoint Mermaid web parts, which
+load Mermaid 11.12 and 11.15 or later without ELK), it depends on one choice: whether the replies and failures that
+end a path are nodes or edges.
+
+Two matched pairs, each differing only in that choice (`mermaid/eval/`, tests
+09 and 10, variants 09b and 10b, December 4, 2026):
+
+| Diagram | Outcomes drawn as | 12.3.0 as written | 12.2.0 ELK | 12.2.0 dagre | 11.16.1 without ELK |
+| -- | -- | -- | -- | -- | -- |
+| DNS resolution | Edges | Clean | Clean | Clean | Clean |
+| DNS resolution | Nodes | Clean | Clean | 1 crossing, 2 edges through nodes | 1 crossing |
+| Monitoring | Edges | Clean | Clean | Clean | Clean |
+| Monitoring | Nodes | Clean | Clean | 1 crossing, 2 edges through nodes | 1 crossing, 1 edge through a node |
+
+Agents drawing the DNS hub in a model comparison showed the same split: all
+eight that drew the outcomes as nodes had edges through nodes under dagre, and
+the two that drew them as edges were clean everywhere
+(`mermaid/eval/FINDINGS.md`, "hubs under the dagre fallback").
+
+**Why:** dagre ranks the outcome nodes between the hub and the group it talks to,
+so it places that group beside the hub's group, in a row, instead of below it.
+The hub's edges then run sideways, and each one to a farther node crosses the
+nearer ones. With the outcomes on edges, the group sits below the hub and every
+edge drops straight to its node.
+
+**Do this:** draw a reply or failure that ends a path as a labelled edge back to
+the node that receives it, in the failure edge class, with the meaning in the
+label:
+
+```text
+LAB_PIHOLE_01 edge_pihole_client_blocked@-->|"blocked: 0.0.0.0, not forwarded"| LAB_CLIENT_01
+LAB_UNBOUND_01 edge_unbound_pihole_servfail@-->|"SERVFAIL after upstream timeout"| LAB_PIHOLE_01
+```
+
+not as a node (`LAB_SERVFAIL_01["SERVFAIL"]`) between them. Then check the
+render check's dagre copy: it should show no edges through nodes. Crossings
+where edges meet at a shared end are acceptable, as under ELK.
 
 ### Two columns for a long list
 
@@ -2360,6 +2406,15 @@ purpose (see [emoji in labels](#emoji-in-labels)).
 | 📌 | `U+1F4CC` | Important reference |
 
 ## Revision history
+
+**r1.1.5 (Dec. 4, 2026).** One lesson, from eval tests 09 and 10 and their
+variants (`mermaid/eval/FINDINGS.md`, "hubs under the dagre fallback"):
+
+- New section [hubs under dagre](#hubs-under-dagre-outcomes-on-edges): a hub
+  whose replies and failures are drawn as nodes puts edges through nodes under
+  dagre and on Mermaid 11 without ELK; drawn as edges, it is clean on every
+  renderer tested. The layout engine section points to it. The standard adds
+  MMD-LAYOUT-12 (r2.1.0).
 
 **r1.1.4 (Dec. 4, 2026).** ELK becomes the default. On December 4, 2026, GitHub
 reported Mermaid 12.3.0 and drew `layout: elk` with ELK, which removed r1.1.3's

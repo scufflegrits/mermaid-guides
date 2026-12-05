@@ -1,6 +1,6 @@
 ---
 Template: flowchart
-Standard: mermaid-standard-r2.0.0.md
+Standard: mermaid-standard-r2.1.0.md
 Updated: 2026-12-04
 Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval/FINDINGS.md
 Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 05 to 10, MMD-ID-01 to 07, MMD-SRC-01, MMD-STY-01 to 06
@@ -192,3 +192,6 @@ ownership; they do not establish network isolation.
 - No `:::`, no `linkStyle` indexes, no bare `%%` lines.
 - 0 crossings, 0 edges through nodes, 0 edges through titles under ELK, and
   readable in a dagre copy.
+- A hub (one node exchanging with three or more nodes in another group) draws
+  its replies and failures as edges, and its dagre copy has no edges through
+  nodes (MMD-LAYOUT-12).
