@@ -448,8 +448,10 @@ bracket's conversion changed nothing in its render.
 
 ### Layout engine: ELK or dagre
 
-**Recommendation:** set `layout: elk` by default, and author and check the
-diagram under ELK. Also render a dagre copy and make sure it still reads: a host
+**Recommendation:** set `layout: elk` by default for flowchart, class, and
+state diagrams, and `layout: dagre` for ER diagrams (see
+[ER diagrams: dagre by default](#er-diagrams-dagre-by-default)); author and
+check the diagram under its engine. Also render a dagre copy and make sure it still reads: a host
 running Mermaid 11 without an ELK loader, or a build without ELK, draws a
 flowchart, class, or ER diagram with dagre without a warning. The usual way a
 flowchart breaks there is a hub whose replies and failures are drawn as nodes;
@@ -818,6 +820,32 @@ config:
 ---
 ```
 
+### ER diagrams: dagre by default
+
+Under ELK, an ER relationship label sits at the middle of a short line and
+covers the bar of the cardinality marker at one end, so `}|` (one or more) reads
+as `}` and `|o` as `o`. The render check measures each marker's reach along its
+line (`markerWidth` and `refX`, times the stroke width) and reports a label over
+it as `LOOK`. Measured with Mermaid 12.3.0 (`mermaid/eval/FINDINGS.md`, "ER
+markers and labels on the card edge"):
+
+| Diagram | ELK | dagre, card without `direction` | dagre, card with `direction TB` |
+| -- | -- | -- | -- |
+| ER template, 6 entities, 5 relationships | 5 markers covered | Clean, 1788 × 626, left to right | Clean, 723 × 1352, top to bottom |
+| Eval test 05 (same schema) | 5 covered | Clean, left to right | Clean, top to bottom |
+| Eval test 15, 6 entities, both ends optional on one line | 2 covered (15b) | Clean, left to right | Clean, 803 × 1548, top to bottom |
+
+None of these moved a label off a marker under ELK: `er.rankSpacing: 90`, a
+top-level `rankSpacing`, `flowchart.rankSpacing`, an `elk.nodePlacementStrategy`,
+a larger `er.entityPadding` or `er.minEntityHeight`, or `direction LR` (4 and 5
+covered). Dagre spaces the line to fit its label, so the markers stay clear at
+its default spacing and at `er.rankSpacing` 60 and 85.
+
+Dagre lays the ER card out across the diagram's direction, as it does a
+flowchart wrapper (see [page-level patterns](#page-level-patterns)): give
+`SG_CARD` the line `direction TB`, or the ER diagram's own `direction`, or the
+drawing turns 90°.
+
 ### Hubs under dagre: outcomes on edges
 
 A hub is one node that exchanges with three or more nodes in another group: a
@@ -971,6 +999,17 @@ Two patterns, both checked under dagre in the MLB bracket:
   dagre; adding `direction LR` restored 586 × 140, left to right. Add the line
   before you [compare engines](#when-dagre-is-worth-keeping):
   without it, the dagre render you are judging is the rotated one.
+
+- **A body wrapper inside the card.** An edge routed around the outside of the
+  drawing can put its label on the card's edge, half on a dark page: test 07's
+  `Web UI` label under ELK, and the state template's `stopped` and
+  `reset-failed`. The render check reports that as text outside the card
+  (`LOOK`). A second untitled wrapper, `SG_BODY`, inside the card and with the
+  same class moves the drawing in from the card's edge; all three labels then
+  sat on white, under ELK and dagre, on 12.3.0 and 11.16.1 (07). In a flowchart,
+  repeat the `direction` in it too. Card spacing settings did not help: a state
+  diagram's `state.padding`, `nodeSpacing`, and `rankSpacing` left both labels
+  where they were.
 
 - **Stacking blocks.** Invisible links between subgraphs order whole sections, such
   as a drawing, a rules strip, and a legend: `SG_BRACKET ~~~ SG_RULES ~~~ SG_LEGEND`.
@@ -1347,9 +1386,9 @@ GitHub (12.3.0), in the VS Code 1.149.0 preview, and locally under ELK
 | Type | Card | Layout under ELK | Notes |
 | -- | -- | -- | -- |
 | Flowchart | `subgraph SG_CARD[" "]` with `fill:#ffffff,stroke:none` | Clean | Repeat the flowchart's `direction` in it |
-| State | A wrapper composite `state " " as SG_CARD` with the same class | Clean | A thin border stays visible; the lifecycle reads the same |
+| State | A wrapper composite `state " " as SG_CARD`, with an untitled body composite `SG_BODY` inside it, both with the same class | Clean | Each composite draws an `outer` rect with a border and a title strip; `themeCSS: ".groupCard rect.outer { stroke: none; fill: #ffffff; }"` hides them (r1.1.7) |
 | Class | `namespace SG_CARD`, filled white and untitled through `themeCSS` (`.cluster rect`, `.cluster-label`) | Clean | Renders on Mermaid 11.16.1 too |
-| ER | `subgraph SG_CARD[" "]` with the card class | Clean | Fails on Mermaid 11.16.1 ("svg element not in render tree"); needs 11.17.0 or later |
+| ER | `subgraph SG_CARD[" "]` with the card class and `direction TB` | Labels cover markers; use dagre (r1.1.7) | Fails on Mermaid 11.16.1 ("svg element not in render tree"); needs 11.17.0 or later |
 | Sequence | `box rgb(255,255,255)` around all participants, plus the white message `rect` | Not laid out by ELK | A long self-message on the rightmost participant stretched the frames past the box and left a dark notch; a shorter label removed it |
 
 Earlier revisions gave only flowcharts a card, so the other four types drew
@@ -1591,7 +1630,7 @@ circles independently. Theme defaults are useful even when CSS overrides are use
 config:
   theme: base
   look: classic
-  layout: elk
+  layout: dagre
   # Opaque relationship labels for dark pages (the default is translucent gray).
   themeCSS: ".labelBkg, .edgeLabel { background-color: white; }"
   # Explicit header, attribute, text, and line palette.
@@ -2447,6 +2486,19 @@ purpose (see [emoji in labels](#emoji-in-labels)).
 | 📌 | `U+1F4CC` | Important reference |
 
 ## Revision history
+
+**r1.1.7 (Dec. 5, 2026).** Two lessons, from eval tests 12 to 16 (the five
+diagrams of an outside agent's review) and the render check's new marker
+measure (`mermaid/eval/FINDINGS.md`, "ER markers and labels on the card edge"):
+
+- [ER diagrams: dagre by default](#er-diagrams-dagre-by-default): under ELK a
+  relationship label covered a cardinality marker on every short line tried;
+  dagre left them clear. The ER card repeats the direction, as a flowchart
+  wrapper does. The standard changes MMD-LAYOUT-01, 03, and 06 (r2.3.0).
+- [Page-level patterns](#page-level-patterns) adds a body wrapper inside the
+  card, for labels routed onto the card's edge; the state card hides its
+  composites' borders (the [white card table](#a-white-card-for-every-diagram-type)).
+  The standard adds it to MMD-STY-05.
 
 **r1.1.6 (Dec. 5, 2026).** One lesson, from eval test 11 and its variants
 (`mermaid/eval/FINDINGS.md`, "test 11, home-lab backups, added"):

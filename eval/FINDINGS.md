@@ -12,6 +12,80 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-05: ER markers and labels on the card edge (r2.3.0)
+
+Follows outside review 01: its five diagrams become tests, the render check
+measures one more problem, and every `LOOK` from the r2.2.1 run is fixed except
+two variants kept to show a problem.
+
+**Tests added.** Tests 12 to 16 are the review's diagrams, copied unchanged from
+the `mermaid` fence on (`12-log-collection-hub`, `13-backup-job-state`,
+`14-acme-renewal-sequence`, `15-asset-inventory-er`, `16-check-plugin-class`),
+with a title and a line naming the rules each exercises. Variant
+`15b-asset-inventory-er-elk` is 15 with `layout: elk`, its one change.
+
+**Render check:**
+
+- **Covered cardinality markers** (`LOOK`). For each ER relationship line, the
+  check walks the line from each end as far as the marker reaches (`markerWidth`
+  minus `refX` at the start, `refX` at the end, times the stroke width) and
+  reports any relationship label over those points. Zoomed screenshots of the
+  ER template confirmed each report: the label hides the bar of a "one or more"
+  marker, so `}|` reads as `}`.
+- **The summary names the templates' checks.** After the screenshots line, it
+  points to "Checks for this type" in each template for the diagram types it
+  rendered (MMD-VER-04). The skill says the same.
+
+**Covered markers under ELK.** On 12.3.0, the ER template and 05 had 5 covered
+markers each, 15b had 2, and 15 (dagre, as the reviewer chose, with a reason)
+had none. Under ELK, none of these moved a label: `er.rankSpacing: 90`, a
+top-level `rankSpacing`, `flowchart.rankSpacing`, an
+`elk.nodePlacementStrategy`, `er.entityPadding` or `er.minEntityHeight`, or
+`direction LR` (4 covered in 05, 5 in the template). Dagre copies were clean at
+its default spacing and at `er.rankSpacing` 60 and 85, but drew left to right
+(the template 1788 × 626): the ER card, like a flowchart wrapper, needs its own
+`direction`. With `direction TB` in `SG_CARD`, dagre drew the template 723 × 1352,
+05 the same, and 15 803 × 1548, top to bottom and clean.
+
+**Labels on the card edge.** The state template and 03 put `stopped` and
+`reset-failed` on the card's edge, and 07 put `Web UI` there: each transition or
+edge runs around the outside of the drawing. A state diagram's `state.padding`,
+`nodeSpacing`, and `rankSpacing` left them where they were. An untitled body
+wrapper, `SG_BODY`, inside the card and with the same class, moved each label
+onto white: clean on 12.3.0 for all three, and for 07 also under dagre and on
+11.16.1. State composites draw an `outer` rect with a border and a title strip,
+which the second composite made visible as a blue frame; `themeCSS: ".groupCard rect.outer { stroke: none; fill: #ffffff; }"` hides them. A rule using
+the `>` combinator had no effect, and the linter rejects it (MMD-STY-08).
+
+**Standard r2.3.0 and guide r1.1.7:**
+
+- MMD-LAYOUT-01: ER diagrams use `layout: dagre`; flowchart, class, and state
+  diagrams keep ELK. MMD-LAYOUT-03: the other engine needs a reason, either way.
+- MMD-LAYOUT-06: an ER card repeats the direction.
+- MMD-STY-05: the state card is `SG_CARD` holding `SG_BODY`, with the `themeCSS`
+  above; a label on the card's edge moves in with an `SG_BODY` wrapper.
+- The guide adds "ER diagrams: dagre by default" and the body-wrapper pattern,
+  and updates the white-card table and its ER example.
+- **Linter:** a layout default per diagram type; an ER `SG_CARD` without a
+  matching `direction` fails MMD-LAYOUT-06. Fixture `er-layout.md`.
+- **Templates and tests:** the ER template, 05, and 15 use dagre with
+  `direction TB` in the card (15b keeps ELK and gets the card direction, so it
+  still differs from 15 only in its engine). The state template and 03 gain
+  `SG_BODY` and the `themeCSS`; 07 gains `SG_BODY`.
+
+**Suite:** recorded as r2.3.0. The earlier tests' dagre and 11.16.1 results are
+unchanged. New: 13 has 4 crossings under dagre and, like 03, fails on 11.16.1
+(state with ELK); 15 and 15b fail on 11.16.1 (the ER card). On 12.3.0 every test
+and template is clean as written, except the variants 03g, 11b, 11c, and 15b, by
+design.
+
+**Not done:**
+
+- The changed ER and state templates, and 03, 05, 07, and tests 12 to 16, are not
+  yet checked on real GitHub or in the VS Code preview. Each template's `Tested`
+  line says so.
+- 13's dagre crossings: it keeps ELK, as the state template does.
+
 ## 2026-12-05: outside review 01 and r2.2.1
 
 An agent outside this session was given `mermaid/private/prompt01.md` (kept out
@@ -110,7 +184,7 @@ From the test 11 entry below. MMD-LAYOUT-12 now also says:
 - check a hub with `render_check.py --version 11.16.1` as well. Its dagre copy
   and that run should show no edges through nodes and no label overlaps.
 
-The rationale guide's [hubs under dagre](../mermaid-best-practices-r1.1.6.md#hubs-under-dagre-outcomes-on-edges)
+The rationale guide's [hubs under dagre](../mermaid-best-practices-r1.1.7.md#hubs-under-dagre-outcomes-on-edges)
 section gives the evidence. The skill, the flowchart template's checks, and the
 root `CLAUDE.md` follow it. The suite was recorded as r2.2.0. Every result
 matches r2.1.0, and test 11 is clean on all four renderers.
@@ -706,7 +780,7 @@ tests. The templates, which carry the same cards, were measured on both on
 ## 2026-12-04: r2.0.0 templates and white cards
 
 This tested the five templates in `../templates/` that
-`mermaid-standard-r2.0.0` (now archived; see the current [standard](../mermaid-standard-r2.2.1.md)) tells agents to start
+`mermaid-standard-r2.0.0` (now archived; see the current [standard](../mermaid-standard-r2.3.0.md)) tells agents to start
 from, plus one variant:
 
 - `flowchart`: the r1.1.4 starter template.

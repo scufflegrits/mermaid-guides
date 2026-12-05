@@ -1,9 +1,9 @@
 ---
 Template: stateDiagram-v2
-Standard: mermaid-standard-r2.2.1.md
-Updated: 2026-12-04
-Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval/FINDINGS.md
-Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 04, MMD-ID-01, 02, MMD-SRC-01, MMD-STY-01, 02, MMD-TYPE-04
+Standard: mermaid-standard-r2.3.0.md
+Updated: 2026-12-05
+Tested: clean with the render check (Mermaid 12.3.0, ELK); the version without SG_BODY was clean on GitHub (12.3.0) and in VS Code 1.149.0 (12.2.0) and is not yet re-checked there; see eval/FINDINGS.md
+Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 04, MMD-ID-01, 02, MMD-SRC-01, MMD-STY-01, 02, 05, MMD-TYPE-04
 ---
 
 # State diagram template
@@ -24,6 +24,8 @@ config:
   layout: elk
   # Full light set; hosts such as VS Code pass their own theme colors for any
   # key left out.
+  # The card composites draw no border or title strip (MMD-STY-05).
+  themeCSS: ".groupCard rect.outer { stroke: none; fill: #ffffff; }"
   themeVariables:
     darkMode: false
     background: "#ffffff"
@@ -50,40 +52,44 @@ stateDiagram-v2
   %% 0. White card behind everything, so the diagram reads on a dark page.
   %% Presentational only: every state goes inside it (MMD-STY-05).
   state " " as SG_CARD {
-    %% 1. States: an uppercase ID and a quoted label, declared once.
-    state "Inactive" as SVC_INACTIVE
-    state "Starting" as SVC_STARTING
-    state "Stopping" as SVC_STOPPING
-    state "Failed" as SVC_FAILED
+    %% The body: an untitled composite inside the card, so transitions routed
+    %% around the outside keep their labels on white (MMD-STY-05).
+    state " " as SG_BODY {
+      %% 1. States: an uppercase ID and a quoted label, declared once.
+      state "Inactive" as SVC_INACTIVE
+      state "Starting" as SVC_STARTING
+      state "Stopping" as SVC_STOPPING
+      state "Failed" as SVC_FAILED
 
-    %% 2. A composite is named like a subgraph. Parallel regions go inside one
-    %% composite, separated by --. Never aim an outside transition at a state
-    %% inside it; aim it at the composite (MMD-TYPE-04).
-    state "Running" as SG_RUNNING {
-      state "Health: OK" as HEALTH_OK
-      state "Health: degraded" as HEALTH_DEGRADED
-      [*] --> HEALTH_OK
-      HEALTH_OK --> HEALTH_DEGRADED: probe fails
-      HEALTH_DEGRADED --> HEALTH_OK: probe passes
-      --
-      state "Load: normal" as LOAD_NORMAL
-      state "Load: throttled" as LOAD_THROTTLED
-      [*] --> LOAD_NORMAL
-      LOAD_NORMAL --> LOAD_THROTTLED: queue over limit
-      LOAD_THROTTLED --> LOAD_NORMAL: queue drained
+      %% 2. A composite is named like a subgraph. Parallel regions go inside one
+      %% composite, separated by --. Never aim an outside transition at a state
+      %% inside it; aim it at the composite (MMD-TYPE-04).
+      state "Running" as SG_RUNNING {
+        state "Health: OK" as HEALTH_OK
+        state "Health: degraded" as HEALTH_DEGRADED
+        [*] --> HEALTH_OK
+        HEALTH_OK --> HEALTH_DEGRADED: probe fails
+        HEALTH_DEGRADED --> HEALTH_OK: probe passes
+        --
+        state "Load: normal" as LOAD_NORMAL
+        state "Load: throttled" as LOAD_THROTTLED
+        [*] --> LOAD_NORMAL
+        LOAD_NORMAL --> LOAD_THROTTLED: queue over limit
+        LOAD_THROTTLED --> LOAD_NORMAL: queue drained
+      }
+
+      %% 3. Transitions, happy path first, then failure paths. Label each with its
+      %% trigger; no two neighboring transitions share a label.
+      [*] --> SVC_INACTIVE
+      SVC_INACTIVE --> SVC_STARTING: start
+      SVC_STARTING --> SG_RUNNING: ready
+      SG_RUNNING --> SVC_STOPPING: stop
+      SVC_STOPPING --> SVC_INACTIVE: stopped
+      SVC_STARTING --> SVC_FAILED: exit before ready
+      SG_RUNNING --> SVC_FAILED: crash
+      SVC_FAILED --> SVC_STARTING: restart, backoff
+      SVC_FAILED --> SVC_INACTIVE: reset-failed
     }
-
-    %% 3. Transitions, happy path first, then failure paths. Label each with its
-    %% trigger; no two neighboring transitions share a label.
-    [*] --> SVC_INACTIVE
-    SVC_INACTIVE --> SVC_STARTING: start
-    SVC_STARTING --> SG_RUNNING: ready
-    SG_RUNNING --> SVC_STOPPING: stop
-    SVC_STOPPING --> SVC_INACTIVE: stopped
-    SVC_STARTING --> SVC_FAILED: exit before ready
-    SG_RUNNING --> SVC_FAILED: crash
-    SVC_FAILED --> SVC_STARTING: restart, backoff
-    SVC_FAILED --> SVC_INACTIVE: reset-failed
   }
 
   %% 4. Status classes and the card; the theme colors every other state.
@@ -94,7 +100,7 @@ stateDiagram-v2
   %% 5. Assignments.
   class SVC_FAILED stateError
   class HEALTH_DEGRADED,LOAD_THROTTLED stateWarning
-  class SG_CARD groupCard
+  class SG_CARD,SG_BODY groupCard
 ```
 
 ## Adapt it
@@ -125,5 +131,7 @@ second diagram. Under dagre, a transition otherwise runs through the composite
 - Every state has an ID and a quoted label; composites use `SG_`.
 - No transition from outside a composite targets a state inside it.
 - 0 crossings and 0 transitions through states under ELK.
-- Every state, including the outer start dot, is inside `SG_CARD`, so the whole
-  diagram sits on white on `#0d1117`.
+- Every state, including the outer start dot, is inside `SG_BODY` inside
+  `SG_CARD`, so the whole diagram sits on white on `#0d1117`, and no transition
+  label sits on the card's edge (the render check reports one as `LOOK`).
+- Neither card composite shows a border or a title strip.

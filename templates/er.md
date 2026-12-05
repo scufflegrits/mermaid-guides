@@ -1,9 +1,9 @@
 ---
 Template: erDiagram
-Standard: mermaid-standard-r2.2.1.md
-Updated: 2026-12-04
-Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval/FINDINGS.md
-Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, MMD-SRC-01, MMD-TYPE-01
+Standard: mermaid-standard-r2.3.0.md
+Updated: 2026-12-05
+Tested: clean with the render check (Mermaid 12.3.0, dagre); the ELK version was clean on GitHub (12.3.0) and in VS Code 1.149.0 (12.2.0) and is not yet re-checked there; see eval/FINDINGS.md
+Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 06, MMD-SRC-01, MMD-STY-05, MMD-TYPE-01
 ---
 
 # ER diagram template
@@ -18,7 +18,9 @@ config:
   theme: base
   # Stabilize the shape contract; Mermaid 12 defaults to neo.
   look: classic
-  layout: elk
+  # Dagre keeps cardinality markers clear of relationship labels; ELK lets a
+  # label cover a marker on short lines (MMD-LAYOUT-01).
+  layout: dagre
   # Opaque relationship labels on dark pages (the default is translucent gray).
   themeCSS: ".labelBkg, .edgeLabel { background-color: white; }"
   # Full light set for entities, attribute rows, and relationship lines.
@@ -42,6 +44,8 @@ erDiagram
   %% 0. White card behind everything, so the diagram reads on a dark page.
   %% Needs Mermaid 11.17.0 or later (MMD-TYPE-01).
   subgraph SG_CARD[" "]
+    %% The card repeats the direction, or dagre draws left to right (MMD-LAYOUT-06).
+    direction TB
     %% 1. Relationships, parent first, each labelled with a verb.
     SITE ||--o{ RACK : contains
     RACK ||--o{ HOST : mounts
@@ -100,6 +104,9 @@ erDiagram
 ## Checks for this type
 
 - The whole diagram sits on white on `#0d1117`.
-- Cardinality markers are visible and do not cover labels.
-- 0 crossings under the declared engine: ELK, or dagre where its reason is in a
+- Cardinality markers are visible, whole, and not covered by a relationship
+  label: the render check reports a covered marker as `LOOK`.
+- 0 crossings under the declared engine: dagre, or ELK where its reason is in a
   front-matter comment (MMD-LAYOUT-03).
+- The drawing runs top to bottom: `SG_CARD` declares `direction TB`
+  (MMD-LAYOUT-06).

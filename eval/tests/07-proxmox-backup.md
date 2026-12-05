@@ -37,35 +37,40 @@ config:
 flowchart TB
   subgraph SG_CARD[" "]
     direction TB
+    %% Inner body: the management edge routed around the outside keeps its
+    %% label on white (MMD-STY-05).
+    subgraph SG_BODY[" "]
+      direction TB
 
-    subgraph SG_CLUSTER["PVE cluster"]
-      PVE_NODE_01["pve01"]
-      PVE_NODE_02["pve02"]
-      PVE_NODE_03["pve03"]
+      subgraph SG_CLUSTER["PVE cluster"]
+        PVE_NODE_01["pve01"]
+        PVE_NODE_02["pve02"]
+        PVE_NODE_03["pve03"]
+      end
+
+      subgraph SG_ONSITE[" "]
+        PBS_ONSITE_01["PBS on-site"]
+        PBS_ONSITE_STORE[("Datastore<br/>ZFS mirror")]
+        MON_01["Monitoring - PLANNED"]
+      end
+
+      subgraph SG_OFFSITE[" "]
+        PBS_OFFSITE_01["PBS off-site"]
+        PBS_OFFSITE_STORE[("Datastore<br/>ZFS RAIDZ2")]
+      end
+
+      ADMIN_01["Admin workstation"]
+
+      PVE_NODE_01 edge_pve01_pbs_backup@-->|"vzdump, nightly"| PBS_ONSITE_01
+      PVE_NODE_02 edge_pve02_pbs_backup@--> PBS_ONSITE_01
+      PVE_NODE_03 edge_pve03_pbs_backup@--> PBS_ONSITE_01
+      PBS_ONSITE_01 edge_pbs_onsite_store_data@<--> PBS_ONSITE_STORE
+      PBS_ONSITE_01 edge_pbs_sync@-->|"Sync job, pull<br/>over WireGuard"| PBS_OFFSITE_01
+      PBS_OFFSITE_01 edge_pbs_offsite_store_data@<--> PBS_OFFSITE_STORE
+      ADMIN_01 edge_admin_pve_management@-.->|"Web UI, SSH"| PVE_NODE_01
+      ADMIN_01 edge_admin_pbs_management@-.->|"Web UI"| PBS_ONSITE_01
+      PBS_ONSITE_01 edge_pbs_mon_planned@---|"Metrics, planned"| MON_01
     end
-
-    subgraph SG_ONSITE[" "]
-      PBS_ONSITE_01["PBS on-site"]
-      PBS_ONSITE_STORE[("Datastore<br/>ZFS mirror")]
-      MON_01["Monitoring - PLANNED"]
-    end
-
-    subgraph SG_OFFSITE[" "]
-      PBS_OFFSITE_01["PBS off-site"]
-      PBS_OFFSITE_STORE[("Datastore<br/>ZFS RAIDZ2")]
-    end
-
-    ADMIN_01["Admin workstation"]
-
-    PVE_NODE_01 edge_pve01_pbs_backup@-->|"vzdump, nightly"| PBS_ONSITE_01
-    PVE_NODE_02 edge_pve02_pbs_backup@--> PBS_ONSITE_01
-    PVE_NODE_03 edge_pve03_pbs_backup@--> PBS_ONSITE_01
-    PBS_ONSITE_01 edge_pbs_onsite_store_data@<--> PBS_ONSITE_STORE
-    PBS_ONSITE_01 edge_pbs_sync@-->|"Sync job, pull<br/>over WireGuard"| PBS_OFFSITE_01
-    PBS_OFFSITE_01 edge_pbs_offsite_store_data@<--> PBS_OFFSITE_STORE
-    ADMIN_01 edge_admin_pve_management@-.->|"Web UI, SSH"| PVE_NODE_01
-    ADMIN_01 edge_admin_pbs_management@-.->|"Web UI"| PBS_ONSITE_01
-    PBS_ONSITE_01 edge_pbs_mon_planned@---|"Metrics, planned"| MON_01
   end
 
   classDef nodeNetwork fill:#eff6ff,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
@@ -84,7 +89,7 @@ flowchart TB
   class PBS_ONSITE_STORE,PBS_OFFSITE_STORE nodeStorage
   class ADMIN_01 nodeOperator
   class MON_01 statePending
-  class SG_CARD groupCard
+  class SG_CARD,SG_BODY groupCard
   class SG_CLUSTER,SG_ONSITE,SG_OFFSITE groupSite
   class edge_pve01_pbs_backup,edge_pve02_pbs_backup,edge_pve03_pbs_backup edgeData
   class edge_pbs_onsite_store_data,edge_pbs_offsite_store_data edgeData

@@ -1,6 +1,6 @@
 # Mermaid evaluation suite
 
-The evidence behind the [Mermaid standard](../mermaid-standard-r2.2.1.md): test
+The evidence behind the [Mermaid standard](../mermaid-standard-r2.3.0.md): test
 diagrams kept current with the standard, what each evaluation found, and how each
 test renders per host and revision.
 
@@ -8,7 +8,7 @@ test renders per host and revision.
 | -- | -- |
 | [FINDINGS.md](FINDINGS.md) | Every evaluation, newest first, dated, with the guide or standard revision it tested and the rule it led to |
 | [tests/](tests/) | The numbered tests (`NN-<what-it-tests>.md`), one diagram type or layout problem each, written to the current standard |
-| `tests/variants/` | Alternative forms that a rule cites: `03g-state-split-dagre` (MMD-LAYOUT-04) and `02b-title-nbsp` (MMD-LAYOUT-09) |
+| `tests/variants/` | Alternative forms that a rule cites: `03g-state-split-dagre` (MMD-LAYOUT-04), `02b-title-nbsp` (MMD-LAYOUT-09), `09b`, `10b`, `11b`, and `11c` (MMD-LAYOUT-12), and `15b-asset-inventory-er-elk` (MMD-LAYOUT-01) |
 | [matrix/TEST-MATRIX.md](matrix/TEST-MATRIX.md) | Each test's result per renderer and per revision, generated from `matrix/results.jsonl` |
 | `renders/` | Screenshots and raw metrics from the last local run; ignored by git |
 
@@ -45,20 +45,22 @@ both: the counts are heuristics. It also counts `labelOverlap`, edge labels
 drawn on a label or a node, which the matrix does not show; when it is above 0,
 open that screenshot. `render_check.py` names the labels (status `LOOK`).
 
-Known results, all in the matrix's Current table: on 11.16.1, 03 and the state
-template fail (a state diagram with `layout: elk` needs ELK) and 05 and the ER
-template fail (the ER card needs 11.17.0); under dagre, 01 has 1 crossing, 03
-has 1 crossing and 1 edge through a node, and the state template has 2
-crossings; 01 also has 1 crossing on 11.16.1. 03g counts two crossings where
+Known results, all in the matrix's Current table: on 11.16.1, 03, 13, and the
+state template fail (a state diagram with `layout: elk` needs ELK) and 05, 15,
+15b, and the ER template fail (the ER card needs 11.17.0); under dagre, 01 has 1
+crossing, 03 has 1 crossing and 1 edge through a node, 13 has 4 crossings, and
+the state template has 2 crossings; 01 also has 1 crossing on 11.16.1. 03g counts two crossings where
 `crash` and `exit before ready` meet at their shared end. The variants 09b,
 10b, and 11b show the MMD-LAYOUT-12 problem by design: edges through nodes
 under dagre and on 11.16.1, and for 11b also an edge through a title under ELK
 and 12.3.0. 11c has 2 label overlaps on 11.16.1, also by design.
 
-`render_check.py` also marks four 12.3.0 renders `LOOK` for text outside the white
-card, which the matrix does not record: the state template and 03 (the
-`stopped` and `reset-failed` labels sit on the card's edge), 07 (`Web UI`), and
-11c (a client exchange's label). They are known and not yet fixed.
+`render_check.py` also marks two 12.3.0 renders `LOOK`, which the matrix does not
+record, both variants by design: 11c for text outside the white card (a client
+exchange's label), and 15b for 2 cardinality markers covered by the `holds`
+label under ELK (MMD-LAYOUT-01). The state template, 03, 07, the ER template,
+and 05 were `LOOK` until r2.3.0 and are now clean (`FINDINGS.md`, "ER markers
+and labels on the card edge").
 
 ### Real GitHub
 
@@ -91,7 +93,7 @@ measures their drawings. Paste only fictitious test diagrams.
 From `mermaid/`, with the standard's revision:
 
 ```bash
-~/.venv/bin/python eval/matrix/record.py --rev r2.2.1 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
+~/.venv/bin/python eval/matrix/record.py --rev r2.3.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
 ~/.venv/bin/python eval/matrix/gen.py && ~/.venv/bin/mdformat eval/matrix/TEST-MATRIX.md
 ```
 

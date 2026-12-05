@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint Mermaid diagrams against mermaid-standard-r2.2.1.md.
+"""Lint Mermaid diagrams against mermaid-standard-r2.3.0.md.
 
 Usage:
   lint_mermaid.py [--json] [--standard PATH] FILE [FILE ...]
@@ -22,10 +22,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.2.1.md'
+DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.3.0.md'
 
-# Diagram types and their layout policy (MMD-LAYOUT-01, 02).
-ELK_TYPES = {'flowchart', 'state', 'class', 'er'}
+# Diagram types and their default layout engine (MMD-LAYOUT-01, 02); the other
+# engine needs a reason in a comment (MMD-LAYOUT-03).
+DEFAULT_LAYOUT = {'flowchart': 'elk', 'state': 'elk', 'class': 'elk', 'er': 'dagre'}
 TYPE_OF = {'flowchart': 'flowchart', 'graph': 'flowchart', 'stateDiagram-v2': 'state', 'stateDiagram': 'state',
            'classDiagram': 'class', 'erDiagram': 'er', 'sequenceDiagram': 'sequence'}
 
@@ -174,15 +175,17 @@ def lint_block(b):
         if look != 'classic':
             b.add('MMD-FM-02', 'MUST', li or 0, f'look must be "classic" (found {look or "none"})')
         layout, lyi = fmv('layout')
-        if dtype in ELK_TYPES:
+        if dtype in DEFAULT_LAYOUT:
+            want = DEFAULT_LAYOUT[dtype]
+            other = 'dagre' if want == 'elk' else 'elk'
             if layout is None:
-                b.add('MMD-LAYOUT-01', 'MUST', 0, f'set layout: elk for a {dtype} diagram')
-            elif layout == 'dagre':
+                b.add('MMD-LAYOUT-01', 'MUST', 0, f'set layout: {want} for a {dtype} diagram')
+            elif layout == other:
                 prev = next((L[j].strip() for j in range(lyi - 1, 0, -1) if L[j].strip()), '')
                 if not prev.startswith('#'):
-                    b.add('MMD-LAYOUT-03', 'MUST', lyi, 'layout: dagre needs a # comment above it giving the reason')
-            elif layout != 'elk':
-                b.add('MMD-LAYOUT-01', 'MUST', lyi, f'layout must be elk (or dagre with a reason), found {layout}')
+                    b.add('MMD-LAYOUT-03', 'MUST', lyi, f'layout: {other} departs from the {dtype} default ({want}); put a # comment above it giving the reason')
+            elif layout != want:
+                b.add('MMD-LAYOUT-01', 'MUST', lyi, f'layout must be {want} (or {other} with a reason), found {layout}')
         elif layout is not None:
             b.add('MMD-LAYOUT-02', 'MUST', lyi, f'remove layout: {dtype} diagrams do not use the layout engines')
         # Theme variables.
@@ -474,12 +477,17 @@ def lint_class(b, d, decl_word):
 def lint_er(b, d, decl_word):
     stmts = stmt_lines(b, d)
     entities, card, depth, edges = set(), None, 0, []
+    top = next((re.match(r'direction\s+(\w+)', l.strip()) for _, l in stmts if l.strip().startswith('direction')), None)
+    direction = top.group(1) if top else 'TB'
     for i, l in stmts:
         s = l.strip()
         if s.startswith('subgraph'):
             depth += 1
             if re.match(r'subgraph\s+SG_CARD\b', s):
                 card = i
+                nxt = next((x for j, x in stmts if j > i), '')
+                if not re.match(rf'\s*direction\s+{direction}\b', nxt):
+                    b.add('MMD-LAYOUT-06', 'MUST', i, f'SG_CARD must declare "direction {direction}" on its first line; without it dagre draws the ER diagram left to right')
             continue
         if s == 'end':
             depth -= 1

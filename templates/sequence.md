@@ -1,6 +1,6 @@
 ---
 Template: sequenceDiagram
-Standard: mermaid-standard-r2.2.1.md
+Standard: mermaid-standard-r2.3.0.md
 Updated: 2026-12-04
 Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval/FINDINGS.md
 Rules: MMD-FM-01 to 06, MMD-LAYOUT-02, MMD-ID-01, MMD-SRC-01, 05, MMD-TYPE-03

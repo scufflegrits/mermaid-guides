@@ -7,7 +7,7 @@ Tests an ER diagram under ELK: one-to-many and many-to-many relationships, keys,
 config:
   theme: base
   look: classic
-  layout: elk
+  layout: dagre
   # Opaque relationship labels for dark host pages (default is translucent gray).
   themeCSS: ".labelBkg, .edgeLabel { background-color: white; }"
   themeVariables:
@@ -28,6 +28,8 @@ config:
 erDiagram
   %% White card behind everything; needs Mermaid 11.17.0 or later (MMD-TYPE-01).
   subgraph SG_CARD[" "]
+    %% The card repeats the direction, or dagre draws left to right (MMD-LAYOUT-06).
+    direction TB
     SITE ||--o{ RACK : contains
     RACK ||--o{ HOST : mounts
     HOST ||--o{ SERVICE : runs

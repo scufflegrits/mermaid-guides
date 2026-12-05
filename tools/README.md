@@ -1,6 +1,6 @@
 # Mermaid tools
 
-Tools for [mermaid-standard-r2.2.1](../mermaid-standard-r2.2.1.md). Python 3.9 or
+Tools for [mermaid-standard-r2.3.0](../mermaid-standard-r2.3.0.md). Python 3.9 or
 later, standard library only.
 
 ## lint_mermaid.py
@@ -60,7 +60,9 @@ scratchpad, a `mktemp -d` folder, or an ignored folder in the repository such as
   measured; still look at the screenshots (MMD-VER-04).
 - Under each `CHECK` or `LOOK` line, names every problem: the two edges that
   cross, the edge and the node or title it runs through, the labels that
-  overlap, the text outside the card. An edge is named by its end nodes and its edge ID, if it has one.
+  overlap, the text outside the card, and an ER relationship label that covers
+  a cardinality marker (also `LOOK`). The summary names the template whose
+  "Checks for this type" to look at the screenshots against. An edge is named by its end nodes and its edge ID, if it has one.
   Labels are checked against leaf nodes only, not against the card or a
   composite state that holds them.
 - Exits 1 if any as-written render fails or is `CHECK`. `LOOK` and the dagre

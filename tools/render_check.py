@@ -11,16 +11,17 @@ For each block, in a headless Chromium-based browser:
 - reports parse or render errors, errors logged to the browser console,
   negative sizes, edge crossings, edges through nodes, edges through group-title
   text, edge labels that overlap another label or a node, and text that extends
-  outside the white card (MMD-STY-05), naming the edges, nodes, labels, titles,
-  and text involved;
+  outside the white card (MMD-STY-05), and ER relationship labels that cover a
+  cardinality marker, naming the edges, nodes, labels, titles, and text
+  involved;
 - saves PNG screenshots on white and on #0d1117 (GitHub dark) to --out, for
   looking at (MMD-VER-04).
 
 Prints one line per render, with one indented line per problem found, and a
 summary. Status: FAILED (a parse or render error, or an error in the browser
 console: MMD-VER-03), CHECK (a negative size, a crossing, an edge through a node
-or a title: MMD-VER-02), LOOK (label overlaps or text outside the white card
-only: open the screenshot and fix or report what you see; MMD-LAYOUT-12 counts
+or a title: MMD-VER-02), LOOK (label overlaps, text outside the white card, or
+a covered ER marker only: open the screenshot and fix or report what you see; MMD-LAYOUT-12 counts
 label overlaps for a hub drawn without ELK, --version 11.16.1), or clean. Clean
 means only that none of these were measured: still look at the screenshots
 (MMD-VER-04). Exit status: 1 if a block fails to render or the as-written render is
@@ -87,13 +88,13 @@ async (src) => {
   const near6 = (pt, r) => pt.x > r.left - 6 && pt.x < r.right + 6 && pt.y > r.top - 6 && pt.y < r.bottom + 6;
   const endOf = pt => (nodes.filter(n => near6(pt, n.r)).sort((a, b) => a.r.width * a.r.height - b.r.width * b.r.height)[0] || { id: '?' }).id;
   const edgeNames = polys.map((P, i) => { const id = paths[i].getAttribute('data-id') || paths[i].id || '', s = `${endOf(P[0])} -- ${endOf(P[P.length - 1])}`;
-    return /^(L[-_]|edge\d|id\d|$)/.test(id) ? s : `${s} (${id})`; });
+    return /^(L[-_]|edge\d|id\d|id_|$)/.test(id) ? s : `${s} (${id})`; });
   const short = t => { t = t.replace(/\s+/g, ' ').trim(); return t.length > 40 ? t.slice(0, 39) + '…' : t; };
   // Outermost edge-label elements only (a label's inner span matches too).
   const labelEls = [...svg.querySelectorAll('g.edgeLabel, .edgeLabel')];
   const labels = labelEls.filter(e => !labelEls.some(o => o !== e && o.contains(e)))
     .map(g => ({ r: g.getBoundingClientRect(), t: short(g.textContent || '') })).filter(l => l.r.width > 2 && l.r.height > 2);
-  const details = { crossings: [], through: [], titleHits: [], labelOverlap: [], outsideCard: [] };
+  const details = { crossings: [], through: [], titleHits: [], labelOverlap: [], outsideCard: [], markerCover: [] };
   const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) < d;
   const inter = (p1, p2, p3, p4) => { const d = (p2.x - p1.x) * (p4.y - p3.y) - (p2.y - p1.y) * (p4.x - p3.x);
     if (Math.abs(d) < 1e-9) return null; const t = ((p3.x - p1.x) * (p4.y - p3.y) - (p3.y - p1.y) * (p4.x - p3.x)) / d,
@@ -155,6 +156,31 @@ async (src) => {
     const a = Math.atan2(P[i].y - P[i - 1].y, P[i].x - P[i - 1].x), b = Math.atan2(P[i + 1].y - P[i].y, P[i + 1].x - P[i].x);
     let d = Math.abs(a - b); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 0.5) k++; } return s + k; }, 0);
   const edgeLen = Math.round(polys.reduce((s, P) => s + P.slice(1).reduce((t, p, i) => t + Math.hypot(p.x - P[i].x, p.y - P[i].y), 0), 0));
+  // ER relationship labels that cover a cardinality marker. A marker reaches along its line for
+  // (markerWidth - refX) at the start and refX at the end, in stroke widths; a label box that holds a
+  // point of the line within that reach hides part of the marker.
+  let markerCover = 0;
+  for (const p of paths) {
+    if (!p.classList.contains('relationshipLine')) continue;
+    const k = paths.indexOf(p), L = p.getTotalLength();
+    const sw = parseFloat(getComputedStyle(p).strokeWidth) || 1;
+    for (const [attr, atStart] of [['marker-start', true], ['marker-end', false]]) {
+      const ref = (p.getAttribute(attr) || '').match(/url\(#([^)]+)\)/);
+      const mk = ref && svg.querySelector(`marker[id="${ref[1]}"]`);
+      if (!mk) continue;
+      const units = mk.getAttribute('markerUnits') === 'userSpaceOnUse' ? 1 : sw;
+      const w = parseFloat(mk.getAttribute('markerWidth')) || 0, rx = parseFloat(mk.getAttribute('refX')) || 0;
+      const reach = Math.min(L / 2, (atStart ? w - rx : rx) * units);
+      const pts = []; for (let d = 0; d <= reach; d += 2) pts.push(toScreen(p, p.getPointAtLength(atStart ? d : L - d)));
+      for (const l of labels) {
+        const r = l.r;
+        if (pts.some(pt => pt.x > r.left + 2 && pt.x < r.right - 2 && pt.y > r.top + 2 && pt.y < r.bottom - 2)) {
+          markerCover++;
+          details.markerCover.push(`label "${l.t}" covers the marker at the ${endOf(polys[k][atStart ? 0 : polys[k].length - 1])} end of ${edgeNames[k]}`);
+        }
+      }
+    }
+  }
   // Text outside the white card (MMD-STY-05). The card is the shape of the SG_CARD group (flowchart,
   // state, class, ER) or the largest white rect (the sequence box); none found means no check.
   const area = e => { const r = e.getBoundingClientRect(); return r.width * r.height; };
@@ -186,7 +212,7 @@ async (src) => {
     }
   }
   return { w: Math.round(vb.width), h: Math.round(vb.height), neg, edges: polys.length, nodes: nodes.length,
-           crossings: crossings.length, through, titleHits, nodeOverlap, labelOverlap, outsideCard, sharpBends: bend, edgeLen, details };
+           crossings: crossings.length, through, titleHits, nodeOverlap, labelOverlap, outsideCard, markerCover, sharpBends: bend, edgeLen, details };
 }
 """
 
@@ -273,9 +299,9 @@ def main(argv=None):
                     r['error'] = ' '.join(m['error'].split())[:200]
                 else:
                     r.update({k: m[k] for k in ('w', 'h', 'neg', 'crossings', 'through', 'titleHits', 'labelOverlap',
-                                                'outsideCard', 'details')})
+                                                'outsideCard', 'markerCover', 'details')})
                     problems = m['neg'] or m['crossings'] or m['through'] or m['titleHits']
-                    r['status'] = 'CHECK' if problems else 'LOOK' if m['labelOverlap'] or m['outsideCard'] else 'clean'
+                    r['status'] = 'CHECK' if problems else 'LOOK' if m['labelOverlap'] or m['outsideCard'] or m['markerCover'] else 'clean'
                     shots = []
                     for name, bg in (('light', '#ffffff'), ('dark', '#0d1117')):
                         pg.evaluate(f"document.body.style.background='{bg}'")
@@ -293,10 +319,11 @@ def main(argv=None):
                 else:
                     detail = ', '.join(f'{r[k]} {n}' for k, n in (('neg', 'negative size'), ('crossings', 'crossings'),
                                        ('through', 'through nodes'), ('titleHits', 'through titles'),
-                                       ('outsideCard', 'outside the card'), ('labelOverlap', 'label overlaps'))
+                                       ('outsideCard', 'outside the card'), ('labelOverlap', 'label overlaps'),
+                                       ('markerCover', 'markers covered'))
                                       if r[k]) or 'no layout problems'
                     print(f"{f}:{line}: {lay}: {r['status']} {r['w']}x{r['h']}, {detail}")
-                    for k in ('crossings', 'through', 'titleHits', 'outsideCard', 'labelOverlap'):
+                    for k in ('crossings', 'through', 'titleHits', 'outsideCard', 'labelOverlap', 'markerCover'):
                         for x in r['details'][k]:
                             print(f'    {x}')
         b.close()
@@ -305,6 +332,12 @@ def main(argv=None):
     print(f'{len(jobs)} block(s) rendered with Mermaid {a.version}; {bad} as-written render(s) need attention'
           + (f', {look} render(s) marked LOOK to look at' if look else '')
           + f'; screenshots in {a.out}/', file=sys.stderr)
+    kinds = {'flowchart': 'flowchart', 'graph': 'flowchart', 'stateDiagram': 'state', 'stateDiagram-v2': 'state',
+             'classDiagram': 'class', 'erDiagram': 'er', 'sequenceDiagram': 'sequence'}
+    tpls = sorted({kinds[dtype(src)] for _, _, src in jobs if dtype(src) in kinds})
+    if tpls:
+        print('Look at every screenshot, light and dark, against "Checks for this type" in '
+              + ', '.join(f'mermaid/templates/{t}.md' for t in tpls) + ' (MMD-VER-04).', file=sys.stderr)
     return 1 if failed else 0
 
 

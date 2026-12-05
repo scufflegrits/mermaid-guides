@@ -4,7 +4,7 @@ Twenty-seven fictional examples for a presentation on Markdown and Mermaid. Each
 lives beside its explanation as editable text: easy to review, diff, and keep in
 version control. Copy a complete fenced block to reuse it.
 
-These examples predate the [Mermaid diagram standard](mermaid-standard-r2.2.1.md); new diagrams follow the standard and its templates.
+These examples predate the [Mermaid diagram standard](mermaid-standard-r2.3.0.md); new diagrams follow the standard and its templates.
 These examples use YAML configuration, which requires Mermaid 10.5 or newer.
 Flowcharts request ELK; viewers that use dagre may arrange them differently.
 The dark palette is intentional; use a matching `#0b1120` canvas for image exports.
