@@ -142,8 +142,9 @@ winget install --id Git.Git -e
 ```
 
 Open a new PowerShell window so `git` is on `PATH`. The repository's files use
-LF line endings, and `mdformat` writes LF; keep Git from converting them to CRLF
-in your working copy:
+LF line endings, and `mdformat` writes LF. Git for Windows sets
+`core.autocrlf=true` for the whole system, which converts them to CRLF in your
+working copy; override it for your account:
 
 ```powershell
 git config --global core.autocrlf false
@@ -212,7 +213,20 @@ Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter chrome.exe | Se
 
 ```powershell
 winget install --id OpenJS.NodeJS.LTS -e
-# open a new window, then:
+```
+
+On a fresh Windows 11, PowerShell's default execution policy blocks `npm`, which
+runs through a script (`npm.ps1`), with "running scripts is disabled on this
+system". Allow locally created scripts for your account (it asks to confirm; add
+`-Force` to skip that):
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+Open a new window, then:
+
+```powershell
 node --version     # 22.12 or later
 npm --version
 ```
@@ -295,8 +309,8 @@ Mermaid. Run it; the tools then work offline.
 
 ### npm or `activate` fails with "running scripts is disabled on this system" (Windows)
 
-PowerShell's execution policy blocks `npm.ps1` and `Activate.ps1`. Allow locally
-created scripts for your account:
+PowerShell's execution policy blocks `npm.ps1` and `Activate.ps1` (Windows step 4
+sets it). Allow locally created scripts for your account:
 
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
@@ -340,7 +354,19 @@ Playwright 1.65.3, PyYAML 6.0.4), Playwright's own Chromium download, and
 installed). In a fresh clone using those, the linter, the render check, and the
 harness ran with no network, using Playwright's Chromium through `BROWSER`.
 
-Not verified: the Windows 11 steps (written from the tools' documented
-behavior, not run), Debian's `chromium` package as the browser (Brave and
-Playwright's Chromium were tested), and the `nvm` installer (taken from the
-Mermaid installation guide).
+Verified on Windows 11 Enterprise LTSC (build 26100) on 2026-12-04, on a fresh
+VM over SSH, in Windows PowerShell 5.1: every Windows step as written, in order.
+winget installed Git 2.56.1, Python 3.13.17, uv 0.13.13, and Node.js 26.14.0 with
+npm 11.21.3. Both the `venv` and the `uv` route installed the Python packages. A
+clone checked out with LF endings and a clean status. `npm` was blocked until
+the execution policy was set, so that is now part of step 4. The verification
+commands all passed with Edge as `BROWSER`, and with Playwright's own Chromium
+(`render_check.py` with `BROWSER` unset, and `evaluate.py` with `BROWSER` set by
+the `chrome.exe` lookup). Test 01 measured as on Debian. The test found two
+problems in `mermaid/eval/matrix/record.py`, fixed on the same day: it could not
+read a metrics file written by a PowerShell 5.1 `>` redirect (UTF-16), and it
+and `gen.py` wrote CRLF line endings on Windows.
+
+Not verified: PowerShell 7 on Windows, Debian's `chromium` package as the browser
+(Brave and Playwright's Chromium were tested), and the `nvm` installer (taken
+from the Mermaid installation guide).

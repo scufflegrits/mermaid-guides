@@ -27,6 +27,16 @@ def renderer(m):
         return 'm11-noelk', ver
     return {'dagre': 'local-dagre', 'elk': 'local-elk'}.get(m.get('layout')), ver
 
+def read_metrics(f):
+    """Text of a metrics file. Windows PowerShell 5.1 writes `>` redirects as
+    UTF-16 with a byte-order mark, and `Out-File -Encoding utf8` adds a UTF-8 one;
+    accept both, and plain UTF-8."""
+    b = Path(f).read_bytes()
+    if b[:2] in (b'\xff\xfe', b'\xfe\xff'):
+        return b.decode('utf-16')
+    return b.decode('utf-8-sig')
+
+
 def test_id(stem, block, aliases):
     if stem.startswith('mermaid-best-practices'):
         return f'guide-b{block}', 'Guide block %d' % block
@@ -52,9 +62,9 @@ def main():
     ap.add_argument('files', nargs='+')
     a = ap.parse_args()
     aliases = dict(x.split('=', 1) for x in a.alias)
-    out, n = (HERE / 'results.jsonl').open('a', encoding='utf-8'), 0
+    out, n = (HERE / 'results.jsonl').open('a', encoding='utf-8', newline='\n'), 0
     for f in a.files:
-        for line in Path(f).read_text(encoding='utf-8').splitlines():
+        for line in read_metrics(f).splitlines():
             if not line.startswith('{'):
                 continue
             m = json.loads(line)

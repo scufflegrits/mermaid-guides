@@ -70,7 +70,7 @@ def main():
     p = HERE / 'TEST-MATRIX.md'
     text = p.read_text(encoding='utf-8')
     i, j = text.index(BEGIN), text.index(END) + len(END)
-    p.write_text(text[:i] + '\n'.join(out) + text[j:], encoding='utf-8')
+    p.write_text(text[:i] + '\n'.join(out) + text[j:], encoding='utf-8', newline='\n')
     print(f'{len(label)} diagrams, {len(revs)} revisions')
 
 main()
