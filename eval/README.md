@@ -87,5 +87,12 @@ line.
    an existing test gets a letter (`03h-...`) and goes in `tests/variants/`.
 1. Start from the template for its type in `../templates/`, and open it with one
    line saying what it tests and which rules it exercises.
-1. Lint it clean, run the suite, and look at the screenshots.
+1. Lint it clean, run the suite, and look at the screenshots. Read the
+   harness's counts, not only the pictures: a title hit is easy to miss in a
+   screenshot.
 1. Record the run, and add a `FINDINGS.md` entry for what it showed.
+
+If the suite cannot run (no network access to jsDelivr, or no Playwright), do
+not record anything: the matrix holds only measured runs. Lint the test, add it,
+and say in your report and in the `FINDINGS.md` entry that it is not yet
+measured; the next full run records it.

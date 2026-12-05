@@ -12,6 +12,69 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-04: a Haiku agent adds a test from the documentation alone
+
+This tested whether the `eval/` layout and its documentation are enough for a
+lower-tier model to add a test with no other help. A Claude Haiku 5.5 subagent
+worked in a throwaway clone of the repository (no remote; the local
+`node_modules` linked in). Its only instructions were the task: add a flowchart
+test of home-lab DNS resolution (client, Pi-hole, Unbound, root, TLD, and
+authoritative servers, with a failure path), following the repository's own
+documentation from the root `CLAUDE.md`, without committing, pushing, using
+GitHub, or pasting into websites. The prompt did not name `eval/`, the README,
+the templates, or any command.
+
+**What it got right:**
+
+- **It found the workflow:** root `CLAUDE.md` → `mermaid/README.md` →
+  `eval/README.md` → the standard, the `mermaid-diagram` skill, and the flowchart
+  template, then an existing test as an example.
+- **The test file followed the layout:** `eval/tests/09-home-lab-dns-resolution.md`,
+  the next two-digit prefix, started from the flowchart template, with a first
+  line saying what it tests and which rules it exercises (every cited rule ID
+  exists). It used ELK, the white card, groups, a legend, and distinct labels, and
+  it linted clean on the first try. `test_lint.py` and `gen.py` ran as
+  documented.
+
+**What it missed:**
+
+- **It skipped the render and record steps.** It read "no external websites" as
+  covering `evaluate.py`'s download of Mermaid 12.3.0 and 11.16.1 from jsDelivr.
+  The prompt's wording caused that, not the documentation: `eval/README.md`
+  lists jsDelivr access as a requirement. With the steps skipped, it wrote no
+  `FINDINGS.md` entry and recorded nothing, which the README's "Add a test" steps
+  require.
+- **Its own check missed a layout problem.** It wrote a local render script and
+  looked at the light screenshot only, and reported the layout clean. Running the
+  documented harness on its file afterwards gave 0 crossings and 0 edges through
+  nodes in all four renders, but **1 edge through a title in every one**: "3 who
+  serves com?" enters the "Public DNS hierarchy" group through its title
+  (MMD-LAYOUT-09). The harness counts that; a quick look at a light screenshot did
+  not catch it.
+
+**Documentation gaps it reported**, checked:
+
+- `eval/README.md`, "Add a test", says nothing about a test that cannot be run
+  (for example, with no network): confirmed, minor.
+- `eval/matrix/record.py`'s usage line still shows `--rev r1.1.3`: confirmed,
+  stale example.
+- The `mermaid-diagram` skill and `tools/README.md` use `--out /tmp/mermaid-check`
+  for the render check: confirmed. That suits the repository, but sessions with a
+  scratchpad rule will hesitate over it.
+- "No local-only render path": the harness has no switch to skip the jsDelivr
+  renderers. Confirmed, but by design; the README states the requirement.
+
+The first three were fixed the same day: "Add a test" now says what to do when
+the suite cannot run and to read the counts, not only the screenshots;
+`record.py` shows `--rev r2.0.0`; the skill and the tools README take any
+scratch folder for `--out`.
+
+**Verdict:** the layout works. A Haiku-class agent found the suite, named and
+placed the test correctly, and followed the standard without help. The weak
+point is the step that needs judgment: running the harness and reading its
+counts rather than trusting a screenshot. The test file was not added to the
+suite; it stays in the throwaway clone.
+
 ## 2026-12-04: test suite consolidated into `eval/`
 
 The four evaluation folders and the test matrix moved here. The suite is now

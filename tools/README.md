@@ -34,8 +34,11 @@ standard.
 Renders every block and checks its layout (MMD-VER-01 to 04).
 
 ```text
-python3 mermaid/tools/render_check.py --out /tmp/mermaid-check FILE.md
+python3 mermaid/tools/render_check.py --out OUT_DIR FILE.md
 ```
+
+`OUT_DIR` is any scratch folder outside the repository, such as a session
+scratchpad or a `mktemp -d` folder.
 
 - Renders each block as written with Mermaid 12.3.0 from jsDelivr (GitHub's
   version; `--version` changes it) and, for flowchart, state, class, and ER
