@@ -7,7 +7,7 @@ test renders per host and revision.
 | Path | Holds |
 | -- | -- |
 | [FINDINGS.md](FINDINGS.md) | Every evaluation, newest first, dated, with the guide or standard revision it tested and the rule it led to |
-| [tests/](tests/) | Tests `01`–`08`, one diagram type or layout problem each, written to the current standard |
+| [tests/](tests/) | The numbered tests (`NN-<what-it-tests>.md`), one diagram type or layout problem each, written to the current standard |
 | `tests/variants/` | Alternative forms that a rule cites: `03g-state-split-dagre` (MMD-LAYOUT-04) and `02b-title-nbsp` (MMD-LAYOUT-09) |
 | [matrix/TEST-MATRIX.md](matrix/TEST-MATRIX.md) | Each test's result per renderer and per revision, generated from `matrix/results.jsonl` |
 | `renders/` | Screenshots and raw metrics from the last local run; ignored by git |
@@ -86,8 +86,10 @@ line.
 
 ## Add a test
 
-1. Name it with the next two-digit prefix (`09-<what-it-tests>.md`); a variant of
-   an existing test gets a letter (`03h-...`) and goes in `tests/variants/`.
+1. Name it with the next two-digit prefix after the highest one in `tests/`
+   (`ls tests/`); numbers named in `FINDINGS.md` or `matrix/results.jsonl` for
+   tests that were never added do not count. A variant of an existing test gets
+   a letter (`03h-...`) and goes in `tests/variants/`.
 1. Start from the template for its type in `../templates/`, and open it with one
    line saying what it tests and which rules it exercises.
 1. Lint it clean, run the suite, and look at the screenshots. Read the

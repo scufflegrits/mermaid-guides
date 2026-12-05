@@ -12,6 +12,68 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-04: third Haiku agent test, after the second round of fixes
+
+The same test again, on commit `932a55e` (the Python interpreter named in every
+render command, the legend placed inside the card in MMD-STY-06, the first
+entry's test marked as not kept), with a new Claude Haiku 5.5 subagent, a fresh
+clone, and the second run's prompt unchanged.
+
+**It completed the whole workflow again, and used the render check to fix a
+layout problem.** It read the same documents in the same order. Its first
+render failed `render_check.py` with an edge through the "Public DNS hierarchy"
+title; it applied the standard's fix (MMD-LAYOUT-09: an untitled group, with the
+group's name moved into the node labels), re-rendered clean, then ran the
+harness on the whole suite offline, recorded 36 rows, regenerated the matrix,
+ran the link checks, and wrote a findings entry. It used `~/.venv/bin/python`
+from the start, as the fixed commands now say.
+
+Its test, checked against its clone:
+
+| Renderer | Crossings | Through nodes | Through titles |
+| -- | -: | -: | -: |
+| 12.3.0 as written | 0 | 0 | 0 |
+| 12.2.0, ELK | 0 | 0 | 0 |
+| 12.2.0, dagre | 0 | 2 | 0 |
+| 11.16.1 without ELK | 0 | 1 | 0 |
+
+The dark 11.16.1 screenshot confirms the edge through a node: "iterate: A
+record" runs from the authoritative server into the TLD servers' box. The agent
+looked at the light screenshots only (MMD-VER-04 asks for both).
+
+**What no tool caught:** the authoritative server uses the "Recursive resolver"
+class, so it has Unbound's color and the legend names it wrongly. Lint and the
+layout counts cannot see meaning; MMD-VER-05 (check meaning against the source
+of truth) is a review step, and the agent did not do it.
+
+**Documentation gaps it reported**, checked:
+
+1. **A test number named but never kept.** `eval/README.md` says to use the next
+   two-digit prefix, and the earlier entries name a test 09 that was never
+   committed. The agent used 09, which is right; the README could say that only
+   files in `tests/` count. Confirmed, minor.
+1. **`eval/README.md` lists the tests as `01`–`08`**, which goes stale when a test
+   is added (the agent updated it). Confirmed, minor.
+1. **No rule for a flowchart that is clean under ELK but not under the dagre
+   fallback.** MMD-LAYOUT-01 and MMD-VER-02 judge the declared engine (ELK);
+   `render_check.py` reports the dagre copy but never fails on it; only state
+   diagrams get a fallback rule (MMD-LAYOUT-04). This is the intended trade-off
+   from the r1.1.4 decision, but no rule says so for flowcharts. Confirmed.
+1. **`render_check.py` counts problems without naming the edge**, so finding it
+   needs the screenshot. Confirmed; a usability gap.
+1. **MMD-VER-08 (lint) comes before MMD-VER-01 in the standard.** Confirmed; it
+   follows the workflow order (lint, then render), so likely deliberate.
+1. **"The root `CLAUDE.md` copies disagree."** Not confirmed: the repository's
+   `CLAUDE.md` and commit `932a55e` both give `~/.venv/bin/python`. The agent
+   was most likely shown a copy of `CLAUDE.md` loaded before that commit.
+
+**Verdict:** the workflow is now reliable for a Haiku-class agent. Three runs in
+a row found it, and the last two completed it; the third needed no recovery from
+a wrong command and fixed a layout problem by the rules. What it still misses is
+judgment the tools cannot supply: reading the dark screenshots and checking the
+diagram's meaning. Its test was not added to the suite; it stays in the
+throwaway clone.
+
 ## 2026-12-04: second Haiku agent test, after the fixes
 
 The same test as the next entry, repeated after commits `bbeb719` to `bbe0ca3`
