@@ -37,6 +37,37 @@ def hist(latest, rev, t):
     m = latest.get((rev, t, 'github-approx'))
     return '≈ ' + cell(m) if m else '—'
 
+MODEL_COLS = [('github-approx', 'GitHub approx.'), ('local-elk', 'ELK'), ('local-dagre', 'dagre'), ('m11-noelk', 'Mermaid 11, no ELK')]
+STEP_NAMES = [('lint', 'lint'), ('render_check', 'render check'), ('harness', 'harness'), ('record', 'record'), ('regenerate', 'regenerate')]
+
+def model_runs():
+    """The model-runs section, from model-runs.jsonl (written by ../models/score.py)."""
+    p = HERE / 'model-runs.jsonl'
+    rows = [json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()] if p.exists() else []
+    if not rows:
+        return []
+    out = ['', '### Model runs', '',
+           'One agent per row, given a frozen prompt from `../models/prompts/` and the repository at `Docs`. '
+           'Time, steps, and screenshots come from the agent\'s transcript; the layout cells are re-measured. '
+           'Meaning lists the answer-key items missed (`../models/keys/`).', '',
+           '| Prompt | Docs | Model | Run | Time | Tokens in / out | Steps missed | Screenshots (light / dark) | Fixed after render | '
+           + ' | '.join(n for _, n in MODEL_COLS) + ' | Meaning | Doc gaps (confirmed / reported) |',
+           '| -- | -- | -- | -: | -: | -: | -- | -- | -- | ' + ' | '.join('--' for _ in MODEL_COLS) + ' | -- | -- |']
+    order = {'haiku': 0, 'sonnet': 1, 'opus': 2, 'fable': 3}
+    for r in sorted(rows, key=lambda r: (r['prompt'], r['docs_commit'], order.get(r['model'], 9), r['run'])):
+        missed = [n for k, n in STEP_NAMES if not r['steps'].get(k)] + ([] if r.get('findings_entry') else ['findings'])
+        if (r.get('lint') or {}).get('must'):
+            missed.append(f"{r['lint']['must']} MUST lint findings left")
+        mins, secs = divmod(r['seconds'], 60)
+        gaps = '—' if r.get('gaps_reported') is None else f"{r.get('gaps_confirmed', '?')} / {r['gaps_reported']}"
+        render = r.get('render') or {}
+        out.append(f"| {r['prompt']} | `{r['docs_commit']}` ({r['standard']}) | {r['model']} | {r['run']} | {mins}:{secs:02d} | "
+                   f"{r['tokens_in'] // 1000}k / {r['tokens_out'] // 1000}k | {', '.join(missed) or 'none'} | "
+                   f"{r['screens']['light']} / {r['screens']['dark']} | {'yes' if r.get('fixed_after_render') else 'no'} | "
+                   + ' | '.join(cell(render.get(k)) if r.get('test') else '— no test' for k, _ in MODEL_COLS)
+                   + f" | {', '.join(r['meaning']) or '✅'} | {gaps} |")
+    return out
+
 def main():
     rows = [json.loads(l) for l in (HERE / 'results.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
     latest = {}  # later records replace earlier ones for the same rev/test/renderer
@@ -66,6 +97,7 @@ def main():
         runs.setdefault((rev, k, m['mermaid'], m['date']), set()).add(t)
     for (rev, k, v, d), ts in sorted(runs.items(), key=lambda x: (revkey(x[0][0]), [c for c, _ in COLS].index(x[0][1]))):
         out.append(f'| {rev} | {dict(COLS)[k]} | {v} | {d} | {len(ts)} |')
+    out += model_runs()
     out += ['', END]
     p = HERE / 'TEST-MATRIX.md'
     text = p.read_text(encoding='utf-8')

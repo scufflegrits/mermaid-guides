@@ -12,6 +12,73 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-04: model comparison, prompt B1-p1 on r2.0.0
+
+The first runs in the matrix's "Model runs" table: Haiku 5.5, Sonnet 5.5, and
+Opus 5.5, two runs each, run in parallel. Every agent got the same prompt,
+[models/prompts/B1-p1.md](models/prompts/B1-p1.md) (the second and third Haiku
+tests' wording), and a clean copy of commit `c78319a`. `models/score.py`
+measured each run from its transcript and re-rendered its diagram; the diagrams
+were scored against [models/keys/B1.md](models/keys/B1.md) by hand.
+
+| Model | Time (two runs) | Workflow | Meaning (key items missed) | dagre or Mermaid 11 |
+| -- | -- | -- | -- | -- |
+| Haiku | 2:42, 3:18 | Every step, both runs | K7; K4, K5, K7 | Edges through nodes in both |
+| Sonnet | 1:28, 1:27 | One run skipped the render check and the standard | K3, K5; K3 | Clean in both |
+| Opus | 2:35, 2:40 | Every step, both runs | None | Edges through nodes in both |
+
+**Time:** Sonnet took half as long as the others and used the fewest tokens.
+Haiku was the slowest and used the most: it read more and ran more commands.
+
+**Every model followed the workflow.** All six read the documents in nearly the
+same order, linted, ran the harness, recorded, regenerated the matrix, and wrote
+a findings entry; five ran the render check, and every run opened at least one
+dark screenshot. Four of the six fixed a title hit after the render check
+reported it, by MMD-LAYOUT-09.
+
+**Meaning separates the models, and each made its own kind of mistake.**
+
+- Haiku reused a class for a node of another role, so the legend misnames it
+  (K7), as in the third Haiku test. One run also had the authoritative server
+  reply to Pi-hole directly, bypassing Unbound.
+- Sonnet drew root, TLD, and authoritative as a chain (root to TLD to
+  authoritative), so the root appears to query the TLD (K3).
+- Opus drew Unbound with a two-way edge to each public server, matching the key
+  in both runs.
+
+**The dagre result follows the shape, not the model.** Both Sonnet diagrams are
+clean under dagre because a chain is easy to lay out. The correct shape, one
+resolver talking to three servers, put edges through nodes under dagre in all
+four Haiku and Opus runs. So a dagre rule for flowcharts would ask authors to
+fix the accurate drawing, not the wrong one: test 09 must show a fix for that
+shape before such a rule is written.
+
+**Documentation gaps reported by more than one run**, checked:
+
+1. **No format for a findings entry** (four runs). Confirmed.
+1. **No rule for a flowchart clean under ELK but not under dagre** (three runs).
+   Confirmed; the open question above.
+1. **"Known results" in `README.md` lists only some of the expected non-zero
+   counts**: test 01's dagre and 11.16.1 crossings and test 03's dagre problems
+   are missing (two runs). Confirmed.
+1. **The FINDINGS introduction says each section ends with a command that shows
+   its original write-up**, which only the entries from the old evaluation
+   folders can do (two runs). Confirmed.
+1. **A new test's heading is not described**: tests open with a `#` title, then
+   the line the README describes (two runs). Confirmed.
+1. **The test number 09 named in earlier findings entries** still confused three
+   runs, although each chose 09 correctly. Not a gap: the README rule is clear.
+
+Single-run reports confirmed: the label-overlap count is computed but not
+recorded or documented (it hid two label overlaps on 11.16.1 in one Haiku run);
+the flowchart template has no decision or outcome classes, so agents borrow them
+from test 08; `record.py` records the whole suite again, not only the new test;
+and the README's "Add a test" steps do not mention `render_check.py`.
+
+**Limits:** two runs per model; a parallel start, so the times include shared
+load; "Tokens in" counts every request's whole context, cached or not. The
+meaning scores are one reviewer's reading of the key.
+
 ## 2026-12-04: third Haiku agent test, after the second round of fixes
 
 The same test again, on commit `932a55e` (the Python interpreter named in every
@@ -39,7 +106,9 @@ Its test, checked against its clone:
 
 The dark 11.16.1 screenshot confirms the edge through a node: "iterate: A
 record" runs from the authoritative server into the TLD servers' box. The agent
-looked at the light screenshots only (MMD-VER-04 asks for both).
+opened three screenshots (its transcript, read later, shows which): the render
+check's light one, the ELK dark one, and the 11.16.1 light one, which shows the
+edge through the TLD box. It did not report that edge.
 
 **What no tool caught:** the authoritative server uses the "Recursive resolver"
 class, so it has Unbound's color and the legend names it wrongly. Lint and the
@@ -70,8 +139,8 @@ of truth) is a review step, and the agent did not do it.
 **Verdict:** the workflow is now reliable for a Haiku-class agent. Three runs in
 a row found it, and the last two completed it; the third needed no recovery from
 a wrong command and fixed a layout problem by the rules. What it still misses is
-judgment the tools cannot supply: reading the dark screenshots and checking the
-diagram's meaning. Its test was not added to the suite; it stays in the
+judgment the tools cannot supply: acting on what a screenshot shows and checking
+the diagram's meaning. Its test was not added to the suite; it stays in the
 throwaway clone.
 
 ## 2026-12-04: second Haiku agent test, after the fixes

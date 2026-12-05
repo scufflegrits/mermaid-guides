@@ -101,3 +101,31 @@ If the suite cannot run (no Playwright, or no browser), do
 not record anything: the matrix holds only measured runs. Lint the test, add it,
 and say in your report and in the `FINDINGS.md` entry that it is not yet
 measured; the next full run records it.
+
+## Compare models
+
+A model run gives one agent a frozen prompt and a clean copy of the repository,
+then measures what it did. It tests whether the documentation can be followed,
+and by which models; the runs are in the matrix's "Model runs" table.
+
+| Path | Holds |
+| -- | -- |
+| `models/prompts/<brief>-p<n>.md` | The exact prompt, versioned. Never edit one a run has used: copy it to the next `p<n>` |
+| `models/keys/<brief>.md` | What a correct diagram for the brief shows, for scoring meaning; agents never see it |
+| `models/prepare.py` | Makes the agent's copy (committed `HEAD`, without `models/` and the run data) and prints the prompt |
+| `models/score.py` | Measures a finished run from its transcript and its copy, and appends it to `matrix/model-runs.jsonl` |
+
+A change to the documentation the agents read shows as a new `Docs` commit in
+the table; a change to the prompt, as a new prompt version. Compare runs only
+within one prompt version and one docs commit. From `mermaid/eval/`:
+
+```bash
+python3 models/prepare.py B1-p1 RUN_DIR      # then give RUN_DIR/prompt.txt to the agent
+~/.venv/bin/python models/score.py RUN_DIR --model haiku --run 1 --transcript AGENT.jsonl --dry-run
+```
+
+Read the agent's diagram against the key and its report against the
+documentation, then run `score.py` again without `--dry-run`, with `--meaning`
+(missed key items), `--gaps-reported`, and `--gaps-confirmed`, and regenerate
+the matrix. The agent's transcript is the subagent's `.jsonl` under the Claude
+Code session's `subagents/` folder.

@@ -121,6 +121,19 @@ Real GitHub where it was measured; ≈ marks the jsDelivr approximation.
 | r2.0.0 | Local ELK | 12.2.0 | 2026-12-04 | 13 |
 | r2.0.0 | Mermaid 11, no ELK | 11.16.1 | 2026-12-04 | 13 |
 
+### Model runs
+
+One agent per row, given a frozen prompt from `../models/prompts/` and the repository at `Docs`. Time, steps, and screenshots come from the agent's transcript; the layout cells are re-measured. Meaning lists the answer-key items missed (`../models/keys/`).
+
+| Prompt | Docs | Model | Run | Time | Tokens in / out | Steps missed | Screenshots (light / dark) | Fixed after render | GitHub approx. | ELK | dagre | Mermaid 11, no ELK | Meaning | Doc gaps (confirmed / reported) |
+| -- | -- | -- | -: | -: | -: | -- | -- | -- | -- | -- | -- | -- | -- | -- |
+| B1-p1 | `c78319a` (r2.0.0) | haiku | 1 | 2:42 | 2149k / 29k | none | 1 / 2 | yes | ✅ | ✅ | ⚠️ 2 thru node | ✅ | K7 | 3 / 4 |
+| B1-p1 | `c78319a` (r2.0.0) | haiku | 2 | 3:18 | 2476k / 32k | none | 2 / 1 | yes | ✅ | ✅ | ⚠️ 2 cross, 2 thru node | ⚠️ 2 cross, 2 thru node | K4, K5, K7 | 2 / 4 |
+| B1-p1 | `c78319a` (r2.0.0) | sonnet | 1 | 1:28 | 509k / 6k | render check | 1 / 1 | yes | ✅ | ✅ | ✅ | ✅ | K3, K5 | 2 / 3 |
+| B1-p1 | `c78319a` (r2.0.0) | sonnet | 2 | 1:27 | 790k / 8k | none | 1 / 2 | no | ✅ | ✅ | ✅ | ✅ | K3 | 4 / 6 |
+| B1-p1 | `c78319a` (r2.0.0) | opus | 1 | 2:35 | 1361k / 14k | none | 1 / 3 | yes | ✅ | ✅ | ⚠️ 2 thru node | ⚠️ 1 thru node | ✅ | 4 / 6 |
+| B1-p1 | `c78319a` (r2.0.0) | opus | 2 | 2:40 | 1465k / 15k | none | 1 / 3 | yes | ✅ | ✅ | ⚠️ 1 thru node | ✅ | ✅ | 6 / 7 |
+
 <!-- END MATRIX -->
 
 ## Recording a new run

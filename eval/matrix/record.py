@@ -81,4 +81,5 @@ def main():
             out.write(json.dumps(rec) + '\n'); n += 1
     print(f'recorded {n} measurements for {a.rev}')
 
-main()
+if __name__ == '__main__':
+    main()
