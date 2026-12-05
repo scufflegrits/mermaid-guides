@@ -41,7 +41,7 @@ sequenceDiagram
       IDP-->>USER: ID token
       USER->>CA: Request cert with token and public key
       CA->>CA: Check group and principal policy
-      opt Policy denies the principal
+      break Policy denies the principal
         CA-->>USER: Refused, principal not allowed
       end
       CA-->>USER: Certificate valid 8 hours

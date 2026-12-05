@@ -1,6 +1,6 @@
 ---
 Title: Mermaid diagram standard
-Version: r2.2.0
+Version: r2.2.1
 Updated: 2026-12-05
 Status: current
 Audience: AI agents that generate or edit Mermaid diagrams in this repository
@@ -342,8 +342,13 @@ A misplaced `end` silently nests one group inside another.
 
 **MUST** · Check: lint · Why: [labels and relationships](mermaid-best-practices-r1.1.6.md#labels-and-relationships)
 
-Node, subgraph, and edge labels are quoted (`["Edge firewall"]`,
-`|"WAN uplink"|`). Use `<br/>` for intentional line breaks.
+Quote labels wherever the syntax allows it: flowchart node, subgraph, and edge
+labels (`["Edge firewall"]`, `|"WAN uplink"|`), state names
+(`state "Running" as SVC_RUNNING`), class display names
+(`class CHECK["Check"]`), and ER relationship labels with spaces
+(`: "member of"`). State transition labels, class relationship labels, and
+sequence message text cannot be quoted; they are bare text after `:`, so keep
+`;` out of them (MMD-SRC-05). Use `<br/>` for intentional line breaks.
 
 ### MMD-REL-02: Choose arrows by meaning and explain them in a legend
 
@@ -439,7 +444,8 @@ templates do. The card is presentational and carries no meaning.
 | ER | `subgraph SG_CARD[" "]` holding everything, with `class SG_CARD groupCard`; needs Mermaid 11.17.0 or later |
 | sequence | `box rgb(255,255,255)` around all participants, plus a white `rect` around the messages; keep text on the rightmost participant short |
 
-`classDef groupCard fill:#ffffff,stroke:none` in each case.
+Flowchart, state, and ER cards use `classDef groupCard fill:#ffffff,stroke:none`;
+class and sequence diagrams use the native forms in the table instead.
 
 ### MMD-STY-06: Build the legend inside the diagram
 
@@ -539,14 +545,17 @@ The dagre copy of a flowchart is judged by MMD-LAYOUT-12, not here.
 **MUST** · Check: render · Why: [errors that exit 0](mermaid-best-practices-r1.1.6.md#errors-that-exit-0)
 
 `FAILED`, `CHECK` (a negative size), a printed `Error`, or a console error fails
-the block even when a picture appears. Some editors keep showing the last good
+the block even when a picture appears; the render check reports a console error
+as `FAILED`. Some editors keep showing the last good
 drawing after an error.
 
 ### MMD-VER-04: Look at the drawing on white and on `#0d1117`
 
 **MUST** · Check: render · Why: [render every block](mermaid-best-practices-r1.1.6.md#2-render-every-block-you-changed)
 
-If you cannot view images, say the drawing was not inspected.
+A `clean` result does not replace looking: the counts do not see every problem.
+Open every `LOOK` render too (label overlaps, or text outside the white card,
+MMD-STY-05). If you cannot view images, say the drawing was not inspected.
 
 ### MMD-VER-05: Check meaning against the source of truth
 

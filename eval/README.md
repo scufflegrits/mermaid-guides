@@ -1,6 +1,6 @@
 # Mermaid evaluation suite
 
-The evidence behind the [Mermaid standard](../mermaid-standard-r2.2.0.md): test
+The evidence behind the [Mermaid standard](../mermaid-standard-r2.2.1.md): test
 diagrams kept current with the standard, what each evaluation found, and how each
 test renders per host and revision.
 
@@ -55,6 +55,11 @@ crossings; 01 also has 1 crossing on 11.16.1. 03g counts two crossings where
 under dagre and on 11.16.1, and for 11b also an edge through a title under ELK
 and 12.3.0. 11c has 2 label overlaps on 11.16.1, also by design.
 
+`render_check.py` also marks four 12.3.0 renders `LOOK` for text outside the white
+card, which the matrix does not record: the state template and 03 (the
+`stopped` and `reset-failed` labels sit on the card's edge), 07 (`Web UI`), and
+11c (a client exchange's label). They are known and not yet fixed.
+
 ### Real GitHub
 
 The repository is private, so measure GitHub's renderer on a secret gist. It
@@ -86,7 +91,7 @@ measures their drawings. Paste only fictitious test diagrams.
 From `mermaid/`, with the standard's revision:
 
 ```bash
-~/.venv/bin/python eval/matrix/record.py --rev r2.2.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
+~/.venv/bin/python eval/matrix/record.py --rev r2.2.1 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
 ~/.venv/bin/python eval/matrix/gen.py && ~/.venv/bin/mdformat eval/matrix/TEST-MATRIX.md
 ```
 

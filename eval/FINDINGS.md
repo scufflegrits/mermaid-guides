@@ -12,6 +12,92 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-05: outside review 01 and r2.2.1
+
+An agent outside this session was given `mermaid/private/prompt01.md` (kept out
+of git): draw five diagrams from stated facts, one per template, using only the
+repository's documents, then review the system. It changed no tracked file.
+
+**Its diagrams:** a log-collection hub flowchart, a backup-job state diagram, an
+ACME renewal sequence, an asset-inventory ER diagram, and a check-plugin class
+diagram.
+
+- Re-checked here: they lint clean, and they match its report on 12.3.0 and, for
+  the flowchart, on 11.16.1. Each matches the facts it was given. The only
+  measured problem is 4 crossings in the state diagram's dagre copy, which it
+  reported; it kept ELK.
+- The flowchart followed the r2.2.0 hub rule without being told. The senders
+  sit above the collector in an untitled group, the store and dashboard below
+  it, and each reject rides on that sender's exchange.
+- Not marked: the flowchart's full-volume failure appears only in edge labels,
+  with no failure edge class. That fits MMD-LAYOUT-12's wording but loses the
+  failure styling.
+- The prompt itself was ambiguous: "retry at most three times" and "after the
+  third failure it stays Failed" disagree. The agent said so and stated its
+  reading.
+
+**Its findings, checked:**
+
+1. **The sequence template's meaning was wrong.** After an `opt Policy denies the principal` block, the CA still sent "Certificate valid 8 hours", so a
+   denied request got a certificate. Test 04 had the same block. Confirmed.
+1. **The render check printed `clean` with text outside the white card**, shown
+   in its intermediate state screenshot, and captured no console errors,
+   although MMD-VER-03 counts one as a failure. Both confirmed.
+1. **MMD-REL-07 was linted for flowcharts and state diagrams only.** A repeated
+   label on neighbouring ER or class relationships passed, solid or dotted. It
+   reported only the dotted ER case; the gap was wider. Confirmed.
+1. **MMD-STY-05 ended "`classDef groupCard` in each case"**, contradicting its
+   own table for class and sequence diagrams. Confirmed.
+1. **MMD-REL-01 said to quote every displayed label**, but state transitions,
+   class relationships, and sequence messages cannot be quoted. Confirmed.
+1. **Minor:** the ER template's "0 crossings under ELK" check ignored the dagre
+   exception (MMD-LAYOUT-03), and `OUT_DIR` had to be "outside the repository"
+   although an ignored folder works. Confirmed.
+
+**Fixed in r2.2.1:**
+
+- **Sequence template and test 04.** The policy check is now a `break`: the
+  refusal ends the exchange, and the certificate and login follow only when
+  policy allows. A nested `alt` was tried first. It was correct, but a third
+  nesting level widened the message region past the white participant box,
+  leaving a dark notch at the right. The template now says when to use `opt`,
+  `break`, and `alt`.
+- **`render_check.py`:**
+  - An error logged to the browser console makes the render `FAILED`.
+  - Text outside the white card makes it `LOOK` and is named; so does a sequence
+    message region wider than the participant box. It is `LOOK`, not `CHECK`,
+    because existing drawings have it: the state template and 03 (`stopped` and
+    `reset-failed` on the card's edge), 07 (`Web UI`), and 11c. The screenshots
+    confirm them; fixing them is left open.
+  - Checked: two deliberately broken copies (a long state label, long text on
+    the sequence's rightmost participant) and the notched sequence are caught,
+    and console errors and uncaught exceptions are captured. No test or
+    template fails that did not fail before.
+- **Linter:** MMD-REL-07 now covers ER relationships (`--` and `..`) and class
+  relationships, with fixtures `rel07-er.md` and `rel07-class.md`. Entities that
+  appear only in dotted relationships are now ID-checked (MMD-ID-01). Every
+  template, test, and review diagram still lints clean.
+- **Standard r2.2.1:**
+  - MMD-REL-01 says which labels can be quoted.
+  - MMD-STY-05's last line matches its table.
+  - MMD-VER-03 says the render check reports console errors.
+  - MMD-VER-04 says a `clean` result does not replace looking, and to open
+    every `LOOK` render.
+- **Other documents:**
+  - The ER template's check names the declared engine.
+  - The skill and the tools README allow an ignored folder for `OUT_DIR`, and
+    describe the new statuses.
+  - The tools README says a clean lint is not proof that a rule is met.
+- **Suite:** recorded as r2.2.1, with the same results as r2.2.0. Test 04 and the
+  sequence template are clean as written.
+
+**Not done:**
+
+- The other suggestions: a syntax table per type, and long-label and
+  self-message examples in the templates.
+- Fixing the `LOOK` cases above.
+- A rule on styling a failure that rides on an exchange label.
+
 ## 2026-12-05: r2.2.0 and r1.1.6: MMD-LAYOUT-12 covers the spokes' side
 
 From the test 11 entry below. MMD-LAYOUT-12 now also says:
@@ -620,7 +706,7 @@ tests. The templates, which carry the same cards, were measured on both on
 ## 2026-12-04: r2.0.0 templates and white cards
 
 This tested the five templates in `../templates/` that
-`mermaid-standard-r2.0.0` (now archived; see [r2.1.0](../mermaid-standard-r2.1.0.md)) tells agents to start
+`mermaid-standard-r2.0.0` (now archived; see the current [standard](../mermaid-standard-r2.2.1.md)) tells agents to start
 from, plus one variant:
 
 - `flowchart`: the r1.1.4 starter template.

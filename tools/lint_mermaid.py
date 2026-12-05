@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint Mermaid diagrams against mermaid-standard-r2.2.0.md.
+"""Lint Mermaid diagrams against mermaid-standard-r2.2.1.md.
 
 Usage:
   lint_mermaid.py [--json] [--standard PATH] FILE [FILE ...]
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.2.0.md'
+DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.2.1.md'
 
 # Diagram types and their layout policy (MMD-LAYOUT-01, 02).
 ELK_TYPES = {'flowchart', 'state', 'class', 'er'}
@@ -376,6 +376,18 @@ def lint_flowchart(b, d, decl_word):
         b.add('MMD-STY-05', 'MUST', card, 'assign the card its class: class SG_CARD groupCard')
 
 
+# Relationship lines: ER (identifying -- and non-identifying ..) and class
+# (associations, inheritance, composition, aggregation, dependency, with
+# optional quoted cardinalities). Group 3 is the label, if any.
+ER_REL = re.compile(r'([A-Za-z_][\w-]*)\s+\S*(?:--|\.\.)\S*\s+([A-Za-z_][\w-]*)\s*:\s*(.*)$')
+CLASS_REL = re.compile(r'([A-Za-z_]\w*)\s*(?:"[^"]*"\s*)?[<>*o|]*(?:--|\.\.)[<>*o|]*\s*(?:"[^"]*"\s*)?([A-Za-z_]\w*)\s*(?::\s*(.*))?$')
+
+
+def label_text(raw):
+    raw = (raw or '').strip()
+    return raw[1:-1].strip() if len(raw) > 1 and raw[0] == raw[-1] == '"' else raw or None
+
+
 def check_rel07(b, edges):
     by_end = {}
     for i, a, c, label in edges:
@@ -431,10 +443,14 @@ def lint_state(b, d, decl_word):
 
 def lint_class(b, d, decl_word):
     stmts = stmt_lines(b, d)
-    declared, card, braces = set(), None, 0
+    declared, card, braces, edges = set(), None, 0, []
     for i, l in stmts:
         s = l.strip()
         braces += s.count('{') - s.count('}')
+        m = CLASS_REL.match(s)
+        if m:
+            edges.append((i, m.group(1), m.group(2), label_text(m.group(3))))
+            continue
         m = re.match(r'namespace\s+(\S+)', s)
         if m:
             if m.group(1) == 'SG_CARD':
@@ -452,11 +468,12 @@ def lint_class(b, d, decl_word):
         b.add('MMD-SRC-06', 'MUST', d, 'unbalanced { } in class or namespace blocks')
     if card is None:
         b.add('MMD-STY-05', 'MUST', d, 'no white card: declare every class inside namespace SG_CARD { ... }')
+    check_rel07(b, edges)
 
 
 def lint_er(b, d, decl_word):
     stmts = stmt_lines(b, d)
-    entities, card, depth = set(), None, 0
+    entities, card, depth, edges = set(), None, 0, []
     for i, l in stmts:
         s = l.strip()
         if s.startswith('subgraph'):
@@ -467,11 +484,14 @@ def lint_er(b, d, decl_word):
         if s == 'end':
             depth -= 1
             continue
-        m = re.match(r'([A-Za-z_][\w-]*)\s+\S*--\S*\s+([A-Za-z_][\w-]*)\s*:', s) or re.match(r'([A-Za-z_][\w-]*)\s*\{\s*$', s)
+        m = ER_REL.match(s)
         if m:
-            for x in m.groups():
-                if x:
-                    entities.add((x, i))
+            edges.append((i, m.group(1), m.group(2), label_text(m.group(3))))
+            entities.update({(m.group(1), i), (m.group(2), i)})
+            continue
+        m = re.match(r'([A-Za-z_][\w-]*)\s*\{\s*$', s)
+        if m:
+            entities.add((m.group(1), i))
     for x, i in entities:
         if not re.fullmatch(r'[A-Z][A-Z0-9_]*', x):
             b.add('MMD-ID-01', 'MUST', i, f'entity "{x}": use uppercase letters, digits, and underscores')
@@ -479,6 +499,7 @@ def lint_er(b, d, decl_word):
         b.add('MMD-SRC-06', 'MUST', d, 'subgraph and end lines do not balance')
     if card is None:
         b.add('MMD-STY-05', 'MUST', d, 'no white card: wrap everything in subgraph SG_CARD[" "] with class SG_CARD groupCard')
+    check_rel07(b, edges)
     check_classes(b, stmts, {x for x, _ in entities} | {'SG_CARD'})
 
 

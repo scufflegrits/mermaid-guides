@@ -1,6 +1,6 @@
 ---
 Template: sequenceDiagram
-Standard: mermaid-standard-r2.2.0.md
+Standard: mermaid-standard-r2.2.1.md
 Updated: 2026-12-04
 Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval/FINDINGS.md
 Rules: MMD-FM-01 to 06, MMD-LAYOUT-02, MMD-ID-01, MMD-SRC-01, 05, MMD-TYPE-03
@@ -62,7 +62,7 @@ sequenceDiagram
       IDP-->>USER: ID token
       USER->>CA: Request cert with token and public key
       CA->>CA: Check group and principal policy
-      opt Policy denies the principal
+      break Policy denies the principal
         CA-->>USER: Refused, principal not allowed
       end
       CA-->>USER: Certificate valid 8 hours
@@ -85,8 +85,12 @@ sequenceDiagram
 1. **Replace the participants** with uppercase IDs and readable names, in the
    order the reader should scan them.
 1. **Use `->>` for requests and `-->>` for responses.**
-1. **Show the failure paths** the reader relies on with `alt`, `else`, and `opt`
-   (MMD-TYPE-03).
+1. **Show the failure paths** the reader relies on with `alt`, `else`, `opt`,
+   and `break` (MMD-TYPE-03). A message after an `opt` block happens on both
+   paths, so `opt` is only for a step that may or may not happen while the rest
+   goes on regardless. Use `break` for a failure that ends the exchange (nothing
+   after the block happens on that path), and `alt` and `else` for outcomes that
+   each continue, with everything that belongs to one outcome inside its branch.
 1. **Keep every participant inside the white `box`** and every message inside
    the white `rect` region (MMD-STY-05). Keep self-messages and notes on the
    rightmost participant short, so frames do not stretch past the box, and keep

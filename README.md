@@ -8,7 +8,7 @@ which runs this workflow.
 
 | Document | Purpose |
 | -- | -- |
-| [Diagram standard r2.2.0](mermaid-standard-r2.2.0.md) | The rules new diagrams are generated from, each with an ID, a level, a check, and a link to its rationale; written for AI agents |
+| [Diagram standard r2.2.1](mermaid-standard-r2.2.1.md) | The rules new diagrams are generated from, each with an ID, a level, a check, and a link to its rationale; written for AI agents |
 | [Templates](templates/) | One tested starting block per diagram type: [flowchart](templates/flowchart.md), [state](templates/state.md), [class](templates/class.md), [ER](templates/er.md), [sequence](templates/sequence.md) |
 | [Tools](tools/README.md) | `lint_mermaid.py` checks source against the standard by rule ID; `render_check.py` renders and measures each block and saves light and dark screenshots; `render-check.html` does the same in any browser; `eval/` holds the evaluation harness |
 

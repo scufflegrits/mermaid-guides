@@ -8,18 +8,22 @@ For each block, in a headless Chromium-based browser:
 - renders it as written (the GitHub view: Mermaid 12.3.0 by default) and, for
   flowchart, state, class, and ER diagrams, a copy forced to dagre (the
   fallback a host without ELK draws);
-- reports parse or render errors, negative sizes, edge crossings, edges through
-  nodes, edges through group-title text, and edge labels that overlap another
-  label or a node, naming the edges, nodes, labels, and titles involved;
+- reports parse or render errors, errors logged to the browser console,
+  negative sizes, edge crossings, edges through nodes, edges through group-title
+  text, edge labels that overlap another label or a node, and text that extends
+  outside the white card (MMD-STY-05), naming the edges, nodes, labels, titles,
+  and text involved;
 - saves PNG screenshots on white and on #0d1117 (GitHub dark) to --out, for
   looking at (MMD-VER-04).
 
 Prints one line per render, with one indented line per problem found, and a
-summary. Status: FAILED (an error), CHECK (a negative size, a crossing, an edge
-through a node or a title: MMD-VER-02), LOOK (label overlaps only; only
-MMD-LAYOUT-12 counts them, for a hub drawn without ELK: --version 11.16.1;
-otherwise open the screenshot and fix or report what you see), or
-clean. Exit status: 1 if a block fails to render or the as-written render is
+summary. Status: FAILED (a parse or render error, or an error in the browser
+console: MMD-VER-03), CHECK (a negative size, a crossing, an edge through a node
+or a title: MMD-VER-02), LOOK (label overlaps or text outside the white card
+only: open the screenshot and fix or report what you see; MMD-LAYOUT-12 counts
+label overlaps for a hub drawn without ELK, --version 11.16.1), or clean. Clean
+means only that none of these were measured: still look at the screenshots
+(MMD-VER-04). Exit status: 1 if a block fails to render or the as-written render is
 CHECK, 2 on a usage error, else 0. The dagre copy is reported but never fails
 the run.
 
@@ -89,7 +93,7 @@ async (src) => {
   const labelEls = [...svg.querySelectorAll('g.edgeLabel, .edgeLabel')];
   const labels = labelEls.filter(e => !labelEls.some(o => o !== e && o.contains(e)))
     .map(g => ({ r: g.getBoundingClientRect(), t: short(g.textContent || '') })).filter(l => l.r.width > 2 && l.r.height > 2);
-  const details = { crossings: [], through: [], titleHits: [], labelOverlap: [] };
+  const details = { crossings: [], through: [], titleHits: [], labelOverlap: [], outsideCard: [] };
   const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) < d;
   const inter = (p1, p2, p3, p4) => { const d = (p2.x - p1.x) * (p4.y - p3.y) - (p2.y - p1.y) * (p4.x - p3.x);
     if (Math.abs(d) < 1e-9) return null; const t = ((p3.x - p1.x) * (p4.y - p3.y) - (p3.y - p1.y) * (p4.x - p3.x)) / d,
@@ -151,8 +155,38 @@ async (src) => {
     const a = Math.atan2(P[i].y - P[i - 1].y, P[i].x - P[i - 1].x), b = Math.atan2(P[i + 1].y - P[i].y, P[i + 1].x - P[i].x);
     let d = Math.abs(a - b); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 0.5) k++; } return s + k; }, 0);
   const edgeLen = Math.round(polys.reduce((s, P) => s + P.slice(1).reduce((t, p, i) => t + Math.hypot(p.x - P[i].x, p.y - P[i].y), 0), 0));
+  // Text outside the white card (MMD-STY-05). The card is the shape of the SG_CARD group (flowchart,
+  // state, class, ER) or the largest white rect (the sequence box); none found means no check.
+  const area = e => { const r = e.getBoundingClientRect(); return r.width * r.height; };
+  const cardGroup = [...svg.querySelectorAll('[id*="SG_CARD"]')].sort((a, b) => area(b) - area(a))[0];
+  const cardShape = cardGroup ? cardGroup.querySelector('rect, path, polygon')
+    : [...svg.querySelectorAll('rect.rect')].filter(r => /^(rgb\(255, ?255, ?255\)|#fff(fff)?|white)$/i.test(r.getAttribute('fill') || ''))
+        .sort((a, b) => area(b) - area(a))[0];
+  let outsideCard = 0;
+  if (cardShape) {
+    const k = cardShape.getBoundingClientRect(), seen = new Set();
+    // A sequence diagram's white message region wider than its participant box leaves a dark notch.
+    if (!cardGroup) for (const r of svg.querySelectorAll('rect.rect')) {
+      const b = r.getBoundingClientRect();
+      if (r !== cardShape && /^(rgb\(255, ?255, ?255\)|#fff(fff)?|white)$/i.test(r.getAttribute('fill') || '')
+          && (b.left < k.left - 1 || b.right > k.right + 1)) {
+        outsideCard++; details.outsideCard.push('a white rect region extends past the white participant box');
+      }
+    }
+    const w = document.createTreeWalker(svg, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      if (!n.data.trim() || n.parentElement.closest('style')) continue;
+      const g = document.createRange(); g.selectNodeContents(n);
+      const b = g.getBoundingClientRect();
+      if (b.width < 1 || b.height < 1) continue;
+      if (b.left < k.left - 1 || b.right > k.right + 1 || b.top < k.top - 1 || b.bottom > k.bottom + 1) {
+        const t = short(n.data);
+        if (!seen.has(t)) { seen.add(t); outsideCard++; details.outsideCard.push(`text "${t}" extends outside the white card`); }
+      }
+    }
+  }
   return { w: Math.round(vb.width), h: Math.round(vb.height), neg, edges: polys.length, nodes: nodes.length,
-           crossings: crossings.length, through, titleHits, nodeOverlap, labelOverlap, sharpBends: bend, edgeLen, details };
+           crossings: crossings.length, through, titleHits, nodeOverlap, labelOverlap, outsideCard, sharpBends: bend, edgeLen, details };
 }
 """
 
@@ -219,21 +253,29 @@ def main(argv=None):
             print(f'{local} not found; loading Mermaid {a.version} from jsDelivr', file=sys.stderr)
             pg.add_script_tag(url=f'https://cdn.jsdelivr.net/npm/mermaid@{a.version}/dist/mermaid.min.js')
         pg.evaluate("mermaid.initialize({startOnLoad:false})")
+        # MMD-VER-03: an error in the browser console fails the block even when a picture appears.
+        logged = []
+        pg.on('console', lambda msg: logged.append(msg.text) if msg.type == 'error' else None)
+        pg.on('pageerror', lambda err: logged.append(str(err)))
         for f, line, src in jobs:
             variants = [('as-written', src)]
             if not a.no_dagre and dtype(src).startswith(ELK_TYPES) and src.startswith('---'):
                 variants.append(('dagre', with_layout(src, 'dagre')))
             for lay, s in variants:
+                logged.clear()
                 m = pg.evaluate(MEASURE, s)
+                if 'error' not in m and logged:
+                    m = {'error': 'console error: ' + logged[0]}
                 r = {'file': str(f), 'line': line, 'layout': lay, 'mermaid': a.version}
                 tag = f'{f.stem}-L{line}-{lay}'
                 if 'error' in m:
                     r['status'] = 'FAILED'
                     r['error'] = ' '.join(m['error'].split())[:200]
                 else:
-                    r.update({k: m[k] for k in ('w', 'h', 'neg', 'crossings', 'through', 'titleHits', 'labelOverlap', 'details')})
+                    r.update({k: m[k] for k in ('w', 'h', 'neg', 'crossings', 'through', 'titleHits', 'labelOverlap',
+                                                'outsideCard', 'details')})
                     problems = m['neg'] or m['crossings'] or m['through'] or m['titleHits']
-                    r['status'] = 'CHECK' if problems else 'LOOK' if m['labelOverlap'] else 'clean'
+                    r['status'] = 'CHECK' if problems else 'LOOK' if m['labelOverlap'] or m['outsideCard'] else 'clean'
                     shots = []
                     for name, bg in (('light', '#ffffff'), ('dark', '#0d1117')):
                         pg.evaluate(f"document.body.style.background='{bg}'")
@@ -251,16 +293,17 @@ def main(argv=None):
                 else:
                     detail = ', '.join(f'{r[k]} {n}' for k, n in (('neg', 'negative size'), ('crossings', 'crossings'),
                                        ('through', 'through nodes'), ('titleHits', 'through titles'),
-                                       ('labelOverlap', 'label overlaps')) if r[k]) or 'no layout problems'
+                                       ('outsideCard', 'outside the card'), ('labelOverlap', 'label overlaps'))
+                                      if r[k]) or 'no layout problems'
                     print(f"{f}:{line}: {lay}: {r['status']} {r['w']}x{r['h']}, {detail}")
-                    for k in ('crossings', 'through', 'titleHits', 'labelOverlap'):
+                    for k in ('crossings', 'through', 'titleHits', 'outsideCard', 'labelOverlap'):
                         for x in r['details'][k]:
                             print(f'    {x}')
         b.close()
     bad = sum(r['status'] in ('FAILED', 'CHECK') for r in results if r['layout'] == 'as-written')
     look = sum(r['status'] == 'LOOK' for r in results)
     print(f'{len(jobs)} block(s) rendered with Mermaid {a.version}; {bad} as-written render(s) need attention'
-          + (f', {look} render(s) with label overlaps to look at' if look else '')
+          + (f', {look} render(s) marked LOOK to look at' if look else '')
           + f'; screenshots in {a.out}/', file=sys.stderr)
     return 1 if failed else 0
 

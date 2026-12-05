@@ -1,11 +1,13 @@
 # Mermaid tools
 
-Tools for [mermaid-standard-r2.2.0](../mermaid-standard-r2.2.0.md). Python 3.9 or
+Tools for [mermaid-standard-r2.2.1](../mermaid-standard-r2.2.1.md). Python 3.9 or
 later, standard library only.
 
 ## lint_mermaid.py
 
-Checks Mermaid source against every rule the standard marks `Check: lint`.
+Checks Mermaid source against every rule the standard marks `Check: lint`. The
+checks are patterns over the source, not a parser: a clean lint is necessary,
+not proof that the rule is met, and review still applies.
 
 ```text
 python3 mermaid/tools/lint_mermaid.py FILE.md [MORE.md ...]
@@ -40,8 +42,9 @@ Renders every block and checks its layout (MMD-VER-01 to 04).
 Run it, and every tool in `eval/`, with a Python that has Playwright:
 `~/.venv/bin/python` in the [toolchain setup](../mermaid-toolchain-setup-r1.0.1.md).
 The linter and `tests/test_lint.py` need only the standard library, so any
-`python3` runs them. `OUT_DIR` is any scratch folder outside the repository, such as a session
-scratchpad or a `mktemp -d` folder.
+`python3` runs them. `OUT_DIR` is any scratch folder that git does not track: a session
+scratchpad, a `mktemp -d` folder, or an ignored folder in the repository such as
+`mermaid/private/`.
 
 - Renders each block as written with Mermaid 12.3.0 from
   `node_modules/mermaid-12.3.0` (GitHub's version; `--version` changes it, and a
@@ -49,11 +52,15 @@ scratchpad or a `mktemp -d` folder.
   diagrams, a copy forced to dagre.
 - Prints `clean`, `CHECK` (edge crossings, edges through nodes or title text, or
   a negative size: MMD-VER-02), `LOOK` (edge labels overlapping another label
-  or a node, which only MMD-LAYOUT-12 counts, for a hub without ELK), or `FAILED` (with Mermaid's error) for
-  each render, and saves PNGs on white and on `#0d1117` to `--out`.
+  or a node, which only MMD-LAYOUT-12 counts, for a hub without ELK; or text
+  outside the white card, or a sequence diagram's white message region wider
+  than its participant box: MMD-STY-05), or `FAILED` (Mermaid's error, or an
+  error logged to the browser console: MMD-VER-03) for each render, and saves
+  PNGs on white and on `#0d1117` to `--out`. `clean` means none of these was
+  measured; still look at the screenshots (MMD-VER-04).
 - Under each `CHECK` or `LOOK` line, names every problem: the two edges that
   cross, the edge and the node or title it runs through, the labels that
-  overlap. An edge is named by its end nodes and its edge ID, if it has one.
+  overlap, the text outside the card. An edge is named by its end nodes and its edge ID, if it has one.
   Labels are checked against leaf nodes only, not against the card or a
   composite state that holds them.
 - Exits 1 if any as-written render fails or is `CHECK`. `LOOK` and the dagre

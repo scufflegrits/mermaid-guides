@@ -36,7 +36,7 @@ def lint(path):
     return out
 
 
-standard = (MERMAID / 'mermaid-standard-r2.2.0.md').read_text(encoding='utf-8')
+standard = (MERMAID / 'mermaid-standard-r2.2.1.md').read_text(encoding='utf-8')
 known = set(re.findall(r'^### (MMD-[A-Z]+-\d{2}):', standard, re.M))
 
 # 1. Templates are clean.
