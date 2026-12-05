@@ -36,11 +36,11 @@ it only under the conditions in
 
 | Document | Purpose |
 | -- | -- |
-| [Render test matrix](test-matrix/TEST-MATRIX.md) | Each test diagram's result per renderer and per revision, generated from recorded runs |
-| [r2.0.0 evaluation](eval-r2.0.0/EVALUATION.md) | The templates on GitHub, in VS Code 1.149, and locally; the white card for every diagram type |
-| [r1.1.4 evaluation](eval-r1.1.4/EVALUATION.md) | ELK as the default, clean on GitHub; the VS Code preview; state diagrams fail on Mermaid 11 without ELK |
-| [r1.1.3 evaluation](eval-r1.1.3/EVALUATION.md) | Open-item variants, online editors, and dagre against ELK on real GitHub |
-| [r1.1.2 evaluation](eval-r1.1.2/EVALUATION.md) | ELK, dagre, and GitHub's Mermaid version compared; the evidence behind r1.1.3 |
+| [Evaluation findings](eval/FINDINGS.md) | Every evaluation, newest first: the r2.0.0 templates and white cards, ELK as the default (r1.1.4), real GitHub and the title fixes (r1.1.3), ELK against dagre (r1.1.2) |
+| [Render test matrix](eval/matrix/TEST-MATRIX.md) | Each test diagram's result per renderer and per revision, generated from recorded runs |
+
+The tests themselves, and how to run and record them, are in
+[eval/](eval/README.md).
 
 Superseded revisions, the formatting lessons, and one-off scripts are in
 `99_Archive/` (untracked; git history keeps them).

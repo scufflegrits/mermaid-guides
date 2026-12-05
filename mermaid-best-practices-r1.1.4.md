@@ -1255,7 +1255,7 @@ left the canvas transparent.
 
 A white shape inside the diagram works instead. Each type has one, measured on
 GitHub (12.3.0), in the VS Code 1.149.0 preview, and locally under ELK
-(`mermaid/eval-r2.0.0/`):
+(`mermaid/eval/FINDINGS.md`, the r2.0.0 section):
 
 | Type | Card | Layout under ELK | Notes |
 | -- | -- | -- | -- |
@@ -1294,10 +1294,11 @@ simulations are useful regression checks, not certification of those hosts.
 This is optional, repository-specific tooling; nothing else in this guide needs
 it. The [render-check page](#appendix-portable-render-check-page) covers parse,
 render, both engines, GitHub mode, and layout counts on any system. This
-repository also keeps regression sets in `mermaid/eval-r1.1.2/` and
-`mermaid/eval-r1.1.3/` (test diagrams, `tools/evaluate.py`, a page-driving test,
-a GitHub gist harness, and a written evaluation), summarized across revisions in
-`mermaid/test-matrix/TEST-MATRIX.md`; re-run it when the guide
+repository also keeps a regression set in `mermaid/eval/` (test diagrams kept
+current with the standard, and every evaluation's findings), run with the harness
+in `mermaid/tools/eval/` (`evaluate.py`, a page-driving test, and a GitHub gist
+harness) and summarized across revisions in `mermaid/eval/matrix/TEST-MATRIX.md`;
+re-run it when the guide
 or the local Mermaid changes, or when an `info` block shows GitHub on a new
 version. From this repository's `mermaid/`
 directory, with Python Playwright, PyYAML, Chromium, and a local full Mermaid
@@ -2363,7 +2364,7 @@ purpose (see [emoji in labels](#emoji-in-labels)).
 **r1.1.4 (Dec. 4, 2026).** ELK becomes the default. On December 4, 2026, GitHub
 reported Mermaid 12.3.0 and drew `layout: elk` with ELK, which removed r1.1.3's
 reason for dagre. Every r1.1.3 test diagram was measured on GitHub under both
-engines (`mermaid/eval-r1.1.3/`, "Real GitHub"): ELK had no crossings and no
+engines (`mermaid/eval/FINDINGS.md`, the r1.1.3 section): ELK had no crossings and no
 edges through nodes, at the cost of edges through group titles and longer
 routes; dagre needed a state composite split out and a node regrouped.
 
@@ -2379,7 +2380,7 @@ routes; dagre needed a state composite split out and a node regrouped.
   splitting. New warning: a state diagram with `layout: elk` fails to render on
   Mermaid 11 without ELK (11.4.0 through 11.17.2, tested), unlike the other
   diagram types, which fall back to dagre; use dagre and the split for such
-  hosts (`mermaid/eval-r1.1.4/`).
+  hosts (`mermaid/eval/FINDINGS.md`, the r1.1.4 section).
 - Every diagram type now gets a white card (state wrapper composite, class
   `namespace`, ER `subgraph`, sequence `box`), because no `themeCSS` rule can
   paint the canvas. New section:
@@ -2392,7 +2393,7 @@ routes; dagre needed a state composite split out and a node regrouped.
 - Render-check page: `?github=1` loads 12.3.0; new `?noelk=1` for a Mermaid 11
   host without ELK. The review checklist asks for `elk` or a recorded reason.
 
-**r1.1.3 (Dec. 3, 2026).** Changes from the r1.1.2 evaluation (`mermaid/eval-r1.1.2/`
+**r1.1.3 (Dec. 3, 2026).** Changes from the r1.1.2 evaluation (`mermaid/eval/FINDINGS.md`, the r1.1.2 section,
 in this repository), which rendered ten test diagrams with Mermaid 12.2.0 under
 both engines and with 11.16.1 as GitHub ran it:
 

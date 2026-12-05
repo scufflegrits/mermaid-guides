@@ -12,9 +12,8 @@ Tested on:
   - Mermaid 11.16.1 without ELK (fallback hosts)
 Rationale: mermaid-best-practices-r1.1.4.md
 Evidence:
-  - eval-r1.1.4/EVALUATION.md
-  - eval-r2.0.0/EVALUATION.md
-  - test-matrix/TEST-MATRIX.md
+  - eval/FINDINGS.md
+  - eval/matrix/TEST-MATRIX.md
 ---
 
 # Mermaid diagram standard
@@ -36,7 +35,7 @@ section there. When the two disagree, this file wins and the guide is corrected.
   source of truth).
 - **Scope:** apply the rules to diagrams you create or were asked to edit. Do not
   convert untouched diagrams; mention what you noticed instead (MMD-GEN-02).
-- **Changing a rule** needs evidence: a test in an `eval-r*/` folder, a lesson in
+- **Changing a rule** needs evidence: a test in `eval/tests/` and an entry in `eval/FINDINGS.md`, a lesson in
   the rationale guide, then the rule change here with a version bump.
 
 ## Rule summary
@@ -549,7 +548,7 @@ could not check.
 
 Start every new diagram from the template for its type, and load only that one.
 Each template follows every rule above and is part of the regression set in
-`test-matrix/`.
+`eval/` (recorded in `eval/matrix/`).
 
 | Diagram type | Template |
 | -- | -- |
