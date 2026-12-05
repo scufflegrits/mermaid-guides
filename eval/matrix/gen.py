@@ -80,12 +80,23 @@ def main():
     for r in sorted(rows, key=lambda r: revkey(r['rev'])):
         label[r['test']] = r['label']
     out = [BEGIN, '', f'### Current: {cur}', '']
-    cols = [(k, n) for k, n in COLS if any((cur, t, k) in latest for t in label)]
-    vers = {k: sorted({latest[x]['mermaid'] for x in latest if x[0] == cur and x[2] == k}) for k, _ in cols}
-    out.append('| Diagram | ' + ' | '.join(f'{n} ({", ".join(vers[k])})' for k, n in cols) + ' |')
+    # A renderer not measured at the current revision keeps its column from the
+    # newest revision of the same major version that measured it (a local-only
+    # run must not hide the last real GitHub or VS Code results); the header
+    # names that revision, and a test it did not measure shows an em dash.
+    major = cur.split('.')[0]
+    colrev = {}
+    for k, _ in COLS:
+        measured = [r for r in revs if r.split('.')[0] == major and any(x[0] == r and x[2] == k for x in latest)]
+        if measured:
+            colrev[k] = measured[-1]
+    cols = [(k, n) for k, n in COLS if k in colrev]
+    vers = {k: sorted({latest[x]['mermaid'] for x in latest if x[0] == colrev[k] and x[2] == k}) for k, _ in cols}
+    head = lambda k, n: f'{n} ({", ".join(vers[k])})' + ('' if colrev[k] == cur else f', {colrev[k]}')
+    out.append('| Diagram | ' + ' | '.join(head(k, n) for k, n in cols) + ' |')
     out.append('| -- | ' + ' | '.join('--' for _ in cols) + ' |')
     for t in sorted({x[1] for x in latest if x[0] == cur}, key=testkey):
-        out.append(f'| {label[t]} | ' + ' | '.join(cell(latest.get((cur, t, k))) for k, _ in cols) + ' |')
+        out.append(f'| {label[t]} | ' + ' | '.join(cell(latest.get((colrev[k], t, k))) for k, _ in cols) + ' |')
     out += ['', '### History: GitHub by guide revision', '',
             'Real GitHub where it was measured; ≈ marks the jsDelivr approximation.', '']
     out.append('| Diagram | ' + ' | '.join(revs) + ' |')

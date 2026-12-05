@@ -12,6 +12,71 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-05: model comparison B2-p1: a backup hub on the r2.1.0 docs
+
+Six agents (Haiku, Sonnet, Opus, two runs each) added a home-lab backup test:
+two Proxmox VE nodes and a Linux host pushing backups to one Proxmox Backup
+Server, with a datastore-full failure. Prompt
+[B2-p1](models/prompts/B2-p1.md) has B1-p2's wording and checklist with a new
+task; the answer key is [models/keys/B2.md](models/keys/B2.md). A new brief,
+because test 09 is a finished answer to B1. Docs commit `6d7b16a` (standard
+r2.1.0). Four runs were paused by a usage limit and resumed; the matrix's times
+leave the pause out (`score.py`, gaps over 10 minutes).
+
+**Results:** every final diagram is clean on all four renderers, meets every
+answer-key item, and has no unearned ticks. All six drew the failure as edges,
+as MMD-LAYOUT-12 and the flowchart template now say; on B1 (r2.0.0 docs), eight
+of ten drew outcome nodes. Every run ran every step. Times 1:54 to 6:23; Sonnet
+was fastest and used the fewest tokens, and Haiku run 1 used the most (6.7M in).
+
+**Three layout lessons**, checked on matched variants of Opus run 1's diagram
+(scratch copies, not added as tests):
+
+| Variant | ELK | dagre | 11.16.1 |
+| -- | -- | -- | -- |
+| As drawn: exchanges written client-first, datastore in the server's group | Clean | Clean | Clean |
+| Exchanges written server-first | 1 title hit | 2 through nodes | 1 through a node |
+| Datastore in its own untitled group | Clean | Clean | Clean |
+| Server-first and the datastore in its own group | 1 title hit | 1 title hit | 1 title hit |
+| As drawn plus an error edge from the server to one client | Clean | Clean | 2 label overlaps |
+
+1. **Write a two-way exchange from the side that starts it.** Haiku run 1 and
+   Sonnet run 1 wrote the hub first and got edges through nodes under dagre;
+   both blamed the datastore and moved it to its own group. Written server-first,
+   dagre puts the clients beside the hub's group, as in 09b and 10b. MMD-LAYOUT-07
+   says "source to sink" but not which end of a two-way edge is the source.
+1. **An error edge from the hub back to one client** pulls that client out of its
+   row under dagre and 11.16.1, and its label lands on the exchange's label
+   (Opus run 2's report, confirmed). The counts stay at 0; only `labelOverlap`
+   shows it, and neither the matrix nor `render_check.py` reports it.
+1. A datastore in the hub's group is not itself a problem.
+
+**Documentation gaps confirmed** (18 of 31 reported):
+
+- Recording a local-only run at a new revision hid the real GitHub and VS Code
+  columns from the matrix's Current table; all six runs reported it.
+  Fixed: `gen.py` carries a renderer's column forward from the newest revision
+  of the same major version that measured it.
+- The README's known results were incomplete, and it said to look at the dark
+  screenshots only. Fixed, with a note on `labelOverlap`.
+- A link to the r2.0.0 standard was broken by the rename. Fixed.
+- Not yet fixed: how to show which side starts a two-way exchange (MMD-REL-02
+  gives `-.->` for initiation, but the tests use `<-->` with the initiator in
+  the label); how to draw an error reply to one of several clients; where a
+  new test's meaning is checked when no answer key exists.
+
+Not confirmed: a contradiction on the legend at three classes (both texts say
+no legend at three or fewer); the datastore as the cause of the dagre problem
+(lesson 3); duplicate "1." list numbers (Markdown numbering).
+
+**Also changed:** `score.py` now finds a `sed -i` edit whose expression uses `|`
+as its delimiter (Sonnet run 2's edit was missed); all twelve B1 scores are
+unchanged. The suite was recorded as r2.1.0; the tests did not change.
+
+**Leads to:** a proposed MMD-LAYOUT-07 clarification (write a two-way exchange
+from its initiator) and a way to show an error reply to one client, each to be
+tested before the standard changes.
+
 ## 2026-12-04: r2.1.0 and r1.1.5: MMD-LAYOUT-12 for hubs under dagre
 
 From the next entry's evidence. The rationale guide (r1.1.5) adds the section
@@ -439,7 +504,7 @@ tests. The templates, which carry the same cards, were measured on both on
 ## 2026-12-04: r2.0.0 templates and white cards
 
 This tested the five templates in `../templates/` that
-[mermaid-standard-r2.0.0](../mermaid-standard-r2.0.0.md) tells agents to start
+`mermaid-standard-r2.0.0` (now archived; see [r2.1.0](../mermaid-standard-r2.1.0.md)) tells agents to start
 from, plus one variant:
 
 - `flowchart`: the r1.1.4 starter template.

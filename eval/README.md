@@ -38,14 +38,20 @@ mkdir -p renders
 Include the templates: they are recorded with the tests. The same run from
 `mermaid/`, with the GitHub and site runs, is in the matrix's
 [recording a new run](matrix/TEST-MATRIX.md#recording-a-new-run). The lint must
-exit 0. `evaluate.py` renders each block with local Mermaid 12.2.0
-forced to ELK and to dagre, and as written with 12.3.0 (the GitHub approximation)
-and 11.16.1 with no ELK. It writes light and dark screenshots to `renders/`. Look
-at the dark ones: the counts are heuristics.
+exit 0. `evaluate.py` renders each block with local Mermaid 12.2.0 forced to
+ELK and to dagre, and as written with 12.3.0 (the GitHub approximation) and
+11.16.1 with no ELK. It writes light and dark screenshots to `renders/`. Look at
+both: the counts are heuristics. It also counts `labelOverlap`, edge labels
+drawn on top of each other, which the matrix and `render_check.py` do not show;
+when it is above 0, open that screenshot.
 
-Known results: 03 fails on 11.16.1 (a state diagram with `layout: elk` needs
-ELK), 05 fails there (the ER card needs 11.17.0), and 03g counts two crossings
-where `crash` and `exit before ready` meet at their shared end.
+Known results, all in the matrix's Current table: on 11.16.1, 03 and the state
+template fail (a state diagram with `layout: elk` needs ELK) and 05 and the ER
+template fail (the ER card needs 11.17.0); under dagre, 01 has 1 crossing, 03
+has 1 crossing and 1 edge through a node, and the state template has 2
+crossings; 01 also has 1 crossing on 11.16.1. 03g counts two crossings where
+`crash` and `exit before ready` meet at their shared end, and the variants 09b
+and 10b show the MMD-LAYOUT-12 problem under dagre and on 11.16.1 by design.
 
 ### Real GitHub
 
@@ -85,7 +91,9 @@ From `mermaid/`, with the standard's revision:
 A test's ID is its two-digit prefix. Variants (a letter after the digits) are
 skipped unless mapped with `--alias 02b=02`. Recording the same revision again
 replaces its earlier numbers in the matrix's tables; `results.jsonl` keeps every
-line.
+line. A renderer the run did not measure, such as real GitHub, keeps its column
+in the Current table from the newest revision of the same major version that
+measured it, with that revision named in the header.
 
 ## Add a test
 

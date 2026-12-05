@@ -6,7 +6,8 @@ Usage: python score.py RUN_DIR --model haiku --run 1 --transcript AGENT.jsonl
 
 Measured, not taken from the agent's report:
 - time, tokens, and tool calls, from the agent's transcript (Claude Code keeps
-  one per subagent, under the session's subagents/ folder);
+  one per subagent, under the session's subagents/ folder); gaps over PAUSE
+  seconds are left out of the time and recorded as paused_seconds;
 - the steps it ran (lint, render check, harness, record, matrix regenerated),
   from its shell commands, and whether it changed FINDINGS.md;
 - which screenshots it opened, from its Read calls on .png files;
@@ -31,6 +32,10 @@ PY = str(Path.home() / '.venv/bin/python')
 sys.path.insert(0, str(HERE.parent / 'matrix'))
 from record import renderer  # noqa: E402
 
+# A gap longer than this between transcript entries is a pause (a usage limit,
+# a resume message), not work; it is left out of 'seconds' and kept apart.
+PAUSE = 600
+
 STEPS = {'lint': 'lint_mermaid.py', 'render_check': 'render_check.py', 'harness': 'evaluate.py',
          'record': 'record.py', 'regenerate': 'gen.py'}
 
@@ -52,7 +57,10 @@ def transcript(path):
     tin = sum(u.get('input_tokens', 0) + u.get('cache_creation_input_tokens', 0) + u.get('cache_read_input_tokens', 0)
               for u in usage.values())
     tout = sum(u.get('output_tokens', 0) for u in usage.values())
-    return {'seconds': round((max(ts) - min(ts)).total_seconds()), 'model_id': model,
+    ts.sort()
+    gaps = [(b - a).total_seconds() for a, b in zip(ts, ts[1:])]
+    paused = sum(g for g in gaps if g > PAUSE)
+    return {'seconds': round((ts[-1] - ts[0]).total_seconds() - paused), 'paused_seconds': round(paused), 'model_id': model,
             'tokens_in': tin, 'tokens_out': tout, 'requests': len(usage), 'tool_calls': len(calls)}, calls
 
 
@@ -97,7 +105,10 @@ def bash_edit(c, name):
         return False
     if re.search(r'>\s*' + ref + r'|\bcp\s+\S+\s+' + ref, c):
         return True
-    for seg in re.split(r'&&|\|\||[;|\n]', c):
+    # Drop quoted strings first: a sed expression such as 's|a|b|' would
+    # otherwise split the command apart from the file it edits.
+    bare = re.sub(r"'[^']*'|\"[^\"]*\"", "''", c)
+    for seg in re.split(r'&&|\|\||[;|\n]', bare):
         if re.search(r'\b(?:sed|perl)\s+(-\S+\s+)*-i', seg) and (re.search(ref, seg) or re.search(r'"?\$\{?F\b', seg)):
             return True
     return bool(re.search(r'\.write\(|write_text|open\([^)]*[\'"]w', c)) and not re.search(
