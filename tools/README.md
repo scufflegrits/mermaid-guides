@@ -45,7 +45,7 @@ Renders every block and checks its layout (MMD-VER-01 to 04).
 ```
 
 Run it, and every tool in `eval/`, with a Python that has Playwright:
-`~/.venv/bin/python` in the [toolchain setup](../mermaid-toolchain-setup-r1.0.1.md).
+`~/.venv/bin/python` in the [toolchain setup](../mermaid-toolchain-setup-r1.0.2.md).
 The linter and `tests/test_lint.py` need only the standard library, so any
 `python3` runs them. `OUT_DIR` is any scratch folder that git does not track: a session
 scratchpad, a `mktemp -d` folder, or an ignored folder in the repository such as

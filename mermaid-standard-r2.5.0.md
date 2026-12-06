@@ -580,7 +580,7 @@ diagram renders or means what it should; MMD-VER-01 to 07 still apply.
 **MUST** · Check: render · Why: [render every block](mermaid-best-practices-r1.1.9.md#2-render-every-block-you-changed)
 
 Run `~/.venv/bin/python mermaid/tools/render_check.py FILE` (any Python with
-Playwright; see the [toolchain setup](mermaid-toolchain-setup-r1.0.1.md)), or open
+Playwright; see the [toolchain setup](mermaid-toolchain-setup-r1.0.2.md)), or open
 `mermaid/tools/render-check.html` with `?github=1` and "as written + elk +
 dagre". A parse check is not a render; use it only when no browser can
 run, and say so.

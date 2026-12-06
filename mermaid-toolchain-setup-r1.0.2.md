@@ -15,6 +15,7 @@ repeat it.
 - [Debian 13](#debian-13)
 - [Windows 11 (PowerShell)](#windows-11-powershell)
 - [Verify the setup](#verify-the-setup)
+- [Using the standard from another project](#using-the-standard-from-another-project)
 - [Troubleshooting](#troubleshooting)
 - [Updating](#updating)
 - [Verification status](#verification-status)
@@ -288,6 +289,62 @@ Each of its four lines names a renderer (`m12 v12.2.0` twice, `m12-github v12.3.
 `m11-noelk v11.16.1`) with no `error`. A warning that a pinned version was not
 found means `npm ci` has not been run in `mermaid/`.
 
+## Using the standard from another project
+
+Inside this repository, Claude Code finds the `mermaid-diagram` skill on its
+own: it is tracked in `.claude/skills/mermaid-diagram/`, so every clone has it.
+In another project on the same machine it does not, because Claude Code loads
+project skills only from the project it was started in. To use the standard
+there, add a personal skill that points to the clone. It points rather than
+copies, so a `git pull` in the clone updates every project, and it names no
+standard version, so a version bump does not break it.
+
+Create `~/.claude/skills/mermaid-standard/SKILL.md` (Windows:
+`$HOME\.claude\skills\mermaid-standard\SKILL.md`), replacing
+`/path/to/guides` with the clone's path:
+
+```markdown
+---
+name: mermaid-standard
+description: Create, edit, or review a Mermaid diagram in a Markdown file outside the guides repository by its Mermaid standard. Use whenever a task adds or changes a mermaid block or .mmd file.
+---
+
+The Mermaid standard lives in the guides clone at /path/to/guides (GUIDES).
+Read GUIDES/.claude/skills/mermaid-diagram/SKILL.md and follow it, with these
+changes:
+
+- Its paths are relative to GUIDES. Run its tools from this project, on this
+  project's files:
+  python3 GUIDES/mermaid/tools/lint_mermaid.py FILE
+  ~/.venv/bin/python GUIDES/mermaid/tools/render_check.py --out "$(mktemp -d)" FILE
+- Find the current standard and templates through GUIDES/mermaid/README.md,
+  not a version number written here.
+- Format Markdown the way this project does; the guides repository's
+  mdformat settings apply only inside it.
+- Do not change anything in GUIDES: it is the reference, not the work.
+```
+
+On Windows, write the tool lines as `python GUIDES\mermaid\tools\lint_mermaid.py FILE`
+and `$HOME\.venv\Scripts\python.exe GUIDES\mermaid\tools\render_check.py --out OUT_DIR FILE`,
+with `OUT_DIR` a scratch folder such as one from `New-Item -ItemType Directory`
+under `$env:TEMP`.
+
+The skill is named `mermaid-standard`, not `mermaid-diagram`, so it never
+competes with the repository's own skill when Claude Code runs inside the
+clone. The tools find the standard, the templates, and `mermaid/node_modules`
+from their own location, so they need no copy in the other project; the setup
+above (`~/.venv`, a browser, `npm ci` in the clone's `mermaid/`) is all they
+need.
+
+Before diagram work in another project, update the clone and check it:
+
+```bash
+git -C /path/to/guides pull
+~/.venv/bin/python /path/to/guides/mermaid/tools/tests/test_lint.py
+```
+
+If the clone is behind, the agent follows an older standard without knowing it.
+
 ## Troubleshooting
 
 ### `Python Playwright is not installed`
@@ -367,6 +424,12 @@ problems in `mermaid/eval/matrix/record.py`, fixed on the same day: it could not
 read a metrics file written by a PowerShell 5.1 `>` redirect (UTF-16), and it
 and `gen.py` wrote CRLF line endings on Windows.
 
-Not verified: PowerShell 7 on Windows, Debian's `chromium` package as the browser
+On Debian 13 on 2026-12-06, the linter and the render check were run from a
+folder outside the repository on a copy of the flowchart template: lint clean,
+both renders `clean` with Mermaid 12.3.0 from the clone's `node_modules`.
+
+Not verified: the personal skill in [Using the standard from another
+project](#using-the-standard-from-another-project) being picked up by Claude
+Code on another machine, and its Windows tool lines; PowerShell 7 on Windows, Debian's `chromium` package as the browser
 (Brave and Playwright's Chromium were tested), and the `nvm` installer (taken
 from the Mermaid installation guide).
