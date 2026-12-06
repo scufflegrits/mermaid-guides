@@ -1,8 +1,8 @@
-# Class self-relationship under ELK
+# Class composition with itself under ELK
 
-ELK draws a class self-relationship with its marker pointing away from the
-class, so the loop looks unattached (outside review 02, and four more
-diagrams). A class diagram with one uses dagre (MMD-LAYOUT-13).
+ELK draws a composition or aggregation self-relationship with its diamond
+pointing away from the class, so the loop looks unattached (13 of 13 measured).
+A class diagram with one uses dagre (MMD-LAYOUT-13).
 
 <!-- expect: MMD-LAYOUT-13 -->
 

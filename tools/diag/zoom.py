@@ -35,5 +35,5 @@ with page(a.version, scale=a.scale, background='#0d1117' if a.dark else '#ffffff
     box = pg.evaluate(JS, [a.label, a.node, a.pad])
     if not box:
         raise SystemExit(f'no label or node matching {a.label or a.node}')
-    pg.screenshot(path=str(a.out), clip=box)
+    pg.screenshot(path=str(a.out), clip=box, full_page=True)  # a node past the 2400 px viewport
     print(a.out)

@@ -1,6 +1,6 @@
 # Mermaid tools
 
-Tools for [mermaid-standard-r2.4.0](../mermaid-standard-r2.4.0.md). Python 3.9 or
+Tools for [mermaid-standard-r2.5.0](../mermaid-standard-r2.5.0.md). Python 3.9 or
 later, standard library only.
 
 ## lint_mermaid.py
@@ -62,25 +62,46 @@ scratchpad, a `mktemp -d` folder, or an ignored folder in the repository such as
   ELK: no ELK copy is made, a block declaring ELK shows as
   `as-written (elk, no ELK loaded)` and is drawn with dagre, and only a state
   diagram, which fails there instead, gets a dagre copy.
-- Prints `clean`, `CHECK` (edge crossings, edges through nodes or title text, or
-  a negative size: MMD-VER-02), `LOOK` (edge labels overlapping another label
-  or a node, which only MMD-LAYOUT-12 counts, for a hub without ELK; text or an
-  edge label's background outside the white card, or a sequence diagram's white
-  message region wider than its participant box: MMD-STY-05; an ER label over a
-  cardinality marker; or a relationship marker on the far side of its gap,
-  pointing away from its node, as an unattached self-loop draws it), or `FAILED` (Mermaid's error, or an
-  error logged to the browser console: MMD-VER-03) for each render, and saves
-  PNGs on white and on `#0d1117` to `--out`. `clean` means none of these was
-  measured; still look at the screenshots (MMD-VER-04).
-- Under each `CHECK` or `LOOK` line, names every problem: the two edges that
-  cross, the edge and the node or title it runs through, the labels that
-  overlap, the text outside the card, and an ER relationship label that covers
-  a cardinality marker (also `LOOK`). The summary names the template whose
-  "Checks for this type" to look at the screenshots against. An edge is named by its end nodes and its edge ID, if it has one;
-  Mermaid 11 draws a self-relationship as three segments, each named
-  `X -- X (self-loop segment)`.
-  Labels are checked against leaf nodes only, not against the card or a
-  composite state that holds them.
+- Prints `clean`, `CHECK`, `LOOK`, or `FAILED` for each render, and saves PNGs
+  on white and on `#0d1117` to `--out`, named for the engine that drew them
+  (`-as-written-dagre-` for an ELK block on Mermaid 11). `clean` means none of
+  the problems below was measured; still look at the screenshots (MMD-VER-04).
+  - `CHECK` (MMD-VER-02): edges that cross, an edge more than 3 px inside a
+    node that is not one of its ends, an edge through title text, or a
+    negative size.
+  - `LOOK`: edge labels overlapping another label or a node (counted only by
+    MMD-LAYOUT-12, for a hub without ELK); a label's text or background
+    outside the white card, or a sequence diagram's white message region wider
+    than its participant box, one finding per label (MMD-STY-05); an ER label
+    over a cardinality marker; a marker on the far side of its gap, pointing
+    away from its node (MMD-LAYOUT-13); a shallow clip, an edge 1 to 3 px
+    inside a node's box, such as a corner cut, found by an exact segment test
+    (under 1 px is a border touch and not reported); or a collapsed loop, a
+    self-loop under 40 px long or 20 px across (MMD-LAYOUT-14).
+  - `FAILED` (MMD-VER-03): Mermaid's error, or an error logged to the browser
+    console.
+- Two edges that end at the same node, at points within 10 px of each other,
+  and meet within 40 px of it (two arrows into one end dot) are a shared end:
+  listed under the result, not counted as a crossing. Two edges that reach the
+  same node apart and cross on the way still cross. Each crossing gives its
+  position in the drawing.
+- Under each `CHECK` or `LOOK` line, names every problem. An edge is named by
+  its end nodes and its edge ID, if it has one. The names come from the source
+  where it can be matched to the drawing: class and ER edge IDs, a flowchart's
+  `A id@--> B` or Mermaid's `L_A_B_n`, and a state diagram's transitions in
+  source order, `edgeN` being the Nth (`[*]` is printed for a start or end
+  dot). A state diagram's names are used only if every transition ends at its
+  named states; otherwise the line says `end names from geometry` and why, and
+  each end is the nearest state, never a wrapper that merely contains the
+  point. Mermaid 11 draws a self-relationship as three segments, each named
+  `X -- X (self-loop segment)`. The summary names the template whose "Checks
+  for this type" to look at the screenshots against. Labels are checked
+  against leaf nodes only, not against the card or a composite state that
+  holds them.
+- `--json` prints one line per render with every count, `details` (the named
+  problems), `attribution`, and the screenshot paths. `engine` and
+  `declared_engine` are the engine the block asks for; `effective_engine` is
+  the one that drew it.
 - Exits 1 if any as-written render fails or is `CHECK`. `LOOK` and the
   comparison copy are reported but never fail the run.
 - Needs Python Playwright and a Chromium-based browser (`BROWSER`, or
@@ -94,7 +115,9 @@ The counts are heuristics; look at every flagged drawing.
 The browser page from the rationale guide's appendix, as a file: open it, paste
 a Markdown file, and press **Check**. Use it where Python Playwright is not
 available. `?github=1` loads GitHub's Mermaid version. Keep it identical to the
-guide's appendix; the tests check this.
+guide's appendix; the tests check this. It measures less than `render_check.py`:
+crossings (counting a shared end as one), edges through nodes, and edges through
+titles, with no names, clips, loops, markers, or labels.
 
 ## eval/: the evaluation harness
 
@@ -121,9 +144,10 @@ card, and what a detail looks like magnified. Each takes `FILE`, `--block N`
 | Script | Answers |
 | -- | -- |
 | `diag/svg_elements.py FILE [--selector CSS] [--min-width PX]` | Which SVG elements match a selector, with class, parent, computed stroke and fill, and size: find the element behind a border or strip before writing a `themeCSS` rule for it |
-| `diag/edge_ends.py FILE [--all]` | Each marker end's gap to its own node and the direction the line leaves it in; `cos` below 0 is a marker pointing away from its node (MMD-LAYOUT-13) |
+| `diag/edge_ends.py FILE [--all]` | Each marker end's node, its gap to it, and the direction the line leaves it in; `cos` below 0 is a marker pointing away from its node (MMD-LAYOUT-13). It prints the render check's own measure, so the two agree on end names |
 | `diag/label_boxes.py FILE [--near PX]` | Each edge label's background box and text box as distances from the white card's edges; negative is outside (MMD-STY-05) |
-| `diag/zoom.py FILE OUT.png (--label TEXT \| --node ID) [--scale N] [--dark]` | A magnified screenshot around one label or node, such as a label over a cardinality marker |
+| `diag/zoom.py FILE OUT.png (--label TEXT \| --node ID) [--scale N] [--dark]` | A magnified screenshot around one label or node, such as a label over a cardinality marker, including one past the edge of a wide drawing |
+| `diag/lifeline_text.py FILE [--no-halo] [--svg]` | For a sequence diagram, how many rows of each lifeline still show inside a message or fragment label it passes behind, measured against a render without lifelines; `--svg` reads a saved SVG, such as VS Code's |
 
 `diag/_page.py` holds their shared browser setup.
 
@@ -166,10 +190,36 @@ Checks that:
 
 1. every template lints clean;
 1. each file in `tests/fixtures/` raises at least the rule IDs listed in its
-   `<!-- expect: ... -->` comment;
+   `<!-- expect: ... -->` comment, and none in its `<!-- forbid: ... -->`
+   comment;
 1. the linter's required theme variables match each template's;
 1. every rule the linter can report exists in the standard, and every rule the
    standard marks `Check: lint` is checked;
 1. `render-check.html` matches the guide's appendix.
 
 Run it after changing the standard, a template, or the linter.
+
+## tests/test_render.py
+
+```text
+~/.venv/bin/python mermaid/tools/tests/test_render.py [--part svg|hints|expect] [--update]
+```
+
+Needs Playwright, like the render check. It runs three parts:
+
+1. **svg:** hand-drawn SVGs pin each measure's boundaries: two arrows converging
+   on a shared end against two edges that cross 27 px from a shared node; a
+   border touch, a shallow clip, and a deep hit; end names read from edge IDs.
+   The measure takes a prepared SVG in place of a render for this.
+1. **hints:** state transitions are read in source order, with `[*]` as the
+   start or end of its own block, and named flowchart edges are read.
+1. **expect:** every test, variant, and template is rendered as written with
+   Mermaid 12.3.0 and 11.16.1 and compared with
+   [`eval/expected.json`](../eval/expected.json), the known results, each with
+   its reason. A count above its expectation is a new problem (exit 1). A count
+   below it is a changed known result, printed as `CHANGED` (exit 3 if nothing
+   is new): look at the screenshots, then run with `--update`, give any new
+   entry a reason, and review the diff. A render missing from the file is
+   expected clean.
+
+Run it after changing the render check, a template, or a test.

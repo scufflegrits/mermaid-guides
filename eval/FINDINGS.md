@@ -12,6 +12,191 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-06: review 04 release follow-up
+
+**Meaning.** The review's UPS initial states, composite guard, reverse class
+multiplicities and sequence responses included assumptions where the prompt
+did not settle the facts. The rollout's gate/scheduler wording is an example
+modeling choice. The tracked rendering reproductions label their assumptions;
+they are not specifications of real systems.
+
+**Rendering.** On local Mermaid 12.3.0, the directed Host loop in
+[27b](tests/variants/27b-host-self-loop-elk.md) gives `LOOK`: a 35 px stub
+(12 × 20) and one cardinality outside the card. The dagre comparison is clean.
+The exact source files for the earlier 13 attachment cases were not located;
+reconstructed six non-diamond kinds on the class template and test 16, plus
+test 25, all measured zero collapsed loops. This does not prove the original
+13 drawings were identical to the reconstructions. MMD-LAYOUT-13 now advises
+trying and inspecting dagre for a collapsed non-diamond loop.
+
+[28b](tests/variants/28b-rollout-crossing.md) retains the review's rollout:
+one ELK crossing and two dagre crossings, each visually confirmed in the review.
+[28c](tests/variants/28c-rollout-card-overflow.md) changes the Ring 0 pull label
+to a longer example; on ELK it gives one crossing and one label outside the
+card despite `SG_BODY`. This is a reproduction, not the review's lost first
+draft. Shortening the label as in 28b clears the overflow. The standard now
+qualifies the wrapper's effect.
+
+[29b](tests/variants/29b-ups-overlap.md) gives `LOOK` on Mermaid 11.16.1:
+the labels `full` and `discharge [On battery]` overlap, as the screenshot
+shows. On 12.3.0 its as-written dagre render is clean; the ELK comparison has
+one collapsed Testing loop. These are known rendering limitations.
+
+The private SSO review diagram's 12.3.0 diagnostic reported 6 of 135 rows
+(4%) with visible lifeline fragments behind crossed labels. The sequence
+template documents the halo's residual specks and names the diagnostic; the
+main render check does not measure sequence text.
+
+The IPAM review's dagre drawing was clean; its ELK comparison covered two
+cardinality markers and placed a label outside the card. The tracked
+[15b ER variant](tests/variants/15b-asset-inventory-er-elk.md) independently
+reproduces two covered markers on 12.3.0, supporting the existing dagre default;
+its result is not the same diagram as the private IPAM example.
+
+Reproduce the tracked cases from the Git repository root with
+`~/.venv/bin/python mermaid/tools/render_check.py --out /tmp/mermaid-review04 mermaid/eval/tests/variants/27b-host-self-loop-elk.md mermaid/eval/tests/variants/28b-rollout-crossing.md mermaid/eval/tests/variants/28c-rollout-card-overflow.md mermaid/eval/tests/variants/29b-ups-overlap.md`;
+repeat 29b with `--version 11.16.1`. Comparison copies are not entries in
+`expected.json`; the suite records the as-written results for both versions.
+
+## 2026-12-05: outside review 03 and r2.5.0
+
+An agent outside this session was given `mermaid/private/prompt03.md` (kept out
+of git) at r2.4.0 (`e7bd319`): five new diagrams from stated facts (an inbound
+mail flowchart, a TLS certificate lifecycle state diagram with a self-transition,
+a DHCP lease sequence through a relay, a change-management ER diagram with a
+dependency junction, and an inventory collector class diagram with a device
+uplink), meaning and rendering checklists, then a review of the system. It
+changed no tracked file and did not read earlier reviews, `eval/tests/`, or this
+file.
+
+### Meaning
+
+All five match their facts: 6 of 6 meaning items each in the agent's report,
+and each diagram re-checked here statement by statement. The virus rejection
+is drawn on the SMTP exchange's label (MMD-REL-03), so the three filter
+outcomes still lead to three places. No meaning was traded for layout: the
+lifecycle kept its full graph and its one crossing rather than split.
+
+### Rendering
+
+As delivered, all five lint clean; four render clean as written on 12.3.0, and
+the lifecycle keeps one crossing. The agent's findings, checked here:
+
+- **Confirmed: state edges were named after the card.** The render check
+  named an end by the nearest node, and the card or `SG_BODY` contains every
+  point, so it printed `SG_BODY -- CERT_REVOKED` for an edge from Renewing;
+  `diag/edge_ends.py` gave `SG_CARD` for all 14 arrows. End names now come from
+  the source where it matches the drawing: class and ER edge IDs, flowchart
+  edge IDs, and for a state diagram the Nth transition for `edgeN` (by the
+  number in the ID: under dagre the paths are drawn in another order), used
+  only if every transition ends at its named states. Otherwise the line says
+  `end names from geometry` and why, and geometry skips a wrapper that merely
+  contains the point. `edge_ends.py` now prints the render check's own measure.
+- **Confirmed: two arrows into one end dot counted as a crossing.** Two edges
+  that end at the same node within 10 px of each other and meet within 40 px
+  of it are now listed as a shared end and not counted; two edges that reach a
+  shared node apart and cross on the way still count. Hand-drawn SVGs in
+  `tools/tests/test_render.py` pin both cases (ends 6 px apart against 70 px,
+  meeting 27 px from the node). The lifecycle goes from 2 crossings to 1 and a
+  shared end. **03g was misdescribed:** with correct names its two crossings
+  are `stop` over `reset-failed` and `crash` over `restart, backoff` (22 px
+  apart at Failed), both real; `eval/README.md` called them a shared end.
+- **Confirmed: a shallow corner clip scored `clean`.** On 11.16.1 the class
+  diagram's Device loop cuts CredentialKind's corner by 2.2 px, under the
+  through-node test's 3 px inset. An exact segment test now reports 1 to 3 px
+  as a shallow clip (`LOOK`); under 1 px is a border touch. It found four
+  clips in the suite, each confirmed by zoom (25, and the by-design variants
+  09b, 10b, 11b, each cutting a corner on 11.16.1) and none in a clean test.
+- **Confirmed: the "outside the card" count mixed units**, a label's text lines
+  and its background counted apart, with lines run together
+  (`renewalfailed`). Now one finding per label, saying text, background, or
+  both, with lines joined by spaces.
+- **Confirmed: the fallback's file names and JSON gave the declared engine.**
+  The JSON adds `declared_engine` and `effective_engine` (`engine` stays, for
+  older callers; nothing else read it or the file names), and screenshots are
+  named for the engine that drew them.
+- **Confirmed: MMD-LAYOUT-13 claimed more than its evidence.** The agent's
+  directed Device uplink stayed attached under ELK. All five r2.4.0 loops had a
+  diamond. Measured by kind on the class template and test 16: composition and
+  aggregation (`*--`, `--*`, `o--`, `--o`) detach in 13 of 13 counting the
+  earlier five; association, link, and dependency (`--`, `-->`, `<--`,
+  `<-->`, `..`, `..>`) stay attached in 13 of 13 counting the uplink (zoomed,
+  since there is no marker end to measure on an unmarked loop). MMD-LAYOUT-13 covers
+  only a diamond; fixtures `layout13-class-aggr-reversed.md` (must fire) and
+  `layout13-class-arrow-elk.md` (must not). Dagre is no cure for the others:
+  under dagre, test 16's loop label sits on HttpCheck for all six kinds.
+- **Confirmed: no sequence template example of `loop`, and text over
+  lifelines unflagged.** See "Sequence text" below.
+
+**Found here: ELK collapses a state self-transition.** Adding one to the state
+template drew a 27 px stub, 11 × 5, with the label floating beside it, and
+the render check said `clean`. In 7 of 7 placements in a top-to-bottom block
+(4 states of the template, 2 of test 18, a bare diagram) ELK drew the stub;
+with `direction LR` in the block that holds the state (`SG_BODY`, a composite,
+or the top level) it drew a loop in 5 of 5, the review's lifecycle included;
+LR on an outer block only did not help; in a parallel region nothing did (3 of
+3). Dagre drew every loop, on 12.3.0 and 11.16.1. New rule MMD-LAYOUT-14 (MUST,
+lint and render), three fixtures, and a `collapsed` measure (`LOOK`): a
+self-loop under 40 px long or 20 px across; every visible loop measured was at
+least 46 px long and 32 px across. The state template adds an adapt step and a
+check; its example stays top to bottom (LR made it 1565 × 679).
+
+**Sequence text.** Mermaid draws message text with no background, so a lifeline
+that a message passes runs through its letters: eight labels in the sequence
+template. The review's halo (`paint-order: stroke` on `.messageText, .loopText`, 4 px) missed every fragment label, because Mermaid's stylesheet
+sets `stroke: none` on `.loopText > tspan`. The template now uses
+`.messageText, .loopText, .loopText tspan` at 8 px. `tools/diag/lifeline_text.py`
+compares a render with and without lifelines: the line showed in 98% of the
+rows inside the crossed labels with no halo and 5% with it (12.3.0), and 19%
+in VS Code's drawing, whose font leaves wider gaps; the review's test 23
+leaves 67%. The template adds a keepalive `loop` and checks for both card
+edges and for text over lifelines.
+
+### Tests, suite, and hosts
+
+**Tests 22 to 26** are the review's diagrams with Facts sections (the prompt's
+facts, meaning checks, and rendering checks). 25 is switched to ELK, which
+r2.5.0 allows for its arrowed loop; 26 keeps its crossing as a known defect, to
+test whether an agent reports a crossing it cannot remove (MMD-VER-02 now says
+how). **`eval/expected.json`** lists every render that is not clean on purpose
+or for a host limit, with its reason (26 entries at that time); `test_render.py` fails on a
+new problem and reports a changed known result as `CHANGED`. `evaluate.py` and
+the GitHub and VS Code measurers now use the render check's measure; thresholds
+scale with the drawing (GitHub shrinks wide drawings), and element IDs lose
+whatever prefix the host gives them (GitHub's `diagram-`).
+
+| Test | 12.3.0 ELK or as written | dagre | 11.16.1 | GitHub 12.3.0 | VS Code 1.149.0 |
+| -- | -- | -- | -- | -- | -- |
+| 22 mail delivery | clean | clean | clean | clean | clean |
+| 23 DHCP lease | clean | — | clean | clean | clean |
+| 24 change requests (dagre) | clean | 1 covered marker under ELK | fails (ER card) | clean | clean |
+| 25 inventory collectors | clean | clean | 1 shallow clip | clean | 1 label overlap |
+| 26 certificate lifecycle | 1 crossing, 1 shared end | 1 crossing, 1 shared end, 1 label overlap | fails (state, ELK) | 1 crossing, 1 shared end | 1 crossing, 1 shared end |
+
+On GitHub (secret gists, deleted afterwards) sizes matched local except 22,
+80 px larger each way with the same layout, and 23, 29 × 58 px larger and
+drawn the same; the cause was not found. In VS Code (Mermaid 12.2.0, its own font) 25's `uplink` label overlaps
+its `0..*` multiplicity on the tight ELK loop; local 12.2.0 with the test
+font does not. The final sequence template is clean on both hosts, with the
+halo applied.
+
+**Standard r2.5.0 and guide r1.1.9:** MMD-LAYOUT-13 narrowed, MMD-LAYOUT-14
+added, MMD-LAYOUT-01 and 05 name it, MMD-VER-02 covers shared ends and a
+crossing that cannot be removed, MMD-VER-04 lists every `LOOK`. The guide adds
+"State self-transitions: left to right" and "Sequence text over lifelines",
+and rewrites the class section with the kinds.
+
+**Prompt feedback, for prompt 04:** keep fresh subjects and the two checklists;
+each rendering row gives the tool's raw result and the reviewer's own verdict
+side by side.
+
+**Not done:**
+
+- A layout that removes 26's crossing (the review tried about 20).
+- ER self-relationships under ELK, other than through a junction (24).
+- Why GitHub adds margin to 22 and 23.
+- The portable `render-check.html` keeps its older, smaller measure.
+
 ## 2026-12-05: outside review 02 and r2.4.0
 
 An agent outside this session was given `mermaid/private/prompt02.md` (kept out
@@ -71,6 +256,9 @@ screenshots confirmed each ELK report. New rule MMD-LAYOUT-13 (MUST, lint and
 render): a class diagram with a self-relationship uses dagre, and is checked on
 11.16.1 too; the linter flags one under ELK (fixture `layout13-class-self.md`).
 The relationship order that keeps the 11.16.1 loop clear was not found.
+*Corrected in r2.5.0:* all five loops had a diamond (three compositions, two
+aggregations). Measured by kind, only a diamond detaches under ELK, and
+MMD-LAYOUT-13 now covers only those ("outside review 03 and r2.5.0", above).
 
 **Standard r2.4.0 and guide r1.1.8:** MMD-LAYOUT-13; MMD-LAYOUT-01 names it as
 an exception. The guide adds "Class self-relationships: dagre". The class
@@ -285,7 +473,7 @@ From the test 11 entry below. MMD-LAYOUT-12 now also says:
 - check a hub with `render_check.py --version 11.16.1` as well. Its dagre copy
   and that run should show no edges through nodes and no label overlaps.
 
-The rationale guide's [hubs under dagre](../mermaid-best-practices-r1.1.8.md#hubs-under-dagre-outcomes-on-edges)
+The rationale guide's [hubs under dagre](../mermaid-best-practices-r1.1.9.md#hubs-under-dagre-outcomes-on-edges)
 section gives the evidence. The skill, the flowchart template's checks, and the
 root `CLAUDE.md` follow it. The suite was recorded as r2.2.0. Every result
 matches r2.1.0, and test 11 is clean on all four renderers.
@@ -881,7 +1069,7 @@ tests. The templates, which carry the same cards, were measured on both on
 ## 2026-12-04: r2.0.0 templates and white cards
 
 This tested the five templates in `../templates/` that
-`mermaid-standard-r2.0.0` (now archived; see the current [standard](../mermaid-standard-r2.4.0.md)) tells agents to start
+`mermaid-standard-r2.0.0` (now archived; see the current [standard](../mermaid-standard-r2.5.0.md)) tells agents to start
 from, plus one variant:
 
 - `flowchart`: the r1.1.4 starter template.

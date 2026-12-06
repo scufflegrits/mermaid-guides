@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint Mermaid diagrams against mermaid-standard-r2.4.0.md.
+"""Lint Mermaid diagrams against mermaid-standard-r2.5.0.md.
 
 Usage:
   lint_mermaid.py [--json] [--standard PATH] FILE [FILE ...]
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.4.0.md'
+DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.5.0.md'
 
 # Diagram types and their default layout engine (MMD-LAYOUT-01, 02); the other
 # engine needs a reason in a comment (MMD-LAYOUT-03).
@@ -233,13 +233,48 @@ def lint_block(b):
     {'flowchart': lint_flowchart, 'state': lint_state, 'class': lint_class, 'er': lint_er,
      'sequence': lint_sequence}.get(dtype, lambda *a: None)(b, decl_idx, decl_word)
 
-    # MMD-LAYOUT-13: ELK draws a class self-relationship unattached, so such a diagram uses dagre.
+    # MMD-LAYOUT-14: ELK draws a state self-transition as a stub unless the block that holds it (a
+    # composite, or the diagram's top level) has direction LR; in a parallel region nothing helped.
+    if dtype == 'state' and fmv('layout')[0] != 'dagre':
+        stack, loops = [{'name': 'the top level', 'lr': False, 'region': False}], []
+        for i, l in stmt_lines(b, decl_idx):
+            t = l.strip()
+            m = re.match(r'state\s+(?:"[^"]*"\s+as\s+)?([\w.]+)\s*\{', t)
+            if m:
+                stack.append({'name': m.group(1), 'lr': False, 'region': False})
+                continue
+            if t.startswith('}'):
+                if len(stack) > 1:
+                    stack.pop()
+                continue
+            if re.fullmatch(r'direction\s+LR', t):
+                stack[-1]['lr'] = True
+            elif t == '--':
+                stack[-1]['region'] = True
+            m = re.match(r'(\w+)\s*-->\s*(\w+)\b', t)
+            if m and m.group(1) == m.group(2):
+                loops.append((i, m.group(1), stack[-1]))
+        for i, x, blk in loops:
+            if blk['region']:
+                b.add('MMD-LAYOUT-14', 'MUST', i, f'{x} transitions to itself inside a parallel region of {blk["name"]}: '
+                      'use layout: dagre, with the reason in a comment; ELK draws the loop as a stub there')
+            elif not blk['lr']:
+                b.add('MMD-LAYOUT-14', 'MUST', i, f'{x} transitions to itself: add direction LR to {blk["name"]}, '
+                      'or use layout: dagre with the reason in a comment; top to bottom, ELK draws the loop as a stub')
+
+    # MMD-LAYOUT-13: ELK draws a composition or aggregation self-relationship with its diamond
+    # pointing away from the class (13 of 13 measured), so such a diagram uses dagre. A loop with no
+    # diamond drew attached (13 of 13), but may collapse; the render check measures it.
     if dtype == 'class' and fmv('layout')[0] != 'dagre':
         for i, l in stmt_lines(b, decl_idx):
             m = CLASS_REL.match(l.strip())
             if m and m.group(1) == m.group(2):
-                b.add('MMD-LAYOUT-13', 'MUST', i, f'{m.group(1)} relates to itself: use layout: dagre, with the reason in a comment; ELK draws the loop unattached')
-                break
+                arrow = re.match(r'\s*(?:"[^"]*"\s*)?(\S+)', l.strip()[len(m.group(1)):]).group(1)
+                if re.fullmatch(r'[*o](?:--|\.\.).*|.*(?:--|\.\.)[*o]', arrow):
+                    kind = 'composition' if '*' in arrow else 'aggregation'
+                    b.add('MMD-LAYOUT-13', 'MUST', i, f'{m.group(1)} has {'an' if kind[0] == 'a' else 'a'} {kind} with itself ({arrow}): use layout: dagre, '
+                          'with the reason in a comment; ELK draws the diamond pointing away from the class')
+                    break
 
 
 def stmt_lines(b, decl_idx):

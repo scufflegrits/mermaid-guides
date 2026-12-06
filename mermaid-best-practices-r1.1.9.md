@@ -846,33 +846,85 @@ flowchart wrapper (see [page-level patterns](#page-level-patterns)): give
 `SG_CARD` the line `direction TB`, or the ER diagram's own `direction`, or the
 drawing turns 90°.
 
-### Class self-relationships: dagre
+### Class self-relationships: dagre for a diamond
 
 A class that relates to itself, such as a route that owns child routes, draws
-as a loop. Under ELK the loop's end marker points away from the class: the line
-stops short of the box, as every marker end does, but heads back toward the box
-instead of away from it, so the marker sits on the far side of the gap. The loop
-looks unattached, and in one case the composition diamond was not drawn at all.
-The render check measures the direction of the line at each marker end and
-reports a marker that points away from its own class as `LOOK`. Measured with
-Mermaid 12.3.0 (`mermaid/eval/FINDINGS.md`, "outside review 02"):
+as a loop. Under ELK, when the relationship has a diamond (composition or
+aggregation), the diamond's end of the loop points away from the class: the
+line stops short of the box, as every marker end does, but heads back toward
+the box instead of away from it, so the marker sits on the far side of the gap.
+The loop looks unattached, and in one case the composition diamond was not
+drawn at all. The render check measures the direction of the line at each
+marker end and reports a marker that points away from its own class as `LOOK`.
+
+r2.4.0 required dagre for every class self-relationship, from five diagrams.
+All five had a diamond. Outside review 03 then drew a directed association with
+itself (a device's uplink to another device) under ELK, and it was attached.
+Measured again with Mermaid 12.3.0 (`mermaid/eval/FINDINGS.md`, "outside review
+03"), each kind on the class template and on test 16:
+
+| Self-relationship | Diagrams | ELK |
+| -- | -- | -- |
+| Composition, `*--` or `--*` | 3 earlier, plus 2 kinds × 2 | Unattached, 7 of 7 |
+| Aggregation, `o--` or `--o` | 2 earlier, plus 2 kinds × 2 | Unattached, 6 of 6 |
+| Association `--`, `-->`, `<--`, `<-->` | 4 kinds × 2, plus review 03's uplink | Attached, 9 of 9 |
+| Link `..`, dependency `..>` | 2 kinds × 2 | Attached, 4 of 4 |
+
+The earlier five, before the kinds were separated:
 
 | Diagram | ELK | dagre, 12.3.0 | Mermaid 11.16.1 (dagre) |
 | -- | -- | -- | -- |
 | Review 02's alert routing model (test 21), a route composing routes | Unattached (21b) | Clean | A loop segment through EmailReceiver and Alert |
-| Class template plus a job chaining jobs | Unattached, no diamond | Clean | 1 label overlap |
-| Class template plus a snapshot based on snapshots | Unattached | Clean | Clean |
-| Test 16 plus a check depending on checks | Unattached | 1 crossing, 1 label overlap | A loop segment through Result |
-| Test 16 plus a scheduler delegating to schedulers | Unattached | Clean | A loop segment through Result |
+| Class template plus a job composing jobs | Unattached, no diamond | Clean | 1 label overlap |
+| Class template plus a snapshot aggregating snapshots | Unattached | Clean | Clean |
+| Test 16 plus a check composing checks | Unattached | 1 crossing, 1 label overlap | A loop segment through Result |
+| Test 16 plus a scheduler aggregating schedulers | Unattached | Clean | A loop segment through Result |
 
-So a class diagram with a self-relationship uses `layout: dagre`, with the
-reason in a front-matter comment (MMD-LAYOUT-13). Mermaid 11 draws the loop as
-three segments through two hidden points, which can route around other classes;
-the render check names each one `X -- X (self-loop segment)`. Run it with
-`--version 11.16.1` for such a diagram and report a segment through a class.
-The relationship order that keeps the loop clean was not found; review 02's
-agent moved the receiver association to the other side of the route, which
-cleared a label overlap on 12.3.0 but not the 11.16.1 loop.
+So a class diagram with a composition or aggregation with itself uses
+`layout: dagre`, with the reason in a front-matter comment (MMD-LAYOUT-13). Any
+other self-relationship can use ELK, but attachment does not guarantee a
+legible loop: review 04 found a directed Host loop compressed to a stub. The
+render check reports collapsed loops even without markers. Try dagre if a loop
+collapses, inspect both results, and retain and report the best legible drawing.
+In the plain-link drawings the near
+end's multiplicity sat about 50 px above where the loop leaves the class; check
+that each multiplicity can be matched to its end.
+
+Mermaid 11 draws the loop as three segments through two hidden points, the
+same route for every kind, which can run around or through other classes; the
+render check names each one `X -- X (self-loop segment)`. Run it with
+`--version 11.16.1` for such a diagram. A segment through a class is `CHECK`;
+one that cuts a class's corner by 1 to 3 px is a shallow clip, `LOOK`. Review
+03's agent cleared a deep hit by writing the Credential association first and
+the enumeration first, and the shallow clip it left is test 25's known result.
+No relationship order that keeps every Mermaid 11 loop clear was found.
+
+### State self-transitions: left to right
+
+A state that transitions to itself, such as a certificate renewal that fails
+and retries, draws as a loop beside the state. Under ELK the loop's size
+depends on the direction of the block that holds the state: its composite, or
+the diagram's top level. Measured with Mermaid 12.3.0 (`mermaid/eval/FINDINGS.md`,
+"outside review 03"):
+
+| Where the self-transition is | Placements | ELK |
+| -- | -- | -- |
+| A block laid out top to bottom (the default) | 4 states of the template, 2 of test 18, a bare diagram | A stub, 11 × 5 px, in 7 of 7 |
+| A block with its own `direction LR` | 3 in `SG_BODY` (review 03's lifecycle, the template, test 18), 1 composite, a bare diagram | A loop above the state in 5 of 5 |
+| `direction LR` on an outer block only | Test 18's Maintenance composite | A stub |
+| A parallel region, any direction | The template's Running composite, 3 ways | A stub in 3 of 3 |
+
+Dagre drew a visible loop below the state in every placement, on 12.3.0 and
+11.16.1. So a state self-transition under ELK needs `direction LR` in the block
+that holds it, and one inside a parallel region needs dagre (MMD-LAYOUT-14). The
+render check measures each self-loop and reports one under 40 px long or 20 px
+across as collapsed (`LOOK`); every visible loop measured was at least 46 px
+long and 32 px across.
+
+Left to right changes the whole block's shape: the template's body went from
+1025 × 1015 to 1565 × 679. Review 03's certificate lifecycle (test 26) is laid
+out that way, and still has one crossing that no direction, order, or ELK
+setting its agent tried removed; MMD-VER-02 says how to report it.
 
 ### Hubs under dagre: outcomes on edges
 
@@ -1033,8 +1085,10 @@ Two patterns, both checked under dagre in the MLB bracket:
   `Web UI` label under ELK, and the state template's `stopped` and
   `reset-failed`. The render check reports that as text outside the card
   (`LOOK`). A second untitled wrapper, `SG_BODY`, inside the card and with the
-  same class moves the drawing in from the card's edge; all three labels then
-  sat on white, under ELK and dagre, on 12.3.0 and 11.16.1 (07). In a flowchart,
+  same class moved those labels in from the card's edge; all three then sat on
+  white, under ELK and dagre, on 12.3.0 and 11.16.1 (07). It does not always
+  contain an exterior label: review 04's rollout needed a shorter label too.
+  In a flowchart,
   repeat the `direction` in it too. Card spacing settings did not help: a state
   diagram's `state.padding`, `nodeSpacing`, and `rankSpacing` left both labels
   where they were.
@@ -1733,6 +1787,30 @@ sequenceDiagram
 
 The flowchart and ER examples retain this edition's `classDef`/`class` conventions;
 sequence styling uses its native supported palette and region syntax.
+
+#### Sequence text over lifelines: a white halo
+
+Mermaid draws message and fragment text with no background, so a lifeline that
+a message passes on its way runs through the letters: in the sequence template,
+through eight labels (outside review 03 saw it in a DHCP exchange through a
+relay). The template gives that text a white halo, a stroke painted behind the
+letters:
+
+```yaml
+themeCSS: ".messageText, .loopText, .loopText tspan { paint-order: stroke; stroke: #ffffff; stroke-width: 8px; stroke-linejoin: round; }"
+```
+
+`.loopText tspan` is needed because Mermaid's own stylesheet sets `stroke: none`
+on a fragment label's tspan, which overrides a stroke inherited from
+`.loopText`; review 03's rule without it left every fragment label crossed. The
+width matters. Measured with `tools/diag/lifeline_text.py` (`mermaid/eval/FINDINGS.md`,
+"outside review 03"), the line showed in 98% of the rows inside the template's
+crossed labels with no halo and 5% with the 8 px halo on Mermaid 12.3.0, and in
+19% of them in VS Code 1.149.0's drawing, whose font leaves wider gaps between
+letters; a 4 px halo left about three times as much as 8 px. What remains sits
+just above and below the letters and in gaps between them. GitHub (12.3.0) and
+VS Code apply the rule. The render check does not measure sequence text, so
+look at it.
 
 ## Starter template
 
@@ -2515,10 +2593,27 @@ purpose (see [emoji in labels](#emoji-in-labels)).
 
 ## Revision history
 
+**r1.1.9 (Dec. 5, 2026).** Three lessons, from outside review 03
+(`mermaid/eval/FINDINGS.md`, "outside review 03"):
+
+- [Class self-relationships: dagre for a diamond](#class-self-relationships-dagre-for-a-diamond):
+  the r1.1.8 evidence was five diamonds. Measured by kind, a diamond loop
+  detached under ELK in 13 of 13 and any other loop stayed attached in 13 of
+  13\. The standard narrows MMD-LAYOUT-13 to composition and aggregation
+  (r2.5.0).
+- [State self-transitions: left to right](#state-self-transitions-left-to-right):
+  under ELK a self-transition in a top-to-bottom block is drawn as a stub (7 of
+  7); `direction LR` in its own block keeps the loop (5 of 5). The standard adds
+  MMD-LAYOUT-14 (r2.5.0).
+- [Sequence text over lifelines](#sequence-text-over-lifelines-a-white-halo):
+  a white 8 px halo on message and fragment text, the fragment's tspan
+  included, hides most of a lifeline passing behind a label. The sequence
+  template adds it.
+
 **r1.1.8 (Dec. 5, 2026).** One lesson, from outside review 02
 (`mermaid/eval/FINDINGS.md`, "outside review 02"):
 
-- [Class self-relationships: dagre](#class-self-relationships-dagre): under ELK
+- [Class self-relationships: dagre](#class-self-relationships-dagre-for-a-diamond): under ELK
   a class self-relationship's marker pointed away from the class on 5 of 5
   diagrams; dagre drew 4 attached. The standard adds MMD-LAYOUT-13 (r2.4.0).
 

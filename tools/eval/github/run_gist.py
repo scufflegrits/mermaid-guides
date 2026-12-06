@@ -8,7 +8,7 @@ for a gist whose copies were switched to layout: elk.
 The gist holds one file per test, named as in this folder (00-info.md first,
 holding an `info` block), each containing only that test's mermaid blocks.
 GitHub draws each block in a viewscreen.githubusercontent.com iframe; this
-measures the SVG inside each iframe with evaluate.py's MEASURE, and screenshots
+measures the SVG inside each iframe with render_check.py's MEASURE, and screenshots
 it in GitHub's light and dark color modes. Gist files are shown sorted by name.
 """
 import sys, json, re
@@ -16,9 +16,23 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 TOOLS = Path(__file__).resolve().parent.parent
-M = re.search(r'MEASURE = r"""(.*?)"""', (TOOLS / 'evaluate.py').read_text(), re.S).group(1)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from render_check import MEASURE as M, blocks_of, source_hints  # noqa: E402  (the render check's measure)
 body = M[M.index('const vb = svg.viewBox.baseVal;'):].replace('(o.svg.match', '(svg.outerHTML.match')
-MEAS = "async () => { const svg = document.querySelector('svg[aria-roledescription]');\n" + body
+MEAS = "async (hints) => { hints = hints || {}; const svg = document.querySelector('svg[aria-roledescription]');\n" + body
+
+
+def local_hints(stem, block=1):
+    """Source hints for a measured block, from the repository file with this stem (a test, a
+    variant, or template-<type> for a template); {} if none is found."""
+    root = Path(__file__).resolve().parents[3]
+    name = stem[len('template-'):] if stem.startswith('template-') else stem
+    for d in ('eval/tests', 'eval/tests/variants', 'templates'):
+        f = root / d / f'{name}.md'
+        if f.exists():
+            blocks = blocks_of(f)
+            return source_hints(blocks[block - 1][1]) if 0 < block <= len(blocks) else {}
+    return {}
 
 if len(sys.argv) < 3:
     sys.exit('usage: run_gist.py GIST_URL OUT_DIR [SITE]')
@@ -64,7 +78,7 @@ with sync_playwright() as p:
                     r['error'] = 'render failed: ' + text[-150:]
                 else:
                     try:
-                        r.update(fr.evaluate(MEAS)); r['role'] = role
+                        r.update(fr.evaluate(MEAS, local_hints(stem, i))); r['role'] = role
                     except Exception as e:
                         r['error'] = 'measure: ' + str(e)[:150]
                 print(json.dumps(r), flush=True)

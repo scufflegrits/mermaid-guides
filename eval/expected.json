@@ -1,0 +1,356 @@
+{
+ "eval/tests/01-three-site-network.md:6@11.16.1": {
+  "counts": {
+   "crossings": 1
+  },
+  "status": "CHECK",
+  "details": [
+   "BR_FW_01 -- INTERNET (edge_internet_br_fw_data) crosses VPC_GW_01 -- HQ_FW_01 (edge_hq_vpc_ipsec) at (938, 655)"
+  ],
+  "reason": "Mermaid 11 draws this ELK flowchart with dagre; one crossing remains (FINDINGS, r1.1.2 to r1.1.4)."
+ },
+ "eval/tests/03-service-lifecycle-state.md:6@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "Unknown layout algorithm: elk"
+  ],
+  "reason": "A state diagram with layout: elk fails on Mermaid 11 without ELK (MMD-LAYOUT-04)."
+ },
+ "eval/tests/05-inventory-er.md:6@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "svg element not in render tree"
+  ],
+  "reason": "The ER white card needs Mermaid 11.17.0 or later."
+ },
+ "eval/tests/13-backup-job-state.md:6@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "Unknown layout algorithm: elk"
+  ],
+  "reason": "A state diagram with layout: elk fails on Mermaid 11 without ELK (MMD-LAYOUT-04)."
+ },
+ "eval/tests/15-asset-inventory-er.md:6@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "svg element not in render tree"
+  ],
+  "reason": "The ER white card needs Mermaid 11.17.0 or later."
+ },
+ "eval/tests/18-host-patch-state.md:6@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "Unknown layout algorithm: elk"
+  ],
+  "reason": "A state diagram with layout: elk fails on Mermaid 11 without ELK (MMD-LAYOUT-04)."
+ },
+ "eval/tests/20-certificate-inventory-er.md:6@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "svg element not in render tree"
+  ],
+  "reason": "The ER white card needs Mermaid 11.17.0 or later."
+ },
+ "eval/tests/21-alert-routing-class.md:6@11.16.1": {
+  "counts": {
+   "through": 2
+  },
+  "status": "CHECK",
+  "details": [
+   "ROUTE -- ROUTE (self-loop segment) runs through node EMAIL_RECEIVER",
+   "ROUTE -- ROUTE (self-loop segment) runs through node ALERT"
+  ],
+  "reason": "Mermaid 11 draws the Route self-composition as three segments, one through EmailReceiver and Alert; MMD-LAYOUT-13 says to report it. No relationship order that clears it was found."
+ },
+ "eval/tests/24-change-requests-er.md:6@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "svg element not in render tree"
+  ],
+  "reason": "The ER white card needs Mermaid 11.17.0 or later."
+ },
+ "eval/tests/25-inventory-collectors-class.md:6@11.16.1": {
+  "counts": {
+   "clips": 1
+  },
+  "status": "LOOK",
+  "details": [
+   "DEVICE -- DEVICE (self-loop segment) clips node CREDENTIAL_KIND by 2.2 px at (1108, 233)"
+  ],
+  "reason": "Mermaid 11's three-segment Device loop cuts CredentialKind's corner by about 2 px (review 03 saw it by eye); writing the Credential association and the enumeration first cleared the deeper hit. Report it, per MMD-LAYOUT-13."
+ },
+ "eval/tests/26-certificate-lifecycle-state.md:6@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "Unknown layout algorithm: elk"
+  ],
+  "reason": "A state diagram with layout: elk fails on Mermaid 11 without ELK (MMD-LAYOUT-04)."
+ },
+ "eval/tests/26-certificate-lifecycle-state.md:6@12.3.0": {
+  "counts": {
+   "crossings": 1,
+   "sharedEnds": 1
+  },
+  "status": "CHECK",
+  "details": [
+   "CERT_EXPIRING -- CERT_EXPIRED crosses CERT_RENEWING -- CERT_REVOKED at (1450, 227)",
+   "CERT_REVOKED -- [*] and CERT_EXPIRED -- [*] meet at their shared end [*] at (1868, 221)"
+  ],
+  "reason": "Known layout defect, kept on purpose: Expiring to Expired crosses Renewing to Revoked, and no direction, order, or ELK setting review 03 tried removed it (MMD-VER-02). The shared end is the two final arrows meeting at the end dot."
+ },
+ "eval/tests/variants/03g-state-split-dagre.md:6@11.16.1": {
+  "counts": {
+   "crossings": 2
+  },
+  "status": "CHECK",
+  "details": [
+   "SVC_RUNNING -- SVC_STOPPING crosses SVC_FAILED -- SVC_INACTIVE at (487, 497)",
+   "SVC_RUNNING -- SVC_FAILED crosses SVC_FAILED -- SVC_STARTING at (219, 506)"
+  ],
+  "reason": "By design (dagre): stop crosses reset-failed, and crash crosses restart, backoff above Failed. Until r2.5.0 these were misnamed as crash and exit before ready meeting at a shared end."
+ },
+ "eval/tests/variants/03g-state-split-dagre.md:6@12.3.0": {
+  "counts": {
+   "crossings": 2
+  },
+  "status": "CHECK",
+  "details": [
+   "SVC_RUNNING -- SVC_STOPPING crosses SVC_FAILED -- SVC_INACTIVE at (479, 519)",
+   "SVC_RUNNING -- SVC_FAILED crosses SVC_FAILED -- SVC_STARTING at (231, 525)"
+  ],
+  "reason": "By design (dagre): stop crosses reset-failed, and crash crosses restart, backoff above Failed. Until r2.5.0 these were misnamed as crash and exit before ready meeting at a shared end."
+ },
+ "eval/tests/variants/09b-dns-outcome-nodes.md:6@11.16.1": {
+  "counts": {
+   "crossings": 1,
+   "clips": 1
+  },
+  "status": "CHECK",
+  "details": [
+   "LAB_BLOCKED_01 -- LAB_CLIENT_01 (edge_blocked_client) crosses LAB_SERVFAIL_01 -- LAB_PIHOLE_01 (edge_servfail_pihole) at (1307, 342)",
+   "LAB_UNBOUND_01 -- PUB_AUTH_01 (edge_unbound_auth_query) clips node PUB_TLD_01 by 1.4 px at (2647, 728)"
+  ],
+  "reason": "By design: outcome nodes under dagre (MMD-LAYOUT-12); the authoritative query also cuts the TLD server's corner."
+ },
+ "eval/tests/variants/10b-monitoring-outcome-nodes.md:6@11.16.1": {
+  "counts": {
+   "crossings": 1,
+   "through": 1,
+   "clips": 1
+  },
+  "status": "CHECK",
+  "details": [
+   "MON_DOWN_01 -- MON_GRAFANA_01 (edge_down_grafana) crosses MON_ALERT_01 -- MON_OPERATOR_01 (edge_alert_operator) at (1283, 354)",
+   "MON_PROM_01 -- HOST_NAS_01 (edge_prom_nas1_scrape) runs through node HOST_PVE_02",
+   "MON_PROM_01 -- HOST_PVE_02 (edge_prom_pve2_scrape) clips node HOST_PVE_01 by 2.6 px at (2391, 705)"
+  ],
+  "reason": "By design: outcome nodes under dagre (MMD-LAYOUT-12); a scrape edge also cuts pve1's corner."
+ },
+ "eval/tests/variants/11b-backup-hub-first.md:6@11.16.1": {
+  "counts": {
+   "through": 1,
+   "clips": 1
+  },
+  "status": "CHECK",
+  "details": [
+   "PBS_SERVER_01 -- LINUX_HOST_01 (edge_files1_pbs_backup) runs through node PVE_NODE_02",
+   "PBS_SERVER_01 -- PVE_NODE_02 (edge_pve2_pbs_backup) clips node PVE_NODE_01 by 1.0 px at (2389, 448)"
+  ],
+  "reason": "By design: the hub's spokes on both sides under dagre (MMD-LAYOUT-12); pve2's backup edge also cuts pve1's corner."
+ },
+ "eval/tests/variants/11b-backup-hub-first.md:6@12.3.0": {
+  "counts": {
+   "titleHits": 1
+  },
+  "status": "CHECK",
+  "details": [
+   "PBS_SERVER_01 -- PVE_NODE_01 (edge_pve1_pbs_backup) runs through title \"Home-lab machines\""
+  ],
+  "reason": "By design: the hub-first order puts an edge through the group title under ELK (MMD-LAYOUT-12)."
+ },
+ "eval/tests/variants/11c-backup-error-edge.md:6@11.16.1": {
+  "counts": {
+   "labelOverlap": 2
+  },
+  "status": "LOOK",
+  "details": [
+   "label \"files1 starts proxmox-backup-client, up\u2026\" overlaps label \"error: backup failed, no snapshot stored\"",
+   "label \"writes chunks, then the snapshot\" overlaps label \"datastore full: write fails, no snapsho\u2026\""
+  ],
+  "reason": "By design: error edges under dagre overlap their neighbours' labels (MMD-LAYOUT-12)."
+ },
+ "eval/tests/variants/11c-backup-error-edge.md:6@12.3.0": {
+  "counts": {
+   "outsideCard": 1
+  },
+  "status": "LOOK",
+  "details": [
+   "label \"pve1 starts vzdump, uploads over HTTPS \u2026\": its text and background extend outside the white card"
+  ],
+  "reason": "By design: a client exchange's label on the white card's edge (MMD-LAYOUT-12, MMD-STY-05)."
+ },
+ "eval/tests/variants/15b-asset-inventory-er-elk.md:6@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "svg element not in render tree"
+  ],
+  "reason": "The ER white card needs Mermaid 11.17.0 or later."
+ },
+ "eval/tests/variants/15b-asset-inventory-er-elk.md:6@12.3.0": {
+  "counts": {
+   "markerCover": 2
+  },
+  "status": "LOOK",
+  "details": [
+   "label \"holds\" covers the marker at the RACK end of RACK -- DEVICE",
+   "label \"holds\" covers the marker at the DEVICE end of RACK -- DEVICE"
+  ],
+  "reason": "By design: the holds label covers both cardinality markers under ELK (MMD-LAYOUT-01)."
+ },
+ "eval/tests/variants/21b-alert-routing-class-elk.md:6@11.16.1": {
+  "counts": {
+   "through": 2
+  },
+  "status": "CHECK",
+  "details": [
+   "ROUTE -- ROUTE (self-loop segment) runs through node EMAIL_RECEIVER",
+   "ROUTE -- ROUTE (self-loop segment) runs through node ALERT"
+  ],
+  "reason": "Same drawing as test 21 on Mermaid 11 (no ELK there)."
+ },
+ "eval/tests/variants/21b-alert-routing-class-elk.md:6@12.3.0": {
+  "counts": {
+   "detached": 1
+  },
+  "status": "LOOK",
+  "details": [
+   "the marker at the ROUTE end of ROUTE -- ROUTE points away from ROUTE"
+  ],
+  "reason": "By design: a self-composition under ELK, whose diamond points away from Route (MMD-LAYOUT-13)."
+ },
+ "eval/tests/variants/27b-host-self-loop-elk.md:8@12.3.0": {
+  "counts": {
+   "outsideCard": 1,
+   "collapsed": 1
+  },
+  "status": "LOOK",
+  "details": [
+   "label \"0..1\": its text and background extend outside the white card",
+   "HOST -- HOST is drawn as a 35 px stub (12 x 20), not a visible loop"
+  ],
+  "reason": "ELK compresses the directed Host self-loop and its cardinality extends past the white card; retained as a focused rendering reproduction."
+ },
+ "eval/tests/variants/28b-rollout-crossing.md:8@11.16.1": {
+  "counts": {
+   "crossings": 2
+  },
+  "status": "CHECK",
+  "details": [
+   "RING_ONE -- MONITOR_01 crosses GATE_01 -- RING_ONE at (503, 830)",
+   "RING_TWO -- MONITOR_01 crosses GATE_01 -- TICKET_01 at (793, 816)"
+  ],
+  "reason": "The rollout retains real crossings; this rendering reproduction records them without changing the example graph."
+ },
+ "eval/tests/variants/28b-rollout-crossing.md:8@12.3.0": {
+  "counts": {
+   "crossings": 1
+  },
+  "status": "CHECK",
+  "details": [
+   "RING_ONE -- MONITOR_01 crosses GATE_01 -- TICKET_01 at (825, 614)"
+  ],
+  "reason": "The rollout retains real crossings; this rendering reproduction records them without changing the example graph."
+ },
+ "eval/tests/variants/28c-rollout-card-overflow.md:8@11.16.1": {
+  "counts": {
+   "crossings": 2
+  },
+  "status": "CHECK",
+  "details": [
+   "RING_ONE -- MONITOR_01 crosses GATE_01 -- RING_ONE at (503, 830)",
+   "RING_TWO -- MONITOR_01 crosses GATE_01 -- TICKET_01 at (793, 816)"
+  ],
+  "reason": "The rollout retains crossings; on 12.3.0 the deliberately long label also extends past the card despite SG_BODY."
+ },
+ "eval/tests/variants/28c-rollout-card-overflow.md:8@12.3.0": {
+  "counts": {
+   "crossings": 1,
+   "outsideCard": 1
+  },
+  "status": "CHECK",
+  "details": [
+   "RING_ONE -- MONITOR_01 crosses GATE_01 -- TICKET_01 at (872, 614)",
+   "label \"Ring 0 pulls the published patch from t\u2026\": its text and background extend outside the white card"
+  ],
+  "reason": "The rollout retains crossings; on 12.3.0 the deliberately long label also extends past the card despite SG_BODY."
+ },
+ "eval/tests/variants/29b-ups-overlap.md:8@11.16.1": {
+  "counts": {
+   "sharedEnds": 1,
+   "labelOverlap": 1
+  },
+  "status": "LOOK",
+  "details": [
+   "TEST_TESTING -- TEST_FAULT and TEST_TESTING -- TEST_TESTING meet at their shared end TEST_TESTING at (823, 783)",
+   "label \"full\" overlaps label \"discharge [On battery]\""
+  ],
+  "reason": "The UPS reproduction has a shared end; on Mermaid 11.16.1 the charger transition labels also overlap."
+ },
+ "eval/tests/variants/29b-ups-overlap.md:8@12.3.0": {
+  "counts": {
+   "sharedEnds": 1
+  },
+  "status": "clean",
+  "details": [
+   "TEST_TESTING -- TEST_FAULT and TEST_TESTING -- TEST_TESTING meet at their shared end TEST_TESTING at (875, 787)"
+  ],
+  "reason": "The UPS reproduction has a shared end; on Mermaid 11.16.1 the charger transition labels also overlap."
+ },
+ "templates/er.md:15@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "svg element not in render tree"
+  ],
+  "reason": "The ER white card needs Mermaid 11.17.0 or later."
+ },
+ "templates/state.md:16@11.16.1": {
+  "counts": {
+   "failed": 1
+  },
+  "status": "FAILED",
+  "details": [
+   "Unknown layout algorithm: elk"
+  ],
+  "reason": "A state diagram with layout: elk fails on Mermaid 11 without ELK (MMD-LAYOUT-04)."
+ }
+}

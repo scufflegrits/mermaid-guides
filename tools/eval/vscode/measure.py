@@ -9,10 +9,23 @@ import sys, glob, re, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ev = (Path(__file__).resolve().parent.parent / 'evaluate.py').read_text()
-M = re.search(r'MEASURE = r"""(.*?)"""', ev, re.S).group(1)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from render_check import MEASURE as M, blocks_of, source_hints  # noqa: E402  (the render check's measure)
 body = M[M.index('const vb = svg.viewBox.baseVal;'):].replace('(o.svg.match', '(svg.outerHTML.match')
-MEAS = "async () => { const svg = document.querySelector('svg');\n" + body
+MEAS = "async (hints) => { hints = hints || {}; const svg = document.querySelector('svg');\n" + body
+
+
+def local_hints(stem, block=1):
+    """Source hints for a measured block, from the repository file with this stem (a test, a
+    variant, or template-<type> for a template); {} if none is found."""
+    root = Path(__file__).resolve().parents[3]
+    name = stem[len('template-'):] if stem.startswith('template-') else stem
+    for d in ('eval/tests', 'eval/tests/variants', 'templates'):
+        f = root / d / f'{name}.md'
+        if f.exists():
+            blocks = blocks_of(f)
+            return source_hints(blocks[block - 1][1]) if 0 < block <= len(blocks) else {}
+    return {}
 TESTS = ['01-three-site-network', '03-service-lifecycle-state', '05-inventory-er', '06-backup-class', '07-proxmox-backup']
 names = [None] + [(t, lay) for t in TESTS for lay in ('as-written', 'dagre')]
 if len(sys.argv) > 3:
@@ -25,6 +38,6 @@ with sync_playwright() as p:
             continue
         pg.set_content('<div id=c style="display:inline-block">' + open(f).read() + '</div>')
         r = {'site': 'vscode', 'ver': sys.argv[2], 'file': names[i][0], 'block': 1, 'layout': names[i][1]}
-        r.update(pg.evaluate(MEAS))
+        r.update(pg.evaluate(MEAS, local_hints(names[i][0])))
         print(json.dumps(r))
     b.close()

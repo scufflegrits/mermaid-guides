@@ -1,6 +1,6 @@
 # Mermaid evaluation suite
 
-The evidence behind the [Mermaid standard](../mermaid-standard-r2.4.0.md): test
+The evidence behind the [Mermaid standard](../mermaid-standard-r2.5.0.md): test
 diagrams kept current with the standard, what each evaluation found, and how each
 test renders per host and revision.
 
@@ -8,7 +8,8 @@ test renders per host and revision.
 | -- | -- |
 | [FINDINGS.md](FINDINGS.md) | Every evaluation, newest first, dated, with the guide or standard revision it tested and the rule it led to |
 | [tests/](tests/) | The numbered tests (`NN-<what-it-tests>.md`), one diagram type or layout problem each, written to the current standard |
-| `tests/variants/` | Alternative forms that a rule cites: `03g-state-split-dagre` (MMD-LAYOUT-04), `02b-title-nbsp` (MMD-LAYOUT-09), `09b`, `10b`, `11b`, and `11c` (MMD-LAYOUT-12), `15b-asset-inventory-er-elk` (MMD-LAYOUT-01), and `21b-alert-routing-class-elk` (MMD-LAYOUT-13, marked `variant-breaks` so the lint stays clean) |
+| `tests/variants/` | Alternative forms that demonstrate rules and rendering limits: `03g-state-split-dagre` (MMD-LAYOUT-04), `02b-title-nbsp` (MMD-LAYOUT-09), `09b`, `10b`, `11b`, and `11c` (MMD-LAYOUT-12), `15b-asset-inventory-er-elk` (MMD-LAYOUT-01), `21b-alert-routing-class-elk` (MMD-LAYOUT-13, marked `variant-breaks`), and `27b` to `29b` (review 04 rendering reproductions) |
+| [expected.json](expected.json) | Every render that is not clean on purpose or for a host limit, with its counts and reason; `../tools/tests/test_render.py` checks the suite against it |
 | [matrix/TEST-MATRIX.md](matrix/TEST-MATRIX.md) | Each test's result per renderer and per revision, generated from `matrix/results.jsonl` |
 | `renders/` | Screenshots and raw metrics from the last local run; ignored by git |
 
@@ -45,29 +46,29 @@ both: the counts are heuristics. It also counts `labelOverlap`, edge labels
 drawn on a label or a node, which the matrix does not show; when it is above 0,
 open that screenshot. `render_check.py` names the labels (status `LOOK`).
 
-Known results, all in the matrix's Current table: on 11.16.1, 03, 13, 18, and
-the state template fail (a state diagram with `layout: elk` needs ELK), 05, 15,
-15b, 20, and the ER template fail (the ER card needs 11.17.0), and 21 has 2
-edges through nodes (a self-loop segment through EmailReceiver and Alert;
-MMD-LAYOUT-13 says to report it); under dagre, 01 has 1
-crossing, 03 has 1 crossing and 1 edge through a node, 13 has 4 crossings, and
-the state template has 2 crossings; 01 also has 1 crossing on 11.16.1. 03g counts two crossings where
-`crash` and `exit before ready` meet at their shared end. The variants 09b,
-10b, and 11b show the MMD-LAYOUT-12 problem by design: edges through nodes
-under dagre and on 11.16.1, and for 11b also an edge through a title under ELK
-and 12.3.0. 11c has 2 label overlaps on 11.16.1, also by design.
+Known results are in [`expected.json`](expected.json), each with its reason:
+every render, as written with 12.3.0 and 11.16.1, that is not clean on purpose
+or for a documented host limit. `../tools/tests/test_render.py` renders the
+suite and fails on anything new; a known result that changes is reported as
+`CHANGED`, to look at and record with `--update`. In short: on 11.16.1 the state
+diagrams with ELK fail (03, 13, 18, 26, the state template) and so do the ER
+cards (05, 15, 15b, 20, 24, the ER template); 21's self-loop runs through two
+classes and 25's clips a corner; 26 keeps one crossing everywhere, on purpose
+(MMD-VER-02); and the variants show what their rules prevent. 03g's two
+crossings are `stop` over `reset-failed` and `crash` over `restart, backoff`;
+before r2.5.0 the render check misnamed them as a shared end.
+The review 04 variants' local known results and comparison copies are described
+in [FINDINGS.md](FINDINGS.md#2026-12-06-review-04-release-follow-up); they
+have not been added to the historical host matrix.
 
-`render_check.py` also marks three 12.3.0 as-written renders `LOOK`, which the
-matrix does not record, all variants by design: 11c for text outside the white
-card (a client exchange's label), 15b for 2 cardinality markers covered by the
-`holds` label under ELK (MMD-LAYOUT-01), and 21b for the Route self-loop's
-marker pointing away from Route under ELK (MMD-LAYOUT-13). Its comparison
-copies under the other engine show the same evidence for the tests that follow
-those rules: ELK covers markers in 05, 15, 20, and the ER template, and detaches
-21's loop; 03g's ELK copy puts `reset-failed` on the card's edge (it has no
-`SG_BODY`). The state template, 03, 07, the ER template,
-and 05 were `LOOK` until r2.3.0 and are now clean (`FINDINGS.md`, "ER markers
-and labels on the card edge").
+The matrix records crossings, edges through nodes, and edges through titles
+per renderer; `evaluate.py` and the GitHub and VS Code measurers use the render
+check's own measure, so a shared end (two arrows into one end dot) is not a
+crossing in any of them. Under dagre, 01 has 1 crossing, 03 has 1 crossing and
+1 edge through a node, 13 has 4 crossings, and the state template has 2
+crossings. The render check's comparison copies show the evidence for the
+engine rules: ELK covers markers in 05, 15, 20, 24, and the ER template, and
+detaches 21's loop.
 
 ### Real GitHub
 
@@ -100,7 +101,7 @@ measures their drawings. Paste only fictitious test diagrams.
 From `mermaid/`, with the standard's revision:
 
 ```bash
-~/.venv/bin/python eval/matrix/record.py --rev r2.4.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
+~/.venv/bin/python eval/matrix/record.py --rev r2.5.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
 ~/.venv/bin/python eval/matrix/gen.py && ~/.venv/bin/mdformat eval/matrix/TEST-MATRIX.md
 ```
 
@@ -124,6 +125,9 @@ measured it, with that revision named in the header.
 1. Lint it clean, run the suite, and look at the screenshots. Read the
    harness's counts, not only the pictures: a title hit is easy to miss in a
    screenshot.
+1. Run `~/.venv/bin/python ../tools/tests/test_render.py --part expect`. If
+   the new test is not clean on purpose, run it again with `--update`, give its
+   entry in `expected.json` a reason, and review the diff.
 1. Record the run, and add a `FINDINGS.md` entry for what it showed, at the
    top, newest first. Head it `## YYYY-MM-DD: test NN, <subject>, added`; link
    the test; give its crossings, edges through nodes, and edges through titles

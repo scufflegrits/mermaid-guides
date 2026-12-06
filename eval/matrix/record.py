@@ -40,6 +40,8 @@ def read_metrics(f):
 def test_id(stem, block, aliases):
     if stem.startswith('mermaid-best-practices'):
         return f'guide-b{block}', 'Guide block %d' % block
+    if stem.startswith('template-'):  # a template's file on a GitHub gist or a VS Code check page
+        stem = stem[len('template-'):]
     if stem in TEMPLATES:
         return f'tpl-{stem}', f'Template: {stem}'
     m = re.match(r'(\d\d)([a-z]?)-(.*)', stem)

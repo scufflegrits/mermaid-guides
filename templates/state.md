@@ -1,9 +1,9 @@
 ---
 Template: stateDiagram-v2
-Standard: mermaid-standard-r2.4.0.md
+Standard: mermaid-standard-r2.5.0.md
 Updated: 2026-12-05
 Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0), 2026-12-05; see eval/FINDINGS.md
-Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 04, MMD-ID-01, 02, MMD-SRC-01, MMD-STY-01, 02, 05, MMD-TYPE-04
+Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 04, 14, MMD-ID-01, 02, MMD-SRC-01, MMD-STY-01, 02, 05, MMD-TYPE-04
 ---
 
 # State diagram template
@@ -107,14 +107,32 @@ stateDiagram-v2
 
 1. **Replace the states** with the real system's, each declared once as
    `state "Label" as STATE_ID` (MMD-TYPE-04). Use `SG_` IDs for composites.
+
 1. **Keep every state and transition inside `SG_CARD`**, the white card
    (MMD-STY-05). It has no title and no meaning.
+
 1. **Show failure paths** the reader relies on, not only the happy path
    (MMD-VER-05).
+
 1. **Keep parallel regions inside one composite** with `--`. Avoid composites
    nested inside a region; use flat states with prefixed labels
    (`Health: degraded`) instead.
+
 1. **Keep the status in the label** as well as the class (MMD-STY-02).
+
+1. **For a state that transitions to itself**, add `direction LR` to the block
+   that holds it, its composite or `SG_BODY`, right after the opening line.
+   Top to bottom, ELK draws the loop as a stub (MMD-LAYOUT-14). Inside a
+   parallel region no direction helps: use `layout: dagre` there, with the
+   reason in a front-matter comment. `eval/tests/26` is a worked example:
+
+   ```text
+   state " " as SG_BODY {
+     direction LR
+     ...
+     SVC_STOPPING --> SVC_STOPPING: timeout, SIGKILL
+   ```
+
 1. **Render and check** (MMD-VER-01 to 04).
 
 ## If the diagram must render on Mermaid 11 without ELK
@@ -130,7 +148,10 @@ second diagram. Under dagre, a transition otherwise runs through the composite
 
 - Every state has an ID and a quoted label; composites use `SG_`.
 - No transition from outside a composite targets a state inside it.
-- 0 crossings and 0 transitions through states under ELK.
+- 0 crossings and 0 transitions through states under ELK. Two arrows into one
+  end dot are reported as a shared end, not a crossing.
+- A self-transition is a visible loop beside its state, with its label next to
+  it; the render check reports a stub as `LOOK` (loop collapsed).
 - Every state, including the outer start dot, is inside `SG_BODY` inside
   `SG_CARD`, so the whole diagram sits on white on `#0d1117`, and no transition
   label sits on the card's edge (the render check reports one as `LOOK`).
