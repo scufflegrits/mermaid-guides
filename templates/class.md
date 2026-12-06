@@ -1,9 +1,9 @@
 ---
 Template: classDiagram
-Standard: mermaid-standard-r2.3.0.md
-Updated: 2026-12-04
+Standard: mermaid-standard-r2.4.0.md
+Updated: 2026-12-05
 Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval/FINDINGS.md
-Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, MMD-ID-01, MMD-SRC-01, MMD-STY-07, MMD-TYPE-02
+Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 13, MMD-ID-01, MMD-SRC-01, MMD-STY-07, MMD-TYPE-02
 ---
 
 # Class diagram template
@@ -91,5 +91,10 @@ classDiagram
 
 - The whole diagram sits on white on `#0d1117`, with no namespace title showing.
 - Relationship markers (arrowheads, diamonds, triangles) are visible on both
-  backgrounds.
-- 0 crossings under ELK.
+  backgrounds, and each touches the class it belongs to: the render check
+  reports one that points away from its class as `LOOK`.
+- 0 crossings under the declared engine.
+- A class that relates to itself makes the diagram use `layout: dagre`
+  (MMD-LAYOUT-13). Its loop attaches at both ends, its diamond or arrowhead is
+  visible, and its two multiplicities stay apart. Run the render check with
+  `--version 11.16.1` too, and report a loop segment through another class.

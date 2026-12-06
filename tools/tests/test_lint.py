@@ -3,7 +3,8 @@
 
 1. Every template lints clean.
 2. Each fixture in fixtures/ raises at least the rule IDs in its
-   <!-- expect: ... --> comment, and no rule outside the standard.
+   <!-- expect: ... --> comment, none in its optional <!-- forbid: ... -->
+   comment, and no rule outside the standard.
 3. The linter's required theme variables match each template's.
 4. Every rule ID the linter can emit exists in the standard, and every
    rule the standard marks "Check: lint" is emitted somewhere in the linter.
@@ -36,7 +37,7 @@ def lint(path):
     return out
 
 
-standard = (MERMAID / 'mermaid-standard-r2.3.0.md').read_text(encoding='utf-8')
+standard = (MERMAID / 'mermaid-standard-r2.4.0.md').read_text(encoding='utf-8')
 known = set(re.findall(r'^### (MMD-[A-Z]+-\d{2}):', standard, re.M))
 
 # 1. Templates are clean.
@@ -46,10 +47,16 @@ for t in sorted((MERMAID / 'templates').glob('*.md')):
 
 # 2. Fixtures raise their expected rules.
 for fx in sorted((TESTS / 'fixtures').glob('*.md')):
-    expect = set(re.search(r'<!-- expect: (.*?) -->', fx.read_text()).group(1).split())
+    text = fx.read_text()
+    expect = set(re.search(r'<!-- expect: (.*?) -->', text).group(1).split())
+    fm = re.search(r'<!-- forbid: (.*?) -->', text)
+    forbid = set(fm.group(1).split()) if fm else set()
     got = {x['rule'] for x in lint(fx)}
     missing = sorted(expect - got)
     check(not missing, f'fixture {fx.name} raises {len(expect)} expected rules' + (f'; missing {missing}' if missing else ''))
+    if forbid:
+        extra = sorted(forbid & got)
+        check(not extra, f'fixture {fx.name} raises none of {sorted(forbid)}' + (f'; raised {extra}' if extra else ''))
     check(got <= known, f'fixture {fx.name} raises only rules in the standard' + ('' if got <= known else f': {sorted(got - known)}'))
 
 # 3. Required theme variables match the templates.
@@ -70,7 +77,7 @@ not_checked = sorted(lint_rules - emitted)
 check(not not_checked, 'every rule marked "Check: lint" is checked by the linter' + (f': not {not_checked}' if not_checked else ''))
 
 # 5. The standalone render-check page matches the copy in the rationale guide.
-guide = (MERMAID / 'mermaid-best-practices-r1.1.7.md').read_text(encoding='utf-8')
+guide = (MERMAID / 'mermaid-best-practices-r1.1.8.md').read_text(encoding='utf-8')
 gpage = re.search(r'^````html\n(.*?)^````', guide[guide.index('## Appendix: Portable render-check page'):], re.S | re.M).group(1)
 check(gpage == (TOOLS / 'render-check.html').read_text(encoding='utf-8'), 'tools/render-check.html matches the guide appendix')
 

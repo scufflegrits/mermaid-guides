@@ -1,7 +1,7 @@
 ---
 Template: flowchart
-Standard: mermaid-standard-r2.3.0.md
-Updated: 2026-12-04
+Standard: mermaid-standard-r2.4.0.md
+Updated: 2026-12-05
 Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval/FINDINGS.md
 Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 05 to 10, MMD-ID-01 to 07, MMD-SRC-01, MMD-STY-01 to 06
 ---
@@ -195,6 +195,9 @@ ownership; they do not establish network isolation.
 ## Checks for this type
 
 - Every node and edge is inside `SG_CARD`; `SG_CARD` has `direction TB`.
+- Every edge label sits on white, its background as well as its text: a
+  wrapped label's background is wider than its words. The render check reports
+  either outside the card as `LOOK`.
 - No `:::`, no `linkStyle` indexes, no bare `%%` lines.
 - 0 crossings, 0 edges through nodes, 0 edges through titles under ELK, and
   readable in a dagre copy.

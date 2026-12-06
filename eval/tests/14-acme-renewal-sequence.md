@@ -66,3 +66,35 @@ sequenceDiagram
 ```
 
 **Legend.** Solid arrows show requests or local actions. Dashed arrows show responses or challenge status.
+
+## Facts
+
+The source of truth this diagram was drawn from, as outside review 01 was given it
+(the system is fictitious). Check any edit to the diagram against these facts, not
+only against the render check.
+
+A web server renews its TLS certificate with an ACME HTTP-01 challenge.
+
+- Participants: the ACME client on the web server (`certbot`), the web server
+  (`nginx`), and the certificate authority's ACME server (`ca`).
+- `certbot` asks `ca` for a new order for `www.example.internal`. `ca` returns
+  an HTTP-01 challenge with a token.
+- `certbot` writes the token file into `nginx`'s webroot, then tells `ca` it is
+  ready.
+- `ca` fetches `http://www.example.internal/.well-known/acme-challenge/<token>`
+  from `nginx`, and `nginx` returns the token file.
+- If the token matches, `ca` marks the challenge valid, `certbot` sends its
+  certificate signing request, `ca` returns the certificate, and `certbot`
+  installs it and tells `nginx` to reload.
+- Failure path: if the fetch fails or the token does not match, `ca` marks the
+  challenge invalid, `certbot` reports the failure and keeps the old
+  certificate, and `nginx` is not reloaded.
+- In both cases, `certbot` removes the token file at the end.
+
+Meaning checks:
+
+- Every message above is drawn, in order, between the right participants.
+- The success and failure paths are shown as alternatives, and the reload
+  happens only on success.
+- The token file is removed on both paths.
+- No message goes to a participant that does not handle it.

@@ -87,3 +87,36 @@ flowchart TB
 ```
 
 **Legend.** Green boxes are server roles (the sources, collector, and dashboard), the purple cylinder is storage, and the cyan box is the operator. Single arrows show the collector's write direction. Double arrows show request and reply on one exchange. Each source initiates its own syslog connection over TCP 6514 with TLS. If the volume is full, `log1` rejects the batch on that connection and the originating source keeps it in its local buffer and retries later.
+
+## Facts
+
+The source of truth this diagram was drawn from, as outside review 01 was given it
+(the system is fictitious). Check any edit to the diagram against these facts, not
+only against the render check.
+
+A home lab sends its logs to one collector.
+
+- Three machines: `pve1` and `pve2` (Proxmox VE nodes) and `nas1` (a file
+  server). Each one starts its own connection and sends its logs to the
+  collector, `log1`, over syslog on TCP 6514 with TLS. The collector acknowledges
+  each batch. The collector never connects to the machines.
+- The machines never send logs to each other.
+- Only the collector writes to its log store, a disk volume named `logstore`.
+- An operator reads the logs through a dashboard, `grafana1`, which queries the
+  collector. Neither the operator nor the dashboard talks to the machines.
+- Failure path: when `logstore` is full, the write fails, the collector rejects
+  the batch, and the machine that sent it keeps the batch in its local buffer and
+  retries later.
+
+Meaning checks:
+
+- Each machine has one two-way exchange with the collector, and none with
+  each other.
+- The machines start the exchange; the collector never connects to them.
+- Only the collector writes to `logstore`.
+- The operator reaches the logs only through `grafana1`, and `grafana1` only
+  through the collector.
+- The failure path is drawn, and the rejection reaches the machine that sent
+  the batch.
+- Every node's style matches its role, and every legend entry describes
+  exactly the nodes that use its style.

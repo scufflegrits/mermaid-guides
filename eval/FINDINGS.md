@@ -12,6 +12,107 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-05: outside review 02 and r2.4.0
+
+An agent outside this session was given `mermaid/private/prompt02.md` (kept out
+of git) at r2.3.0: five new diagrams from stated facts (a bastion hub
+flowchart, a host patch state diagram with a composite, an SSH certificate login
+sequence, a certificate inventory ER diagram with a self-relationship, and an
+alert routing class diagram with a self-composition), then a review of the
+system. It changed no tracked file and did not read earlier reviews.
+
+**Meaning.** All five match their facts; each checklist item was re-checked
+here against the source. Two meanings were moved out of the diagrams: the agent
+put the self-relationships' verbs (`signs`, `owns children`) in the legends,
+because the linter rejected them (below). Tests 20 and 21 put them back.
+
+**Rendering, as delivered.** All five lint clean and render clean as written on
+12.3.0. Its findings, checked here:
+
+- **Confirmed: MMD-REL-07 counted a self-relationship's one end twice**, so any
+  labelled loop failed as a repeated label. Fixed: each edge's ends are counted
+  once. Fixtures `rel07-self-er.md` and `rel07-self-class.md` must not raise it
+  (a new `forbid:` marker in `test_lint.py`), and `rel07-self-repeat.md`, a loop
+  and a neighbour sharing a label, still must.
+- **Confirmed: the dagre copy repeated a diagram that already uses dagre** (the
+  ER default, the class exception). The render check now takes
+  `--compare other|dagre|elk|none`; the default renders the engine the block
+  does not declare, and every result line names both, such as
+  `as-written (dagre)` and `compare (elk)`. On Mermaid 11, which has no ELK, an
+  ELK block shows as `as-written (elk, no ELK loaded)`, and only a state diagram
+  gets a dagre copy. The ER copies under ELK now reproduce the covered-marker
+  evidence for 05, 15, 20, and the template without scratch files.
+- **Confirmed: an unattached class self-loop scored `clean` under ELK.** An edge
+  with a marker stops short of its node and the marker fills the gap; in the
+  loop, the line heads back toward the class, so the marker points away from it
+  (`diag/edge_ends.py`: cos −1.00 against about 1 for every attached marker).
+  The render check reports this as `LOOK` ("markers detached"), using the
+  edge's own end node from its ID; the nearest node misled where two classes
+  sat 24 px apart.
+- **Confirmed, not reproduced: a wrapped label's background past the card**
+  while its text stayed inside (the agent's draft bastion screenshot). The
+  draft was overwritten, and rebuilt label lengths either fit or put the text
+  outside too. The render check now also measures each edge label's box, which
+  holds its text, so it can only add reports. Not yet seen to fire alone.
+- **Confirmed: the root `CLAUDE.md` said every template was tested on GitHub
+  and in VS Code**, which r2.3.0's ER and state headers contradict. It now
+  points to each template's `Tested` line.
+- Found here, not in the report: on 11.16.1, review 02's class diagram (now 21)
+  draws the Route loop as three segments, one through EmailReceiver and Alert
+  (`CHECK`); the render check named it `? -- ROUTE` and now names each segment
+  `ROUTE -- ROUTE (self-loop segment)`.
+
+**Class self-relationships.** Four more diagrams, each the class template or
+test 16 with one self-relationship added, behaved the same: under ELK all 5 of 5
+loops pointed away from their class, and in one the composition diamond was not
+drawn; dagre on 12.3.0 drew 4 of 5 clean (one crossing and label overlap); on
+11.16.1, 3 of 5 had a loop segment through a class or a label overlap. Zoomed
+screenshots confirmed each ELK report. New rule MMD-LAYOUT-13 (MUST, lint and
+render): a class diagram with a self-relationship uses dagre, and is checked on
+11.16.1 too; the linter flags one under ELK (fixture `layout13-class-self.md`).
+The relationship order that keeps the 11.16.1 loop clear was not found.
+
+**Standard r2.4.0 and guide r1.1.8:** MMD-LAYOUT-13; MMD-LAYOUT-01 names it as
+an exception. The guide adds "Class self-relationships: dagre". The class
+template's checks add attached markers and the self-relationship item; the
+flowchart template's add the label background. The skill and the tools README
+describe `--compare` and the new measures.
+
+**Tests 17 to 21 and variant 21b** are review 02's diagrams, with the loop labels
+restored. 21b is 21 under ELK; it breaks MMD-LAYOUT-13 on purpose, marked with a
+new `%% variant-breaks: MMD-LAYOUT-13` line that the linter honours only in
+`eval/tests/variants/`, and reports if the rule stops firing. **Tests 12 to 21
+now carry a "Facts" section**: the source-of-truth facts and meaning checks
+their prompt gave, so a later edit can be checked for meaning, not only for a
+clean render.
+
+**Tools kept:** `tools/diag/` holds the probes used here: `svg_elements.py`,
+`edge_ends.py`, `label_boxes.py`, and `zoom.py`.
+
+**Suite:** recorded as r2.4.0. Earlier tests unchanged. New: 18 fails on
+11.16.1 (a state diagram with ELK), 20 fails there (the ER card), and 21 has 2
+edges through nodes there.
+
+**Real hosts.** A secret gist of every test, variant, and template (deleted
+afterwards): GitHub reported Mermaid 12.3.0, and every size matched the local
+render check. All are clean except the by-design variants 03g (2 crossings) and
+11b (1 edge through a title). GitHub drew 21b's Route loop detached with no
+diamond, as locally, and the state template's card with no borders and every
+label on white. VS Code 1.149.0 (Mermaid 12.2.0) drew the 16 changed blocks
+(the ER and state templates, 03, 05, 07, 12 to 21, and 21b) clean by every
+count. The ER and state templates' `Tested` lines say so again.
+
+**Prompt feedback, for prompt 03:** put layout requirements in the checklists
+as testable items, separate the fallback run from the other-engine comparison,
+keep fresh subjects, and report meaning and rendering in separate tables.
+
+**Not done:**
+
+- A relationship order or setting that keeps a class self-loop off other classes
+  on 11.16.1.
+- ER and state self-relationships under ELK were not tested; MMD-LAYOUT-13
+  covers class diagrams only.
+
 ## 2026-12-05: ER markers and labels on the card edge (r2.3.0)
 
 Follows outside review 01: its five diagrams become tests, the render check
@@ -184,7 +285,7 @@ From the test 11 entry below. MMD-LAYOUT-12 now also says:
 - check a hub with `render_check.py --version 11.16.1` as well. Its dagre copy
   and that run should show no edges through nodes and no label overlaps.
 
-The rationale guide's [hubs under dagre](../mermaid-best-practices-r1.1.7.md#hubs-under-dagre-outcomes-on-edges)
+The rationale guide's [hubs under dagre](../mermaid-best-practices-r1.1.8.md#hubs-under-dagre-outcomes-on-edges)
 section gives the evidence. The skill, the flowchart template's checks, and the
 root `CLAUDE.md` follow it. The suite was recorded as r2.2.0. Every result
 matches r2.1.0, and test 11 is clean on all four renderers.
@@ -780,7 +881,7 @@ tests. The templates, which carry the same cards, were measured on both on
 ## 2026-12-04: r2.0.0 templates and white cards
 
 This tested the five templates in `../templates/` that
-`mermaid-standard-r2.0.0` (now archived; see the current [standard](../mermaid-standard-r2.3.0.md)) tells agents to start
+`mermaid-standard-r2.0.0` (now archived; see the current [standard](../mermaid-standard-r2.4.0.md)) tells agents to start
 from, plus one variant:
 
 - `flowchart`: the r1.1.4 starter template.

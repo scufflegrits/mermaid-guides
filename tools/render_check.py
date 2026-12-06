@@ -2,38 +2,48 @@
 """Render every Mermaid block in a file and check its layout (MMD-VER-01 to 04).
 
 Usage:
-  render_check.py [--out DIR] [--version 12.3.0] [--no-dagre] FILE [FILE ...]
+  render_check.py [--out DIR] [--version 12.3.0] [--compare other|dagre|elk|none] FILE [FILE ...]
 
 For each block, in a headless Chromium-based browser:
 - renders it as written (the GitHub view: Mermaid 12.3.0 by default) and, for
-  flowchart, state, class, and ER diagrams, a copy forced to dagre (the
-  fallback a host without ELK draws);
+  flowchart, state, class, and ER diagrams, a comparison copy under another
+  engine. --compare other (the default) uses the engine the block does not
+  declare: dagre for an ELK block (what a host without ELK draws), ELK for a
+  dagre block. --compare dagre or elk forces one engine; none (or --no-dagre)
+  skips the copy. Mermaid 11 is loaded without ELK, so with --version 11.x no
+  ELK copy is made, and a block declaring ELK is drawn with dagre as written;
+  only a state diagram, which fails there instead, gets a dagre copy;
 - reports parse or render errors, errors logged to the browser console,
   negative sizes, edge crossings, edges through nodes, edges through group-title
-  text, edge labels that overlap another label or a node, and text that extends
-  outside the white card (MMD-STY-05), and ER relationship labels that cover a
-  cardinality marker, naming the edges, nodes, labels, titles, and text
-  involved;
+  text, edge labels that overlap another label or a node, text or an edge
+  label's background that extends outside the white card (MMD-STY-05), ER
+  relationship labels that cover a cardinality marker, and relationship markers
+  drawn on the far side of their gap, pointing away from the node they belong
+  to (a self-loop under ELK did this), naming the edges, nodes, labels, titles,
+  and text involved;
 - saves PNG screenshots on white and on #0d1117 (GitHub dark) to --out, for
   looking at (MMD-VER-04).
 
 Prints one line per render, with one indented line per problem found, and a
 summary. Status: FAILED (a parse or render error, or an error in the browser
 console: MMD-VER-03), CHECK (a negative size, a crossing, an edge through a node
-or a title: MMD-VER-02), LOOK (label overlaps, text outside the white card, or
-a covered ER marker only: open the screenshot and fix or report what you see; MMD-LAYOUT-12 counts
+or a title: MMD-VER-02), LOOK (label overlaps, text outside the white card, a
+covered ER marker, or a detached marker only: open the screenshot and fix or report what you see; MMD-LAYOUT-12 counts
 label overlaps for a hub drawn without ELK, --version 11.16.1), or clean. Clean
 means only that none of these were measured: still look at the screenshots
 (MMD-VER-04). Exit status: 1 if a block fails to render or the as-written render is
-CHECK, 2 on a usage error, else 0. The dagre copy is reported but never fails
-the run.
+CHECK, 2 on a usage error, else 0. The comparison copy is reported but never
+fails the run. Each result line names the render and its engine, for example
+"as-written (elk)" and "compare (dagre)"; "default" means the block sets no
+layout and the version's default engine drew it.
 
 Counts are heuristics: crossings within 14 px of an edge's own ends are not
 counted, and node boxes are rectangles, so look at every flagged drawing; two
 edges meeting at their shared end can still count as a crossing. An edge is
 named by the nodes at its ends (and its edge ID, if it has one); the ends are
 found from the drawing, so a reply drawn as its own edge may name them in either
-order. Labels are checked against leaf nodes only: a label touching the border
+order. Mermaid 11 draws a self-relationship as three segments, each named
+"X -- X (self-loop segment)". Labels are checked against leaf nodes only: a label touching the border
 of a container (the card, a composite state) is not counted.
 
 Needs Python Playwright (pip install playwright) and a Chromium-based browser:
@@ -50,6 +60,13 @@ import sys
 from pathlib import Path
 
 ELK_TYPES = ('flowchart', 'graph', 'stateDiagram', 'classDiagram', 'erDiagram')
+
+
+def declared_layout(src):
+    """The layout a block's front matter sets, or 'default'."""
+    fm = re.match(r'---\n(.*?)\n---\n', src, re.S)
+    m = fm and re.search(r'^\s*layout:\s*(\w+)', fm.group(1), re.M)
+    return m.group(1) if m else 'default'
 
 
 def with_layout(src, lay):
@@ -85,16 +102,22 @@ async (src) => {
   const nodes = [...svg.querySelectorAll('g.node, g.statediagram-state, g.classGroup, g.er.entityBox')]
     .map(g => ({ id: nodeName(g), r: g.getBoundingClientRect() })).filter(n => n.r.width > 2 && n.r.height > 2);
   // An edge's name: the nodes at its two ends, and its edge ID if the source gave one.
-  const near6 = (pt, r) => pt.x > r.left - 6 && pt.x < r.right + 6 && pt.y > r.top - 6 && pt.y < r.bottom + 6;
-  const endOf = pt => (nodes.filter(n => near6(pt, n.r)).sort((a, b) => a.r.width * a.r.height - b.r.width * b.r.height)[0] || { id: '?' }).id;
-  const edgeNames = polys.map((P, i) => { const id = paths[i].getAttribute('data-id') || paths[i].id || '', s = `${endOf(P[0])} -- ${endOf(P[P.length - 1])}`;
+  // An end belongs to the nearest node within 20 px (a marker can leave a 17 px gap); among nodes
+  // that hold the point, the smallest (a state inside its composite).
+  const dist = (pt, r) => Math.hypot(Math.max(r.left - pt.x, 0, pt.x - r.right), Math.max(r.top - pt.y, 0, pt.y - r.bottom));
+  const endOf = pt => (nodes.map(n => [dist(pt, n.r), n.r.width * n.r.height, n]).filter(x => x[0] <= 20)
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])[0] || [0, 0, { id: '?' }])[2].id;
+  const edgeNames = polys.map((P, i) => { const id = (paths[i].getAttribute('data-id') || paths[i].id || '').replace(/^d\d+-/, '');
+    const loop = id.match(/^(.+?)-cyclic-special/);
+    if (loop) return `${loop[1]} -- ${loop[1]} (self-loop segment)`;
+    const s = `${endOf(P[0])} -- ${endOf(P[P.length - 1])}`;
     return /^(L[-_]|edge\d|id\d|id_|$)/.test(id) ? s : `${s} (${id})`; });
   const short = t => { t = t.replace(/\s+/g, ' ').trim(); return t.length > 40 ? t.slice(0, 39) + '…' : t; };
   // Outermost edge-label elements only (a label's inner span matches too).
   const labelEls = [...svg.querySelectorAll('g.edgeLabel, .edgeLabel')];
   const labels = labelEls.filter(e => !labelEls.some(o => o !== e && o.contains(e)))
     .map(g => ({ r: g.getBoundingClientRect(), t: short(g.textContent || '') })).filter(l => l.r.width > 2 && l.r.height > 2);
-  const details = { crossings: [], through: [], titleHits: [], labelOverlap: [], outsideCard: [], markerCover: [] };
+  const details = { crossings: [], through: [], titleHits: [], labelOverlap: [], outsideCard: [], markerCover: [], detached: [] };
   const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) < d;
   const inter = (p1, p2, p3, p4) => { const d = (p2.x - p1.x) * (p4.y - p3.y) - (p2.y - p1.y) * (p4.x - p3.x);
     if (Math.abs(d) < 1e-9) return null; const t = ((p3.x - p1.x) * (p4.y - p3.y) - (p3.y - p1.y) * (p4.x - p3.x)) / d,
@@ -181,6 +204,28 @@ async (src) => {
       }
     }
   }
+  // Relationship markers drawn on the far side of their gap. An edge with a marker stops short of its
+  // node and the marker fills the gap; when the line instead heads back toward that node, the marker
+  // points away from it and the edge looks unattached (a class self-loop under ELK, outside review 02).
+  // The node is the edge's own end, read from its ID (id_FROM_TO_n), else the nearest node.
+  let detached = 0;
+  paths.forEach((p, k) => {
+    const id = (p.getAttribute('data-id') || p.id || '').replace(/^d\d+-/, ''), L = p.getTotalLength();
+    let own = [null, null];
+    for (const a of nodes) if (id.startsWith(`id_${a.id}_`)) for (const b of nodes)
+      if (new RegExp(`^id_${a.id}_${b.id}_\\d+$`).test(id)) own = [a, b];
+    for (const [attr, d, d2, idx] of [['marker-start', 0, Math.min(4, L), 0], ['marker-end', L, Math.max(L - 4, 0), 1]]) {
+      const ref = (p.getAttribute(attr) || '').match(/url\(#([^)]+)\)/);
+      if (!ref || !svg.querySelector(`marker[id="${ref[1]}"]`)) continue;
+      const a = toScreen(p, p.getPointAtLength(d)), b = toScreen(p, p.getPointAtLength(d2));
+      const n = own[idx] || nodes.map(x => [dist(a, x.r), x]).sort((u, v) => u[0] - v[0])[0]?.[1];
+      if (!n || dist(a, n.r) < 3) continue;
+      const cx = (n.r.left + n.r.right) / 2, cy = (n.r.top + n.r.bottom) / 2;
+      const tx = b.x - a.x, ty = b.y - a.y, ox = a.x - cx, oy = a.y - cy;
+      if ((tx * ox + ty * oy) / (Math.hypot(tx, ty) * Math.hypot(ox, oy) || 1) < 0) {
+        detached++; details.detached.push(`the marker at the ${n.id} end of ${edgeNames[k]} points away from ${n.id}`); }
+    }
+  });
   // Text outside the white card (MMD-STY-05). The card is the shape of the SG_CARD group (flowchart,
   // state, class, ER) or the largest white rect (the sequence box); none found means no check.
   const area = e => { const r = e.getBoundingClientRect(); return r.width * r.height; };
@@ -210,9 +255,15 @@ async (src) => {
         if (!seen.has(t)) { seen.add(t); outsideCard++; details.outsideCard.push(`text "${t}" extends outside the white card`); }
       }
     }
+    // An edge label's background can extend past the card while its text stays inside (outside review 02).
+    for (const l of labels) {
+      const b = l.r;
+      if ((b.left < k.left - 1 || b.right > k.right + 1 || b.top < k.top - 1 || b.bottom > k.bottom + 1) && !seen.has(l.t)) {
+        seen.add(l.t); outsideCard++; details.outsideCard.push(`label "${l.t}" has its background outside the white card`); }
+    }
   }
   return { w: Math.round(vb.width), h: Math.round(vb.height), neg, edges: polys.length, nodes: nodes.length,
-           crossings: crossings.length, through, titleHits, nodeOverlap, labelOverlap, outsideCard, markerCover, sharpBends: bend, edgeLen, details };
+           crossings: crossings.length, through, titleHits, nodeOverlap, labelOverlap, outsideCard, markerCover, detached, sharpBends: bend, edgeLen, details };
 }
 """
 
@@ -247,9 +298,15 @@ def main(argv=None):
     ap.add_argument('files', nargs='+', type=Path)
     ap.add_argument('--out', type=Path, default=Path('mermaid-render-check'), help='folder for PNG screenshots')
     ap.add_argument('--version', default='12.3.0', help='Mermaid version to load (default: what GitHub reported, 12.3.0)')
-    ap.add_argument('--no-dagre', action='store_true', help='skip the dagre copy')
+    ap.add_argument('--compare', choices=('other', 'dagre', 'elk', 'none'), default='other',
+                    help='engine for the comparison copy: other (the one the block does not declare; default), '
+                         'dagre, elk, or none')
+    ap.add_argument('--no-dagre', action='store_true', help='same as --compare none (kept for older commands)')
     ap.add_argument('--json', action='store_true', help='print results as JSON lines')
     a = ap.parse_args(argv)
+    if a.no_dagre:
+        a.compare = 'none'
+    elk_loaded = int(a.version.split('.')[0]) >= 12
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -284,24 +341,32 @@ def main(argv=None):
         pg.on('console', lambda msg: logged.append(msg.text) if msg.type == 'error' else None)
         pg.on('pageerror', lambda err: logged.append(str(err)))
         for f, line, src in jobs:
-            variants = [('as-written', src)]
-            if not a.no_dagre and dtype(src).startswith(ELK_TYPES) and src.startswith('---'):
-                variants.append(('dagre', with_layout(src, 'dagre')))
-            for lay, s in variants:
+            declared = declared_layout(src)
+            variants = [('as-written', declared, src)]
+            if a.compare != 'none' and dtype(src).startswith(ELK_TYPES) and src.startswith('---'):
+                eng = a.compare if a.compare != 'other' else ('elk' if declared == 'dagre' else 'dagre')
+                # Without ELK (Mermaid 11) an ELK block already draws with dagre, so a dagre copy repeats
+                # it, except for a state diagram, which fails there instead (MMD-LAYOUT-04).
+                repeat = not elk_loaded and eng == 'dagre' and declared != 'dagre' and not dtype(src).startswith('stateDiagram')
+                if (eng != 'elk' or elk_loaded) and not repeat:
+                    variants.append(('compare', eng, with_layout(src, eng)))
+            for lay, eng, s in variants:
+                shown = f'{eng}, no ELK loaded' if eng == 'elk' and not elk_loaded else eng
                 logged.clear()
                 m = pg.evaluate(MEASURE, s)
                 if 'error' not in m and logged:
                     m = {'error': 'console error: ' + logged[0]}
-                r = {'file': str(f), 'line': line, 'layout': lay, 'mermaid': a.version}
-                tag = f'{f.stem}-L{line}-{lay}'
+                r = {'file': str(f), 'line': line, 'layout': lay, 'engine': eng, 'mermaid': a.version}
+                tag = f'{f.stem}-L{line}-{lay}-{eng}'
                 if 'error' in m:
                     r['status'] = 'FAILED'
                     r['error'] = ' '.join(m['error'].split())[:200]
                 else:
                     r.update({k: m[k] for k in ('w', 'h', 'neg', 'crossings', 'through', 'titleHits', 'labelOverlap',
-                                                'outsideCard', 'markerCover', 'details')})
+                                                'outsideCard', 'markerCover', 'detached', 'details')})
                     problems = m['neg'] or m['crossings'] or m['through'] or m['titleHits']
-                    r['status'] = 'CHECK' if problems else 'LOOK' if m['labelOverlap'] or m['outsideCard'] or m['markerCover'] else 'clean'
+                    r['status'] = 'CHECK' if problems else 'LOOK' if (m['labelOverlap'] or m['outsideCard'] or m['markerCover']
+                                                                    or m['detached']) else 'clean'
                     shots = []
                     for name, bg in (('light', '#ffffff'), ('dark', '#0d1117')):
                         pg.evaluate(f"document.body.style.background='{bg}'")
@@ -315,15 +380,15 @@ def main(argv=None):
                 if a.json:
                     print(json.dumps(r))
                 elif r['status'] == 'FAILED':
-                    print(f"{f}:{line}: {lay}: FAILED {r['error']}")
+                    print(f"{f}:{line}: {lay} ({shown}): FAILED {r['error']}")
                 else:
                     detail = ', '.join(f'{r[k]} {n}' for k, n in (('neg', 'negative size'), ('crossings', 'crossings'),
                                        ('through', 'through nodes'), ('titleHits', 'through titles'),
                                        ('outsideCard', 'outside the card'), ('labelOverlap', 'label overlaps'),
-                                       ('markerCover', 'markers covered'))
+                                       ('markerCover', 'markers covered'), ('detached', 'markers detached'))
                                       if r[k]) or 'no layout problems'
-                    print(f"{f}:{line}: {lay}: {r['status']} {r['w']}x{r['h']}, {detail}")
-                    for k in ('crossings', 'through', 'titleHits', 'outsideCard', 'labelOverlap', 'markerCover'):
+                    print(f"{f}:{line}: {lay} ({shown}): {r['status']} {r['w']}x{r['h']}, {detail}")
+                    for k in ('crossings', 'through', 'titleHits', 'outsideCard', 'labelOverlap', 'markerCover', 'detached'):
                         for x in r['details'][k]:
                             print(f'    {x}')
         b.close()
@@ -332,6 +397,8 @@ def main(argv=None):
     print(f'{len(jobs)} block(s) rendered with Mermaid {a.version}; {bad} as-written render(s) need attention'
           + (f', {look} render(s) marked LOOK to look at' if look else '')
           + f'; screenshots in {a.out}/', file=sys.stderr)
+    if a.compare in ('other', 'elk') and not elk_loaded:
+        print(f'Mermaid {a.version} is loaded without ELK: no ELK copies were made.', file=sys.stderr)
     kinds = {'flowchart': 'flowchart', 'graph': 'flowchart', 'stateDiagram': 'state', 'stateDiagram-v2': 'state',
              'classDiagram': 'class', 'erDiagram': 'er', 'sequenceDiagram': 'sequence'}
     tpls = sorted({kinds[dtype(src)] for _, _, src in jobs if dtype(src) in kinds})

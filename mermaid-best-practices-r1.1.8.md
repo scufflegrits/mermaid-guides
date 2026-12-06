@@ -846,6 +846,34 @@ flowchart wrapper (see [page-level patterns](#page-level-patterns)): give
 `SG_CARD` the line `direction TB`, or the ER diagram's own `direction`, or the
 drawing turns 90°.
 
+### Class self-relationships: dagre
+
+A class that relates to itself, such as a route that owns child routes, draws
+as a loop. Under ELK the loop's end marker points away from the class: the line
+stops short of the box, as every marker end does, but heads back toward the box
+instead of away from it, so the marker sits on the far side of the gap. The loop
+looks unattached, and in one case the composition diamond was not drawn at all.
+The render check measures the direction of the line at each marker end and
+reports a marker that points away from its own class as `LOOK`. Measured with
+Mermaid 12.3.0 (`mermaid/eval/FINDINGS.md`, "outside review 02"):
+
+| Diagram | ELK | dagre, 12.3.0 | Mermaid 11.16.1 (dagre) |
+| -- | -- | -- | -- |
+| Review 02's alert routing model (test 21), a route composing routes | Unattached (21b) | Clean | A loop segment through EmailReceiver and Alert |
+| Class template plus a job chaining jobs | Unattached, no diamond | Clean | 1 label overlap |
+| Class template plus a snapshot based on snapshots | Unattached | Clean | Clean |
+| Test 16 plus a check depending on checks | Unattached | 1 crossing, 1 label overlap | A loop segment through Result |
+| Test 16 plus a scheduler delegating to schedulers | Unattached | Clean | A loop segment through Result |
+
+So a class diagram with a self-relationship uses `layout: dagre`, with the
+reason in a front-matter comment (MMD-LAYOUT-13). Mermaid 11 draws the loop as
+three segments through two hidden points, which can route around other classes;
+the render check names each one `X -- X (self-loop segment)`. Run it with
+`--version 11.16.1` for such a diagram and report a segment through a class.
+The relationship order that keeps the loop clean was not found; review 02's
+agent moved the receiver association to the other side of the route, which
+cleared a label overlap on 12.3.0 but not the 11.16.1 loop.
+
 ### Hubs under dagre: outcomes on edges
 
 A hub is one node that exchanges with three or more nodes in another group: a
@@ -2486,6 +2514,13 @@ purpose (see [emoji in labels](#emoji-in-labels)).
 | 📌 | `U+1F4CC` | Important reference |
 
 ## Revision history
+
+**r1.1.8 (Dec. 5, 2026).** One lesson, from outside review 02
+(`mermaid/eval/FINDINGS.md`, "outside review 02"):
+
+- [Class self-relationships: dagre](#class-self-relationships-dagre): under ELK
+  a class self-relationship's marker pointed away from the class on 5 of 5
+  diagrams; dagre drew 4 attached. The standard adds MMD-LAYOUT-13 (r2.4.0).
 
 **r1.1.7 (Dec. 5, 2026).** Two lessons, from eval tests 12 to 16 (the five
 diagrams of an outside agent's review) and the render check's new marker

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint Mermaid diagrams against mermaid-standard-r2.3.0.md.
+"""Lint Mermaid diagrams against mermaid-standard-r2.4.0.md.
 
 Usage:
   lint_mermaid.py [--json] [--standard PATH] FILE [FILE ...]
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.3.0.md'
+DEFAULT_STANDARD = HERE.parent / 'mermaid-standard-r2.4.0.md'
 
 # Diagram types and their default layout engine (MMD-LAYOUT-01, 02); the other
 # engine needs a reason in a comment (MMD-LAYOUT-03).
@@ -233,6 +233,14 @@ def lint_block(b):
     {'flowchart': lint_flowchart, 'state': lint_state, 'class': lint_class, 'er': lint_er,
      'sequence': lint_sequence}.get(dtype, lambda *a: None)(b, decl_idx, decl_word)
 
+    # MMD-LAYOUT-13: ELK draws a class self-relationship unattached, so such a diagram uses dagre.
+    if dtype == 'class' and fmv('layout')[0] != 'dagre':
+        for i, l in stmt_lines(b, decl_idx):
+            m = CLASS_REL.match(l.strip())
+            if m and m.group(1) == m.group(2):
+                b.add('MMD-LAYOUT-13', 'MUST', i, f'{m.group(1)} relates to itself: use layout: dagre, with the reason in a comment; ELK draws the loop unattached')
+                break
+
 
 def stmt_lines(b, decl_idx):
     """(index, line) for body statements, comments and blanks skipped."""
@@ -396,7 +404,8 @@ def check_rel07(b, edges):
     for i, a, c, label in edges:
         if not label:
             continue
-        for end in (a, c):
+        # A self-relationship has one end, not two (outside review 02).
+        for end in {a, c}:
             by_end.setdefault((end, label), []).append(i)
     reported = set()
     for (end, label), idxs in by_end.items():
@@ -565,6 +574,20 @@ def standard_rules(path):
     return set(re.findall(r'^### (MMD-[A-Z]+-\d{2}):', text, re.M))
 
 
+def variant_breaks(blk, path):
+    """A variant in eval/tests/variants/ may break a rule on purpose, to show what
+    the rule prevents: a "%% variant-breaks: RULE-ID" line drops that rule's
+    findings from the block. The rule must still fire, or the marker is stale and
+    reported. Anywhere else the marker is ignored."""
+    rules = set(re.findall(r'^\s*%%\s*variant-breaks:\s*([\w-]+)', '\n'.join(blk.lines), re.M))
+    if not rules or '/eval/tests/variants/' not in str(Path(path).resolve()).replace('\\', '/'):
+        return
+    fired = {x['rule'] for x in blk.findings}
+    blk.findings = [x for x in blk.findings if x['rule'] not in rules]
+    for r in sorted(rules - fired):
+        blk.add(r, 'MUST', 0, f'variant-breaks: {r}, but {r} no longer fires here; remove the marker or restore the variant')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('files', nargs='+', type=Path)
@@ -580,6 +603,7 @@ def main(argv=None):
         for blk in blocks_of(f):
             nblocks += 1
             lint_block(blk)
+            variant_breaks(blk, f)
             findings += blk.findings
     if known is not None:
         unknown = sorted({x['rule'] for x in findings} - known)

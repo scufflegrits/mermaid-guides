@@ -83,3 +83,30 @@ erDiagram
 ```
 
 **Legend.** A circle means zero is allowed, a bar means one, and a crow's foot means many. Dashed lines show relationships whose parent keys are outside the dependent's primary key.
+
+## Facts
+
+The source of truth this diagram was drawn from, as outside review 01 was given it
+(the system is fictitious). Check any edit to the diagram against these facts, not
+only against the render check.
+
+A home-lab asset inventory.
+
+- A SITE has many RACKs; every rack belongs to exactly one site.
+- A RACK holds zero or more DEVICEs; a device is in at most one rack (a laptop
+  is in none).
+- A DEVICE has one or more NETWORK_INTERFACEs; every interface belongs to
+  exactly one device.
+- A NETWORK_INTERFACE has zero or more IP_ADDRESS assignments; every assignment
+  belongs to exactly one interface.
+- A VLAN has zero or more IP_ADDRESS assignments; every assignment is in exactly
+  one VLAN.
+- Give each entity a primary key and the foreign keys these relationships need,
+  plus at least one descriptive attribute (for example, a device's hostname and
+  serial number).
+
+Meaning checks:
+
+- All six entities are drawn, each with its keys.
+- Every relationship has the cardinality above at both ends.
+- Every foreign key matches a relationship, and no relationship lacks one.

@@ -1,8 +1,8 @@
 ---
 Template: stateDiagram-v2
-Standard: mermaid-standard-r2.3.0.md
+Standard: mermaid-standard-r2.4.0.md
 Updated: 2026-12-05
-Tested: clean with the render check (Mermaid 12.3.0, ELK); the version without SG_BODY was clean on GitHub (12.3.0) and in VS Code 1.149.0 (12.2.0) and is not yet re-checked there; see eval/FINDINGS.md
+Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0), 2026-12-05; see eval/FINDINGS.md
 Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 04, MMD-ID-01, 02, MMD-SRC-01, MMD-STY-01, 02, 05, MMD-TYPE-04
 ---
 

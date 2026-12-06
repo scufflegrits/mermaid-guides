@@ -69,3 +69,32 @@ stateDiagram-v2
 ```
 
 **Legend.** The dot marks the initial state. Arrows are transitions labeled with their triggers. After the third failure, the job stays Failed until an operator resets it.
+
+## Facts
+
+The source of truth this diagram was drawn from, as outside review 01 was given it
+(the system is fictitious). Check any edit to the diagram against these facts, not
+only against the render check.
+
+The lifecycle of one scheduled backup job.
+
+- States: Scheduled, Queued, Running, Verifying, Succeeded, Failed, Cancelled.
+- The job starts in Scheduled. At its start time it moves to Queued. When a
+  worker is free it moves to Running.
+- From Running: on finishing the upload it moves to Verifying; on an error it
+  moves to Failed; an operator can cancel it, which moves it to Cancelled.
+- From Verifying: a matching checksum moves it to Succeeded; a mismatch moves it
+  to Failed.
+- From Failed: an automatic retry moves it back to Queued, at most three times;
+  after the third failure it stays Failed until an operator resets it, which
+  moves it to Scheduled.
+- Succeeded and Cancelled return to Scheduled for the next run.
+- An operator can cancel only from Queued or Running.
+
+Meaning checks:
+
+- Every state and transition above is drawn, with the event on its label.
+- Cancel appears only from Queued and Running.
+- The retry limit and the operator reset are both shown.
+- The diagram has a start state, and nothing is drawn as an end state that
+  the facts above say returns to Scheduled.

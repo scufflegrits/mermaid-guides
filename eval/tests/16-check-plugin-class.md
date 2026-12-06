@@ -79,3 +79,28 @@ classDiagram
 ```
 
 **Legend.** The open diamond marks scheduler aggregation. Hollow triangles point to the superclass. `Check.interval` is measured in seconds.
+
+## Facts
+
+The source of truth this diagram was drawn from, as outside review 01 was given it
+(the system is fictitious). Check any edit to the diagram against these facts, not
+only against the render check.
+
+The plugin model of a small monitoring tool.
+
+- `Check` is abstract. It has a `name`, an `interval` in seconds, and a
+  `run()` method that returns a `Result`.
+- `PingCheck`, `HttpCheck`, and `DiskCheck` extend `Check`. `PingCheck` has a
+  `host`; `HttpCheck` has a `url` and an `expectedStatus`; `DiskCheck` has a
+  `mountPoint` and a `thresholdPercent`.
+- A `Result` has a `status` (one of `OK`, `WARN`, `CRIT`, `UNKNOWN`, shown as an
+  enumeration), a `message`, and a `timestamp`.
+- A `Scheduler` holds zero or more checks and runs each at its interval. A check
+  belongs to at most one scheduler.
+
+Meaning checks:
+
+- `Check` is marked abstract, and the three checks inherit from it.
+- `Result.status` uses an enumeration with the four values.
+- The scheduler-to-check relationship shows its multiplicity at both ends.
+- `run()` is shown returning a `Result`.
