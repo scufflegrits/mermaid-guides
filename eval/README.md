@@ -8,7 +8,7 @@ test renders per host and revision.
 | -- | -- |
 | [FINDINGS.md](FINDINGS.md) | Every evaluation, newest first, dated, with the guide or standard revision it tested and the rule it led to |
 | [tests/](tests/) | The numbered tests (`NN-<what-it-tests>.md`), one diagram type or layout problem each, written to the current standard |
-| `tests/variants/` | Alternative forms that demonstrate rules and rendering limits: `03g-state-split-dagre` (MMD-LAYOUT-04), `02b-title-nbsp` (MMD-LAYOUT-09), `09b`, `10b`, `11b`, and `11c` (MMD-LAYOUT-12), `15b-asset-inventory-er-elk` (MMD-LAYOUT-01), `21b-alert-routing-class-elk` (MMD-LAYOUT-13, marked `variant-breaks`), and `27b` to `29b` (review 04 rendering reproductions) |
+| `tests/variants/` | Alternative forms that demonstrate rules and rendering limits: `03g-state-split-dagre` (MMD-LAYOUT-04), `02b-title-nbsp` (MMD-LAYOUT-09), `09b`, `10b`, `11b`, and `11c` (MMD-LAYOUT-12), `15b-asset-inventory-er-elk` (MMD-LAYOUT-01), `21b-alert-routing-class-elk` (MMD-LAYOUT-13, marked `variant-breaks`), `27b` to `29b` (review 04 rendering reproductions), and `30b` and `30c` (the lint-only trial: edges through a group title, and the untitled fix) |
 | [expected.json](expected.json) | Every render that is not clean on purpose or for a host limit, with its counts and reason; `../tools/tests/test_render.py` checks the suite against it |
 | [matrix/TEST-MATRIX.md](matrix/TEST-MATRIX.md) | Each test's result per renderer and per revision, generated from `matrix/results.jsonl` |
 | `renders/` | Screenshots and raw metrics from the last local run; ignored by git |

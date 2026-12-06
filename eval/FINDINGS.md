@@ -12,6 +12,61 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-06: lint-only trial in another project
+
+The first run of lint-only mode on a real request. A fictitious project,
+`widgetcoder` (a build script and an empty docs page, in a scratch folder),
+and a fresh agent given only the request in `mermaid/README.md`, "Using it from
+another project", word for word with the path filled in, plus a note naming
+its project folder and asking for a trace. It ran from this session, which
+starts in this repository, so it may also have seen this repository's
+`CLAUDE.md`; a session started in the other project would not.
+
+**Instructions followed.** It stated lint-only mode, read the skill, the
+standard, the flowchart template, and the project's three files (not the
+README or the tools docs), ran no render, wrote the block into the project's
+page, linted clean first time, changed nothing here, and ended with "Linted,
+not rendered" and the checklist. Its meaning matched the build script, with
+one honest caveat (the test step is a placeholder). About 67,000 tokens and a
+minute.
+
+**The drawing.** Rendered here afterwards: `CHECK`, two edges through the
+group title under ELK and one under dagre and on Mermaid 11.16.1, from the git
+server and the package mirror, written from outside the titled `Release build`
+group into it (MMD-LAYOUT-09, a MUST checked only by rendering). The agent's
+checklist had named exactly those edges as the ones to check. Kept as
+[30b](tests/variants/30b-build-pipeline-title.md).
+
+**Fixes tried**, on Mermaid 12.3.0 (ELK and dagre) and 11.16.1:
+
+| Variant | ELK | dagre | 11.16.1 |
+| -- | -- | -- | -- |
+| As drawn | 2 through title | 1 | 1 |
+| Inputs written inside-out with `<--` (MMD-LAYOUT-07) | parse error: Mermaid has no one-way `<--`; the linter passed it |  |  |
+| Inputs written inside-out as "clones from" / "installs from" | clean | clean | clean |
+| Servers declared after the group | 2 | 1 | 1 |
+| Title padded on one side with `#nbsp;` (MMD-LAYOUT-09) | 1 | clean | clean |
+| Group untitled, named in the legend (MMD-LAYOUT-09) | clean | clean | clean |
+
+The untitled group is kept as [30c](tests/variants/30c-build-pipeline-untitled.md).
+The inside-out version is clean too, but its arrows then mean "pulls from" and
+the servers spread along the bottom. Padding failed because the two edges
+enter on different sides, as MMD-LAYOUT-09 warns.
+
+**A lint check was considered and not made.** `tools/diag/title_entries.py`
+lists edges written from outside a titled group into it. Over the suite it
+flags 7 flowcharts; only 2 cross a title on render (11b, 30b), but every title
+crossing the suite records is among them. Too noisy for a rule, since ELK
+routes most such edges clear; useful where nothing renders. The skill's
+lint-only guidance now names the risk and the script, with the two fixes.
+
+**Also learned:** a lint-only run cannot see a parse error either (`<--`
+linted clean); the checklist's first item, that it renders with no error, is
+the only guard.
+
+**Not done:** a trial from a session started in the other project; more
+lint-only trials on other diagram types.
+
 ## 2026-12-06: lint-only mode (r2.5.1)
 
 Not an evaluation: a workflow change at the user's request, for users who

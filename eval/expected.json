@@ -333,6 +333,27 @@
   ],
   "reason": "The UPS reproduction has a shared end; on Mermaid 11.16.1 the charger transition labels also overlap."
  },
+ "eval/tests/variants/30b-build-pipeline-title.md:6@11.16.1": {
+  "counts": {
+   "titleHits": 1
+  },
+  "status": "CHECK",
+  "details": [
+   "GIT_SERVER_01 -- BUILD_CHECKOUT_01 (edge_git_checkout_input) runs through title \"Release build - src/build.py\""
+  ],
+  "reason": "Lint-only trial: edges written from outside the titled Release build group to stages inside it run through its title (MMD-LAYOUT-09), which no lint can see; 30c is the untitled fix (FINDINGS, lint-only trial)"
+ },
+ "eval/tests/variants/30b-build-pipeline-title.md:6@12.3.0": {
+  "counts": {
+   "titleHits": 2
+  },
+  "status": "CHECK",
+  "details": [
+   "GIT_SERVER_01 -- BUILD_CHECKOUT_01 (edge_git_checkout_input) runs through title \"Release build - src/build.py\"",
+   "PKG_MIRROR_01 -- BUILD_INSTALL_01 (edge_mirror_install_input) runs through title \"Release build - src/build.py\""
+  ],
+  "reason": "Lint-only trial: edges written from outside the titled Release build group to stages inside it run through its title (MMD-LAYOUT-09), which no lint can see; 30c is the untitled fix (FINDINGS, lint-only trial)"
+ },
  "templates/er.md:15@11.16.1": {
   "counts": {
    "failed": 1

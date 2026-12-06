@@ -147,6 +147,7 @@ card, and what a detail looks like magnified. Each takes `FILE`, `--block N`
 | `diag/edge_ends.py FILE [--all]` | Each marker end's node, its gap to it, and the direction the line leaves it in; `cos` below 0 is a marker pointing away from its node (MMD-LAYOUT-13). It prints the render check's own measure, so the two agree on end names |
 | `diag/label_boxes.py FILE [--near PX]` | Each edge label's background box and text box as distances from the white card's edges; negative is outside (MMD-STY-05) |
 | `diag/zoom.py FILE OUT.png (--label TEXT \| --node ID) [--scale N] [--dark]` | A magnified screenshot around one label or node, such as a label over a cardinality marker, including one past the edge of a wide drawing |
+| `diag/title_entries.py FILE [...]` | Flowchart edges written from outside a titled group to a node inside it, which can run through the title (MMD-LAYOUT-09). Source only, no browser: for lint-only mode. A risk list, not findings: 2 of the 7 suite flowcharts it flags cross a title |
 | `diag/lifeline_text.py FILE [--no-halo] [--svg]` | For a sequence diagram, how many rows of each lifeline still show inside a message or fragment label it passes behind, measured against a render without lifelines; `--svg` reads a saved SVG, such as VS Code's |
 
 `diag/_page.py` holds their shared browser setup.
