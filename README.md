@@ -57,43 +57,74 @@ old clone means an old standard.
 ## Using it from another project
 
 Say you are working in another project, `widgetcoder`, and want its diagrams
-drawn by this standard. The AI there cannot find this repository on its own.
-You have to tell it three things: where this repository is, to follow its
-`mermaid-diagram` skill, and whether to render or only lint.
+drawn by this standard. The AI there cannot find this repository on its own,
+so you tell it where this repository is, to follow its `mermaid-diagram`
+skill, and whether to render or only lint. Point it at the skill
+(`.claude/skills/mermaid-diagram/SKILL.md`), not at this README: the skill is
+the step-by-step workflow, and this README is only a map.
 
-Point it at the skill, not at this README. The skill
-(`.claude/skills/mermaid-diagram/SKILL.md`) is the step-by-step workflow; this
-README is only a map.
+### Steps
 
-In the examples, replace `/path/to/guides` with where this repository is
-cloned.
+1. **Update this clone.** In it, run `git pull`. The AI follows whatever
+   standard the clone holds, so an old clone means an old standard.
 
-**For one diagram, say it in your request:**
+1. **Start Claude Code in your project with access to this clone:**
 
-```text
-Add a diagram of the widget build pipeline to docs/build.md.
+   ```bash
+   cd /path/to/widgetcoder
+   claude --add-dir /path/to/guides
+   ```
 
-Follow the Mermaid standard in /path/to/guides, in lint-only mode:
-read /path/to/guides/.claude/skills/mermaid-diagram/SKILL.md and do what it
-says. Its paths are relative to /path/to/guides. Run the linter on this
-project's file:
-  python3 /path/to/guides/mermaid/tools/lint_mermaid.py docs/build.md
-Get the facts from this project's code, not from memory. Put the mermaid
-block in docs/build.md, don't change anything in /path/to/guides, and end
-with the lint-only report.
-```
+   This repository is outside your project, so without `--add-dir` Claude Code
+   asks before reading it or running its linter. To make it permanent, add the
+   path to `permissions.additionalDirectories` in the project's
+   `.claude/settings.json`.
 
-The AI then reads the standard and one template from this repository, reads
-widgetcoder's code for the facts, writes the diagram into `docs/build.md`,
-fixes it until the linter reports no MUST findings, and finishes with
-"Linted, not rendered" and a checklist. You open `docs/build.md` in your
-viewer (VS Code's Markdown preview, in a light and a dark theme), go through
-the checklist, and tell the AI what is wrong, if anything.
+1. **Paste the request**, replacing three things: `/path/to/guides` with where
+   this repository is cloned, `docs/build.md` with the document that should
+   hold the diagram, and the first line with what to draw.
+
+   ```text
+   Add a diagram of the widget build pipeline to docs/build.md.
+
+   Follow the Mermaid standard in /path/to/guides, in lint-only mode:
+   read /path/to/guides/.claude/skills/mermaid-diagram/SKILL.md and do what it
+   says. Its paths are relative to /path/to/guides. Run the linter on this
+   project's file:
+     python3 /path/to/guides/mermaid/tools/lint_mermaid.py docs/build.md
+   Get the facts from this project's code, not from memory. Put the mermaid
+   block in docs/build.md, don't change anything in /path/to/guides, and end
+   with the lint-only report.
+   ```
+
+1. **Read what comes back.** The AI reads the standard and one template from
+   this repository and your project's code for the facts, writes the diagram
+   into the document, and fixes it until the linter reports no MUST findings.
+   Its reply begins "Linted, not rendered" and ends with a checklist for you.
+
+1. **Check the drawing.** Open the document in the viewer it is for, such as
+   VS Code's Markdown preview (1.121 or later) with a light and a dark theme,
+   or GitHub after you push. Go through the checklist. It matters: a diagram
+   can lint clean and still have edges running through a group's title or a
+   syntax error that only shows when drawn.
+
+1. **Send back what is wrong**, if anything: name the checklist item that
+   failed, or paste a screenshot. The AI changes the diagram, lints it again,
+   and sends the same report and checklist back.
 
 For a rendered and checked diagram instead, leave out "in lint-only mode" and
-"end with the lint-only report". That needs the full toolchain on the machine.
+"end with the lint-only report" in step 3. The AI then renders the diagram and
+looks at it itself, which costs more tokens and needs the full
+[toolchain setup](mermaid-toolchain-setup-r1.0.2.md) on the machine;
+lint-only needs only Python 3.
 
-**For every diagram in that project, put it in the project's `CLAUDE.md`:**
+### Making it the default
+
+Steps 1, 2, 5, and 6 stay the same; only step 3 gets shorter.
+
+**For every diagram in one project,** put this in that project's `CLAUDE.md`,
+after which a plain request such as "add a diagram of the build pipeline to
+docs/build.md" is enough:
 
 ```markdown
 ## Diagrams
@@ -106,28 +137,18 @@ lint-only mode (I check the drawing myself). Its paths are relative to
 project. Never edit /path/to/guides.
 ```
 
-Then a plain request such as "add a diagram of the build pipeline to
-docs/build.md" is enough.
-
 **For every project on the machine,** add the personal skill in
 [Using the standard from another project](mermaid-toolchain-setup-r1.0.2.md#using-the-standard-from-another-project).
 It renders by default; to make lint-only the default, add the line "Use
 lint-only mode unless I ask for a render." to it.
 
-Things to know:
+### Why the wording matters
 
-- **Why the wording matters.** The skill and standard describe themselves as
-  being for this repository. "Its paths are relative to /path/to/guides" and
-  "facts come from this project" tell the AI to use them on widgetcoder's
-  files. Without that, it may hesitate, or put the diagram in this repository.
-- **Permission prompts.** This repository is outside widgetcoder, so Claude
-  Code may ask before reading it or running its linter. To allow it up front,
-  start Claude Code with `claude --add-dir /path/to/guides`, or add the path to
-  `permissions.additionalDirectories` in widgetcoder's `.claude/settings.json`.
-- **Lint-only needs only Python 3.** Rendering needs the full
-  [toolchain setup](mermaid-toolchain-setup-r1.0.2.md).
-- **Keep this clone current** (`git pull`). The AI follows whatever standard
-  the clone holds.
+The skill and the standard describe themselves as being for this repository.
+"Its paths are relative to /path/to/guides" and "facts come from this project"
+tell the AI to use them on your project's files. Without that, it may hesitate,
+or put the diagram in this repository. To test whether these instructions
+still work, see [Trial the workflow from another project](eval/README.md#trial-the-workflow-from-another-project).
 
 ## Background
 

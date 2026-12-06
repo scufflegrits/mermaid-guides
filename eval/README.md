@@ -140,6 +140,54 @@ not record anything: the matrix holds only measured runs. Lint the test, add it,
 and say in your report and in the `FINDINGS.md` entry that it is not yet
 measured; the next full run records it.
 
+## Trial the workflow from another project
+
+Tests whether the request in
+[Using it from another project](../README.md#using-it-from-another-project)
+still works for an agent that knows nothing else about this repository. Run
+it after changing the skill, the standard's verification rules, or that
+README section. The first trial (FINDINGS, "lint-only trial in another
+project") ran from a session started in this repository; run this one from a
+session started in the other project.
+
+1. Follow that section's steps 1 and 2 in a real or scratch project, and pick
+   something small and real to draw from its code.
+
+1. Paste its step 3 request, with these lines added at the end:
+
+   ```text
+   This is also a test of those instructions, so:
+   - Don't commit anything.
+   - After the report, add a section "Trace" listing, in order, every file you
+     read (full path) and every command you ran.
+   - Then add a section "Context" saying whether anything besides this request
+     told you about the guides repository or its Mermaid workflow (a CLAUDE.md,
+     a skill list, a memory), and if so, what.
+   ```
+
+1. Bring back the full reply (report, Trace, and Context), the diagram block or
+   file, and if you can, screenshots from the viewer on a light and a dark
+   theme.
+
+Then check, and record in `FINDINGS.md`:
+
+- **Mode:** it said lint-only and ran no render or browser.
+- **Reading:** the skill, the standard, one template, and the project's files;
+  not this README or the tools documentation.
+- **Facts:** every node and edge against the project's code.
+- **Result:** the block lints clean, sits in the right document, and nothing
+  in this repository changed.
+- **Report:** it begins "Linted, not rendered" and carries the checklist with
+  the template's "Checks for this type".
+- **Drawing:** render the block here
+  (`~/.venv/bin/python ../tools/render_check.py --out OUT_DIR FILE`, and with
+  `--version 11.16.1`) and compare each problem with the checklist: did the
+  checklist point the user at it?
+- **Context:** what, besides the request, the agent saw.
+
+If the drawing shows a problem worth keeping, save it as a variant in
+`tests/variants/` with its `expected.json` entries, as 30b and 30c were.
+
 ## Compare models
 
 A model run gives one agent a frozen prompt and a clean copy of the repository,
