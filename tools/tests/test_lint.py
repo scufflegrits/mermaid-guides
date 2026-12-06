@@ -8,6 +8,9 @@
 3. The linter's required theme variables match each template's.
 4. Every rule ID the linter can emit exists in the standard, and every
    rule the standard marks "Check: lint" is emitted somewhere in the linter.
+5. tools/render-check.html matches the copy in the rationale guide.
+6. The skill's lint-only report names every rule the standard checks by
+   rendering, so the visual checks handed to the user cover them all.
 Exit 1 on any failure.
 """
 import re
@@ -37,7 +40,7 @@ def lint(path):
     return out
 
 
-standard = (MERMAID / 'mermaid-standard-r2.5.0.md').read_text(encoding='utf-8')
+standard = (MERMAID / 'mermaid-standard-r2.5.1.md').read_text(encoding='utf-8')
 known = set(re.findall(r'^### (MMD-[A-Z]+-\d{2}):', standard, re.M))
 
 # 1. Templates are clean.
@@ -77,9 +80,17 @@ not_checked = sorted(lint_rules - emitted)
 check(not not_checked, 'every rule marked "Check: lint" is checked by the linter' + (f': not {not_checked}' if not_checked else ''))
 
 # 5. The standalone render-check page matches the copy in the rationale guide.
-guide = (MERMAID / 'mermaid-best-practices-r1.1.9.md').read_text(encoding='utf-8')
+guide = (MERMAID / 'mermaid-best-practices-r1.1.10.md').read_text(encoding='utf-8')
 gpage = re.search(r'^````html\n(.*?)^````', guide[guide.index('## Appendix: Portable render-check page'):], re.S | re.M).group(1)
 check(gpage == (TOOLS / 'render-check.html').read_text(encoding='utf-8'), 'tools/render-check.html matches the guide appendix')
+
+# 6. The skill's lint-only checklist covers every rule checked by rendering.
+skill = (MERMAID.parent / '.claude' / 'skills' / 'mermaid-diagram' / 'SKILL.md').read_text(encoding='utf-8')
+report = skill[skill.index('### Lint-only report'):]
+render_rules = {r for r in known if re.search(rf'^### {r}:[^\n]*\n\n\*\*\w+\*\* · Check: [^·\n]*render', standard, re.M)}
+missing = sorted(r for r in render_rules if r not in report)
+check(render_rules and not missing, f'the skill\'s lint-only report names all {len(render_rules)} rules checked by rendering'
+      + (f': missing {missing}' if missing else ''))
 
 print(f'\n{len(failures)} failure(s)')
 sys.exit(1 if failures else 0)

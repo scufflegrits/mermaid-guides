@@ -54,6 +54,20 @@ Use the first of these you can run, and name it in your report:
 1. **[mermaid-cli](#optional-mermaid-cli-mmdc)**, when you need PNG files without
    a browser window.
 
+#### Lint only, by choice
+
+Rendering is the costly part of the workflow for an agent: a browser, a render
+per engine, and screenshots to read. Some users would rather spend those
+tokens themselves, by looking at the diagram in the viewer they will use. The
+standard allows that as lint-only mode (MMD-VER-01): the agent still writes from
+the template, lints until no MUST finding is left, and reviews meaning against
+the source of truth, which together cover most rules (35 of 65 are checked by
+the linter alone, and 20 by review). What it cannot know is how the drawing
+came out: crossings, edges through nodes or titles, labels off the card or
+over each other, and collapsed or detached self-loops. Those go to the user as
+a checklist, and the report says first that nothing was rendered. The same mode
+covers a machine with no browser, where no Mermaid parser can run either.
+
 #### Errors that exit 0
 
 `mmdc` 12.0.0 (Mermaid 12.2.0) rendered a state diagram under ELK, printed
@@ -2592,6 +2606,10 @@ purpose (see [emoji in labels](#emoji-in-labels)).
 | 📌 | `U+1F4CC` | Important reference |
 
 ## Revision history
+
+**r1.1.10 (Dec. 6, 2026).** [Lint only, by choice](#lint-only-by-choice): the
+lint-only mode the standard adds in r2.5.1, for users who keep the visual
+check for themselves.
 
 **r1.1.9 (Dec. 5, 2026).** Three lessons, from outside review 03
 (`mermaid/eval/FINDINGS.md`, "outside review 03"):

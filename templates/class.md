@@ -1,6 +1,6 @@
 ---
 Template: classDiagram
-Standard: mermaid-standard-r2.5.0.md
+Standard: mermaid-standard-r2.5.1.md
 Updated: 2026-12-05
 Tested: clean on GitHub (Mermaid 12.3.0) and in VS Code 1.149.0 (Mermaid 12.2.0); see eval/FINDINGS.md
 Rules: MMD-FM-01 to 06, MMD-LAYOUT-01, 13, MMD-ID-01, MMD-SRC-01, MMD-STY-07, MMD-TYPE-02

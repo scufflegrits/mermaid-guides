@@ -8,7 +8,7 @@ which runs this workflow.
 
 | Document | Purpose |
 | -- | -- |
-| [Diagram standard r2.5.0](mermaid-standard-r2.5.0.md) | The rules new diagrams are generated from, each with an ID, a level, a check, and a link to its rationale; written for AI agents |
+| [Diagram standard r2.5.1](mermaid-standard-r2.5.1.md) | The rules new diagrams are generated from, each with an ID, a level, a check, and a link to its rationale; written for AI agents |
 | [Templates](templates/) | One tested starting block per diagram type: [flowchart](templates/flowchart.md), [state](templates/state.md), [class](templates/class.md), [ER](templates/er.md), [sequence](templates/sequence.md) |
 | [Tools](tools/README.md) | `lint_mermaid.py` checks source against the standard by rule ID; `render_check.py` renders and measures each block and saves light and dark screenshots; `render-check.html` does the same in any browser; `eval/` holds the evaluation harness |
 
@@ -25,7 +25,8 @@ clone; the toolchain behind the tools does not. Once per machine:
    `mermaid/`, by the [toolchain setup](mermaid-toolchain-setup-r1.0.2.md) for
    [Debian 13](mermaid-toolchain-setup-r1.0.2.md#debian-13) or
    [Windows 11](mermaid-toolchain-setup-r1.0.2.md#windows-11-powershell). The
-   linter needs only Python; rendering needs the rest.
+   linter needs only Python; rendering needs the rest. With Python alone, use
+   lint-only mode (below).
 1. **Verify** with the commands in
    [Verify the setup](mermaid-toolchain-setup-r1.0.2.md#verify-the-setup): the
    linter tests pass and the flowchart template renders `clean`.
@@ -36,11 +37,13 @@ Then, to draw a diagram:
   clone and ask for the diagram. The `mermaid-diagram` skill loads on its own
   and runs the workflow: standard, template, lint, render, screenshots,
   meaning, report.
-- **In another project on that machine:** Claude Code does not see this
-  repository's skill there. Add the small personal skill in
-  [Using the standard from another project](mermaid-toolchain-setup-r1.0.2.md#using-the-standard-from-another-project),
-  which points the agent at the clone and runs its tools on the other
-  project's files.
+- **In another project on that machine:** see
+  [Using it from another project](#using-it-from-another-project) below.
+- **Lint only, with you checking the drawing:** ask the agent for lint only
+  (or "don't render"). It still writes from the template, lints, and reviews
+  meaning, but skips the browser and screenshots, which saves tokens; it ends
+  with "Linted, not rendered" and a checklist for you to go through in your
+  viewer. A machine with only Python works this way too.
 - **By hand, without Claude Code:** copy the block from the right
   [template](templates/), then run
   `python3 mermaid/tools/lint_mermaid.py FILE` and
@@ -51,11 +54,86 @@ Keep the clone current: `git pull`, then `npm ci` in `mermaid/` if
 `package-lock.json` changed, and `python3 mermaid/tools/tests/test_lint.py`. An
 old clone means an old standard.
 
+## Using it from another project
+
+Say you are working in another project, `widgetcoder`, and want its diagrams
+drawn by this standard. The AI there cannot find this repository on its own.
+You have to tell it three things: where this repository is, to follow its
+`mermaid-diagram` skill, and whether to render or only lint.
+
+Point it at the skill, not at this README. The skill
+(`.claude/skills/mermaid-diagram/SKILL.md`) is the step-by-step workflow; this
+README is only a map.
+
+In the examples, replace `/path/to/guides` with where this repository is
+cloned.
+
+**For one diagram, say it in your request:**
+
+```text
+Add a diagram of the widget build pipeline to docs/build.md.
+
+Follow the Mermaid standard in /path/to/guides, in lint-only mode:
+read /path/to/guides/.claude/skills/mermaid-diagram/SKILL.md and do what it
+says. Its paths are relative to /path/to/guides. Run the linter on this
+project's file:
+  python3 /path/to/guides/mermaid/tools/lint_mermaid.py docs/build.md
+Get the facts from this project's code, not from memory. Put the mermaid
+block in docs/build.md, don't change anything in /path/to/guides, and end
+with the lint-only report.
+```
+
+The AI then reads the standard and one template from this repository, reads
+widgetcoder's code for the facts, writes the diagram into `docs/build.md`,
+fixes it until the linter reports no MUST findings, and finishes with
+"Linted, not rendered" and a checklist. You open `docs/build.md` in your
+viewer (VS Code's Markdown preview, in a light and a dark theme), go through
+the checklist, and tell the AI what is wrong, if anything.
+
+For a rendered and checked diagram instead, leave out "in lint-only mode" and
+"end with the lint-only report". That needs the full toolchain on the machine.
+
+**For every diagram in that project, put it in the project's `CLAUDE.md`:**
+
+```markdown
+## Diagrams
+
+Mermaid diagrams follow the standard in /path/to/guides. For any task that
+adds or changes a mermaid block, read
+/path/to/guides/.claude/skills/mermaid-diagram/SKILL.md and follow it in
+lint-only mode (I check the drawing myself). Its paths are relative to
+/path/to/guides; run its linter on this project's files. Facts come from this
+project. Never edit /path/to/guides.
+```
+
+Then a plain request such as "add a diagram of the build pipeline to
+docs/build.md" is enough.
+
+**For every project on the machine,** add the personal skill in
+[Using the standard from another project](mermaid-toolchain-setup-r1.0.2.md#using-the-standard-from-another-project).
+It renders by default; to make lint-only the default, add the line "Use
+lint-only mode unless I ask for a render." to it.
+
+Things to know:
+
+- **Why the wording matters.** The skill and standard describe themselves as
+  being for this repository. "Its paths are relative to /path/to/guides" and
+  "facts come from this project" tell the AI to use them on widgetcoder's
+  files. Without that, it may hesitate, or put the diagram in this repository.
+- **Permission prompts.** This repository is outside widgetcoder, so Claude
+  Code may ask before reading it or running its linter. To allow it up front,
+  start Claude Code with `claude --add-dir /path/to/guides`, or add the path to
+  `permissions.additionalDirectories` in widgetcoder's `.claude/settings.json`.
+- **Lint-only needs only Python 3.** Rendering needs the full
+  [toolchain setup](mermaid-toolchain-setup-r1.0.2.md).
+- **Keep this clone current** (`git pull`). The AI follows whatever standard
+  the clone holds.
+
 ## Background
 
 | Document | Purpose |
 | -- | -- |
-| [Rationale guide r1.1.9](mermaid-best-practices-r1.1.9.md) | Why each rule is what it is: the measurements, failure stories, and host findings behind the standard |
+| [Rationale guide r1.1.10](mermaid-best-practices-r1.1.10.md) | Why each rule is what it is: the measurements, failure stories, and host findings behind the standard |
 | [Installation and setup](mermaid-install-r1.0.1.md) | Node.js, Mermaid CLI, Puppeteer browser, fonts, verification, and troubleshooting |
 | [Toolchain setup](mermaid-toolchain-setup-r1.0.2.md) | Python (venv or uv) with mdformat and Playwright, a browser, Node.js and `npm ci` for the lint, render, and evaluation tools, on Debian 13 and Windows 11 PowerShell |
 | [Authoring and export reference](mermaid-reference.md) | Syntax, infrastructure examples, layout, styling, export options, and official reference links |

@@ -1,6 +1,6 @@
 # Mermaid tools
 
-Tools for [mermaid-standard-r2.5.0](../mermaid-standard-r2.5.0.md). Python 3.9 or
+Tools for [mermaid-standard-r2.5.1](../mermaid-standard-r2.5.1.md). Python 3.9 or
 later, standard library only.
 
 ## lint_mermaid.py
@@ -195,9 +195,11 @@ Checks that:
 1. the linter's required theme variables match each template's;
 1. every rule the linter can report exists in the standard, and every rule the
    standard marks `Check: lint` is checked;
-1. `render-check.html` matches the guide's appendix.
+1. `render-check.html` matches the guide's appendix;
+1. the skill's lint-only report names every rule the standard checks by
+   rendering, so the checklist handed to the user covers them all.
 
-Run it after changing the standard, a template, or the linter.
+Run it after changing the standard, a template, the linter, or the skill.
 
 ## tests/test_render.py
 

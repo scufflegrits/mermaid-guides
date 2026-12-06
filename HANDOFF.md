@@ -8,7 +8,9 @@ rule is in [eval/FINDINGS.md](eval/FINDINGS.md), newest first.
 ## Where things stand (2026-12-06)
 
 - **Released:** standard r2.5.0 and rationale guide r1.1.9, commit `c46266c`,
-  pushed to `origin/main`. Release plan and acceptance conditions:
+  pushed to `origin/main`; then r2.5.1 and r1.1.10 (2026-12-06), which add
+  lint-only mode (MMD-VER-01, 07; the skill's step 0 and lint-only report) and
+  change no drawing rule. Release plan and acceptance conditions:
   [roadmap/r2.5.0-release-roadmap-r1.0.5.md](roadmap/r2.5.0-release-roadmap-r1.0.5.md);
   its earlier revisions are in `roadmap/99_Archive/` (git-ignored).
 - **State at release:** lint is clean over every test, variant, and template

@@ -1,7 +1,7 @@
 ---
 Title: Mermaid diagram standard
-Version: r2.5.0
-Updated: 2026-12-05
+Version: r2.5.1
+Updated: 2026-12-06
 Status: current
 Audience: AI agents that generate or edit Mermaid diagrams in this repository
 Applies to: flowchart, stateDiagram-v2, classDiagram, erDiagram, sequenceDiagram
@@ -10,7 +10,7 @@ Tested on:
   - VS Code 1.149.0 Markdown preview, Mermaid 12.2.0
   - VS Code 1.144.0 Markdown preview, Mermaid 11.17.2 with ELK
   - Mermaid 11.16.1 without ELK (fallback hosts)
-Rationale: mermaid-best-practices-r1.1.9.md
+Rationale: mermaid-best-practices-r1.1.10.md
 Evidence:
   - eval/FINDINGS.md
   - eval/matrix/TEST-MATRIX.md
@@ -20,7 +20,7 @@ Evidence:
 
 This file is the standard for every new Mermaid diagram in this repository. It
 says what to do. Why each rule exists, and the measurements behind it, are in
-the [rationale guide](mermaid-best-practices-r1.1.9.md); each rule links to its
+the [rationale guide](mermaid-best-practices-r1.1.10.md); each rule links to its
 section there. When the two disagree, this file wins and the guide is corrected.
 
 ## How to use this standard
@@ -33,6 +33,11 @@ section there. When the two disagree, this file wins and the guide is corrected.
 - **Check** says how a rule is verified: `lint` (from the source text), `render`
   (from a rendered drawing), or `review` (by reading the diagram against its
   source of truth).
+- **Modes:** by default every diagram is linted, rendered, inspected, and
+  reviewed for meaning. In **lint-only mode** the render and the inspection
+  are left to the user: the user asks for it (to save time or tokens), or no
+  renderer can run here. The lint and the meaning review still apply in full
+  (MMD-VER-01, MMD-VER-07).
 - **Scope:** apply the rules to diagrams you create or were asked to edit. Do not
   convert untouched diagrams; mention what you noticed instead (MMD-GEN-02).
 - **Changing a rule** needs evidence: a test in `eval/tests/` and an entry in `eval/FINDINGS.md`, a lesson in
@@ -56,7 +61,7 @@ section there. When the two disagree, this file wins and the guide is corrected.
 
 ### MMD-GEN-01: Keep every diagram self-contained
 
-**MUST** · Check: review · Why: [configuration](mermaid-best-practices-r1.1.9.md#configuration)
+**MUST** · Check: review · Why: [configuration](mermaid-best-practices-r1.1.10.md#configuration)
 
 Put the diagram's whole configuration (theme, layout, palette, CSS) in its own
 YAML front matter. Do not rely on an external `--configFile`, theme JSON, or
@@ -64,7 +69,7 @@ host settings.
 
 ### MMD-GEN-02: Change only what you were asked to change
 
-**MUST** · Check: review · Why: [do not widen the change](mermaid-best-practices-r1.1.9.md#6-do-not-widen-the-change)
+**MUST** · Check: review · Why: [do not widen the change](mermaid-best-practices-r1.1.10.md#6-do-not-widen-the-change)
 
 Apply this standard to the diagrams you create or were asked to edit. Leave
 older class names, init directives, and formatting in other diagrams alone, and
@@ -74,14 +79,14 @@ mention them in your report.
 
 ### MMD-FM-01: Start the block with the front matter
 
-**MUST** · Check: lint · Why: [front matter](mermaid-best-practices-r1.1.9.md#front-matter)
+**MUST** · Check: lint · Why: [front matter](mermaid-best-practices-r1.1.10.md#front-matter)
 
 The opening `---` is the block's first line. Nothing goes above it, not even a
 `%%` comment.
 
 ### MMD-FM-02: Set `theme`, `look`, and `layout` explicitly
 
-**MUST** · Check: lint · Why: [front matter](mermaid-best-practices-r1.1.9.md#front-matter)
+**MUST** · Check: lint · Why: [front matter](mermaid-best-practices-r1.1.10.md#front-matter)
 
 Set `theme: base` and `look: classic`. Set `layout` as MMD-LAYOUT-01 and
 MMD-LAYOUT-02 require. Mermaid 12 changed all three defaults, and hosts differ
@@ -89,7 +94,7 @@ in what they fill in.
 
 ### MMD-FM-03: Quote six-digit hex colors in `themeVariables`
 
-**MUST** · Check: lint · Why: [color formats](mermaid-best-practices-r1.1.9.md#color-formats-and-background-decisions)
+**MUST** · Check: lint · Why: [color formats](mermaid-best-practices-r1.1.10.md#color-formats-and-background-decisions)
 
 Write color-related theme variables as `"#RRGGBB"`, quoted. An unquoted `#`
 starts a YAML comment and silently drops the value. Booleans such as `darkMode`
@@ -97,7 +102,7 @@ stay unquoted.
 
 ### MMD-FM-04: Set every theme variable the diagram relies on
 
-**MUST** · Check: lint · Why: [front matter](mermaid-best-practices-r1.1.9.md#front-matter)
+**MUST** · Check: lint · Why: [front matter](mermaid-best-practices-r1.1.10.md#front-matter)
 
 Copy the whole `themeVariables` set from the template for the diagram's type;
 each type uses a different set (sequence diagrams use actor and signal colors,
@@ -106,14 +111,14 @@ key you leave out, so a partial set can give dark boxes or light text.
 
 ### MMD-FM-05: Indent with two spaces and explain settings with `#` comments
 
-**MUST** · Check: lint · Why: [formatting](mermaid-best-practices-r1.1.9.md#formatting)
+**MUST** · Check: lint · Why: [formatting](mermaid-best-practices-r1.1.10.md#formatting)
 
 Two spaces per level, never tabs. Put a `#` comment above any setting whose
 reason is not obvious, including every deviation from a template.
 
 ### MMD-FM-06: Use one configuration form
 
-**MUST** · Check: lint · Why: [the init directive](mermaid-best-practices-r1.1.9.md#fallback-the-init-directive)
+**MUST** · Check: lint · Why: [the init directive](mermaid-best-practices-r1.1.10.md#fallback-the-init-directive)
 
 Use front matter, not `%%{init: ...}%%`, and never both in one block. Use the
 init directive only for a host older than Mermaid 10.5, with the reason in a
@@ -123,7 +128,7 @@ comment.
 
 ### MMD-LAYOUT-01: Use `layout: elk` for flowchart, class, and state diagrams, and `layout: dagre` for ER diagrams
 
-**MUST** · Check: lint · Why: [layout engine](mermaid-best-practices-r1.1.9.md#layout-engine-elk-or-dagre)
+**MUST** · Check: lint · Why: [layout engine](mermaid-best-practices-r1.1.10.md#layout-engine-elk-or-dagre)
 
 ELK gave no crossings and no edges through nodes on every flowchart, class, and
 state test diagram on GitHub and in VS Code. On ER diagrams, ELK put each
@@ -133,14 +138,14 @@ exceptions are MMD-LAYOUT-03, 04, 13, and 14.
 
 ### MMD-LAYOUT-02: Set no `layout` on other diagram types
 
-**MUST** · Check: lint · Why: [diagram-type styling](mermaid-best-practices-r1.1.9.md#diagram-type-styling-and-minimal-light-examples)
+**MUST** · Check: lint · Why: [diagram-type styling](mermaid-best-practices-r1.1.10.md#diagram-type-styling-and-minimal-light-examples)
 
 Sequence, mindmap, block, and other types do not use the layout engines.
 Forcing `layout: elk` on a mindmap crashed Mermaid 12.2.0.
 
 ### MMD-LAYOUT-03: Use the other engine only with a recorded reason
 
-**MUST** · Check: lint · Why: [when dagre is worth keeping](mermaid-best-practices-r1.1.9.md#when-dagre-is-worth-keeping)
+**MUST** · Check: lint · Why: [when dagre is worth keeping](mermaid-best-practices-r1.1.10.md#when-dagre-is-worth-keeping)
 
 Switch a flowchart, class, or state diagram to dagre when it depends on a
 subgraph's `direction` (ELK ignores it) or when dagre draws it better after
@@ -150,7 +155,7 @@ comment.
 
 ### MMD-LAYOUT-04: Use dagre for a state diagram that must render without ELK
 
-**SHOULD** · Check: review · Why: [state diagrams](mermaid-best-practices-r1.1.9.md#state-diagrams)
+**SHOULD** · Check: review · Why: [state diagrams](mermaid-best-practices-r1.1.10.md#state-diagrams)
 
 A state diagram with `layout: elk` fails to render on Mermaid 11 without ELK
 (11.4.0 to 11.17.2). GitHub and VS Code load ELK. When the diagram must also
@@ -159,7 +164,7 @@ transition runs through.
 
 ### MMD-LAYOUT-05: Draw top to bottom
 
-**SHOULD** · Check: lint · Why: [direction](mermaid-best-practices-r1.1.9.md#direction-top-to-bottom-by-default)
+**SHOULD** · Check: lint · Why: [direction](mermaid-best-practices-r1.1.10.md#direction-top-to-bottom-by-default)
 
 Use `flowchart TB`. Use `LR` only for a short linear chain or a subject that
 runs left to right, such as a timeline or bracket. A state block that holds a
@@ -167,7 +172,7 @@ self-transition is laid out left to right (MMD-LAYOUT-14).
 
 ### MMD-LAYOUT-06: Repeat the diagram's direction in every wrapper subgraph
 
-**MUST** · Check: lint · Why: [page-level patterns](mermaid-best-practices-r1.1.9.md#page-level-patterns)
+**MUST** · Check: lint · Why: [page-level patterns](mermaid-best-practices-r1.1.10.md#page-level-patterns)
 
 A wrapper such as `SG_CARD` declares the same `direction` as the flowchart, and
 an ER card declares `direction TB` (or the ER diagram's own `direction`).
@@ -175,7 +180,7 @@ Without it, dagre and any host that falls back to dagre turn the drawing 90°.
 
 ### MMD-LAYOUT-07: Write edges from inside a group outward, and source to sink
 
-**SHOULD** · Check: review · Why: [layout](mermaid-best-practices-r1.1.9.md#layout)
+**SHOULD** · Check: review · Why: [layout](mermaid-best-practices-r1.1.10.md#layout)
 
 Write `SITE_FW_01 <--> INTERNET`, not `INTERNET <--> SITE_FW_01`. The first
 node of an edge is ranked above the second, so this keeps shared nodes outside
@@ -183,14 +188,14 @@ the groups.
 
 ### MMD-LAYOUT-08: Put every node in the group that owns it
 
-**SHOULD** · Check: review · Why: [layout](mermaid-best-practices-r1.1.9.md#layout)
+**SHOULD** · Check: review · Why: [layout](mermaid-best-practices-r1.1.10.md#layout)
 
 An ungrouped node lands where long edges pass. Group a node only where the
 group's meaning is true for it: a site box claims ownership, not isolation.
 
 ### MMD-LAYOUT-09: Keep edges out of group titles
 
-**MUST** · Check: render · Why: [layout](mermaid-best-practices-r1.1.9.md#layout)
+**MUST** · Check: render · Why: [layout](mermaid-best-practices-r1.1.10.md#layout)
 
 When an edge entering a group runs through its title, use one of two fixes,
 both verified on GitHub and in VS Code:
@@ -205,7 +210,7 @@ both verified on GitHub and in VS Code:
 
 ### MMD-LAYOUT-10: Use invisible links sparingly and label them as layout
 
-**MUST** · Check: lint · Why: [layout](mermaid-best-practices-r1.1.9.md#layout)
+**MUST** · Check: lint · Why: [layout](mermaid-best-practices-r1.1.10.md#layout)
 
 Render first; add a `~~~` link only to fix a placement you have seen. Give it a
 `layout_` ID, keep it inside the owning group, and assign `layoutOnly`. Never
@@ -213,14 +218,14 @@ use one in place of a real relationship. Build legends without chains.
 
 ### MMD-LAYOUT-11: Split a diagram that stays tangled
 
-**SHOULD** · Check: render · Why: [too many edges](mermaid-best-practices-r1.1.9.md#when-a-graph-has-too-many-edges)
+**SHOULD** · Check: render · Why: [too many edges](mermaid-best-practices-r1.1.10.md#when-a-graph-has-too-many-edges)
 
 If the rules above leave crossings, draw the shape (one node per group, edges
 between groups) and put the detail in a table, and say which is authoritative.
 
 ### MMD-LAYOUT-12: Draw a hub's outcomes on edges, so the dagre copy stays clean
 
-**SHOULD** · Check: render · Why: [hubs under dagre](mermaid-best-practices-r1.1.9.md#hubs-under-dagre-outcomes-on-edges)
+**SHOULD** · Check: render · Why: [hubs under dagre](mermaid-best-practices-r1.1.10.md#hubs-under-dagre-outcomes-on-edges)
 
 Hosts without ELK draw flowcharts with dagre (Mermaid 11 without the ELK
 loader, such as SharePoint Mermaid web parts). A hub is one node that exchanges
@@ -243,7 +248,7 @@ are reported apart and are not crossings. Evidence: `eval/tests/09`, `10`, and `
 
 ### MMD-LAYOUT-13: Use dagre for a class composition or aggregation with itself
 
-**MUST** · Check: lint, render · Why: [class self-relationships](mermaid-best-practices-r1.1.9.md#class-self-relationships-dagre-for-a-diamond)
+**MUST** · Check: lint, render · Why: [class self-relationships](mermaid-best-practices-r1.1.10.md#class-self-relationships-dagre-for-a-diamond)
 
 Under ELK, a class composition or aggregation with itself (`*--`, `--*`,
 `o--`, or `--o`, such as a route that owns child routes) gets a loop whose
@@ -268,7 +273,7 @@ which can run through or clip another class. Run the render check with
 
 ### MMD-LAYOUT-14: Lay out a state self-transition's block left to right
 
-**MUST** · Check: lint, render · Why: [state self-transitions](mermaid-best-practices-r1.1.9.md#state-self-transitions-left-to-right)
+**MUST** · Check: lint, render · Why: [state self-transitions](mermaid-best-practices-r1.1.10.md#state-self-transitions-left-to-right)
 
 Under ELK, a state that transitions to itself in a block laid out top to
 bottom is drawn with a stub, 11 by 5 px, instead of a loop: 7 of 7 on Mermaid
@@ -283,7 +288,7 @@ Evidence: `eval/tests/26`.
 
 ### MMD-ID-01: Name nodes in uppercase by scope, role, and number
 
-**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.9.md#naming)
+**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.10.md#naming)
 
 `SITE_A_SW_01`: ASCII letters, digits, and underscores, starting with a letter.
 Never `end`, never order-based names such as `node1`. Keep an ID stable when
@@ -291,13 +296,13 @@ its label changes.
 
 ### MMD-ID-02: Prefix subgraph IDs with `SG_`
 
-**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.9.md#naming)
+**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.10.md#naming)
 
 `SG_SITE_A`, `SG_LEGEND`, `SG_CARD`. State composites follow the same rule.
 
 ### MMD-ID-03: Name styled edges `edge_` in lowercase, and layout links `layout_`
 
-**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.9.md#naming)
+**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.10.md#naming)
 
 `edge_site_a_sw_rtr_data`: endpoint roles, then a purpose suffix when two edges
 share endpoints. Give an ID only to an edge that needs a class or reference.
@@ -305,19 +310,19 @@ Never use `[ ] ( ) { } |` in an edge ID.
 
 ### MMD-ID-04: Prefix annotation nodes by purpose
 
-**MUST** · Check: review · Why: [naming](mermaid-best-practices-r1.1.9.md#naming)
+**MUST** · Check: review · Why: [naming](mermaid-best-practices-r1.1.10.md#naming)
 
 `LEGEND_`, `RULE_`, or `NOTE_`, so they are never mistaken for entities.
 
 ### MMD-ID-05: Define each node's label once and keep IDs distinct
 
-**MUST** · Check: lint · Why: [review before sharing](mermaid-best-practices-r1.1.9.md#review-before-sharing)
+**MUST** · Check: lint · Why: [review before sharing](mermaid-best-practices-r1.1.10.md#review-before-sharing)
 
 Node, subgraph, and edge IDs never collide within a block.
 
 ### MMD-ID-06: Prefix class names by what they style
 
-**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.9.md#naming)
+**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.10.md#naming)
 
 `node` for roles, `state` for statuses, `edge` for connections, `group` for
 subgraphs, each followed by camelCase meaning (`nodeServer`, `statePending`,
@@ -326,7 +331,7 @@ paint.
 
 ### MMD-ID-07: Style edges by ID, not by `linkStyle` index
 
-**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.9.md#naming)
+**MUST** · Check: lint · Why: [naming](mermaid-best-practices-r1.1.10.md#naming)
 
 Use `A edge_a_b@--> B` with `class edge_a_b edgeData`. `linkStyle default` is
 allowed for a baseline. Edge IDs need Mermaid 11.5.0 or later; for an older
@@ -336,7 +341,7 @@ host, record the constraint in a comment.
 
 ### MMD-SRC-01: Order the block
 
-**MUST** · Check: lint · Why: [source organization](mermaid-best-practices-r1.1.9.md#source-organization)
+**MUST** · Check: lint · Why: [source organization](mermaid-best-practices-r1.1.10.md#source-organization)
 
 1. Front matter.
 1. A header comment: what the diagram shows, and how to update it if it is
@@ -350,34 +355,34 @@ host, record the constraint in a comment.
 
 ### MMD-SRC-02: Format one statement per line
 
-**MUST** · Check: lint · Why: [formatting](mermaid-best-practices-r1.1.9.md#formatting)
+**MUST** · Check: lint · Why: [formatting](mermaid-best-practices-r1.1.10.md#formatting)
 
 Two-space indentation, no tabs, no statement semicolons. `A & B --> C` is
 allowed only for unnamed, unlabeled edges.
 
 ### MMD-SRC-03: Never leave a bare `%%` line
 
-**MUST** · Check: lint · Why: [comments](mermaid-best-practices-r1.1.9.md#comments)
+**MUST** · Check: lint · Why: [comments](mermaid-best-practices-r1.1.10.md#comments)
 
 Use `%% ---` as a separator. A bare `%%` before the declaration is a parse
 error.
 
 ### MMD-SRC-04: Comment intent, not syntax
 
-**SHOULD** · Check: review · Why: [comments](mermaid-best-practices-r1.1.9.md#comments)
+**SHOULD** · Check: review · Why: [comments](mermaid-best-practices-r1.1.10.md#comments)
 
 Explain layout constraints and unusual relationships in `%%` comments on their
 own lines.
 
 ### MMD-SRC-05: Keep `;` out of sequence message text
 
-**MUST** · Check: lint · Why: [formatting](mermaid-best-practices-r1.1.9.md#formatting)
+**MUST** · Check: lint · Why: [formatting](mermaid-best-practices-r1.1.10.md#formatting)
 
 Message text cannot be quoted, so `;` ends the statement. Use a comma or "then".
 
 ### MMD-SRC-06: Balance `subgraph` and `end`
 
-**MUST** · Check: lint · Why: [review before sharing](mermaid-best-practices-r1.1.9.md#review-before-sharing)
+**MUST** · Check: lint · Why: [review before sharing](mermaid-best-practices-r1.1.10.md#review-before-sharing)
 
 A misplaced `end` silently nests one group inside another.
 
@@ -385,7 +390,7 @@ A misplaced `end` silently nests one group inside another.
 
 ### MMD-REL-01: Quote every displayed label
 
-**MUST** · Check: lint · Why: [labels and relationships](mermaid-best-practices-r1.1.9.md#labels-and-relationships)
+**MUST** · Check: lint · Why: [labels and relationships](mermaid-best-practices-r1.1.10.md#labels-and-relationships)
 
 Quote labels wherever the syntax allows it: flowchart node, subgraph, and edge
 labels (`["Edge firewall"]`, `|"WAN uplink"|`), state names
@@ -397,7 +402,7 @@ sequence message text cannot be quoted; they are bare text after `:`, so keep
 
 ### MMD-REL-02: Choose arrows by meaning and explain them in a legend
 
-**MUST** · Check: review · Why: [labels and relationships](mermaid-best-practices-r1.1.9.md#labels-and-relationships)
+**MUST** · Check: review · Why: [labels and relationships](mermaid-best-practices-r1.1.10.md#labels-and-relationships)
 
 `-->` directional flow, `<-->` two-way communication, `---` association,
 `-.->` management or initiation, a dashed edge class for planned work. Line
@@ -405,40 +410,40 @@ patterns carry the meaning, so it survives without color.
 
 ### MMD-REL-03: Merge opposite arrows that are one relationship
 
-**MUST** · Check: review · Why: [one edge per relationship](mermaid-best-practices-r1.1.9.md#one-edge-per-relationship)
+**MUST** · Check: review · Why: [one edge per relationship](mermaid-best-practices-r1.1.10.md#one-edge-per-relationship)
 
 Use one two-way edge with both directions in the label. Keep two edges only
 when the directions differ in meaning, timing, or protocol.
 
 ### MMD-REL-04: Route alternatives through the same shared hops
 
-**MUST** · Check: review · Why: [alternative paths](mermaid-best-practices-r1.1.9.md#alternative-paths)
+**MUST** · Check: review · Why: [alternative paths](mermaid-best-practices-r1.1.10.md#alternative-paths)
 
 Fan out only where the routes differ, and number labels when order matters
 (`"1 preferred"`).
 
 ### MMD-REL-05: Point arrows from what is consumed to what consumes it
 
-**MUST** · Check: review · Why: [direction of configuration](mermaid-best-practices-r1.1.9.md#direction-of-configuration-and-dependency)
+**MUST** · Check: review · Why: [direction of configuration](mermaid-best-practices-r1.1.10.md#direction-of-configuration-and-dependency)
 
 `POLICY --> SERVER`, labelled with what flows.
 
 ### MMD-REL-06: Keep labels true
 
-**MUST** · Check: review · Why: [labels must stay true](mermaid-best-practices-r1.1.9.md#labels-must-stay-true)
+**MUST** · Check: review · Why: [labels must stay true](mermaid-best-practices-r1.1.10.md#labels-must-stay-true)
 
 Call a component optional only if the reader can leave it out entirely.
 
 ### MMD-REL-07: Do not repeat a label on neighboring edges
 
-**MUST** · Check: lint · Why: [do not repeat a label](mermaid-best-practices-r1.1.9.md#do-not-repeat-a-label-on-neighboring-edges)
+**MUST** · Check: lint · Why: [do not repeat a label](mermaid-best-practices-r1.1.10.md#do-not-repeat-a-label-on-neighboring-edges)
 
 Make each label say what differs, or label one edge and explain the pattern in
 the legend.
 
 ### MMD-REL-08: Aim an edge at a subgraph only for a group-level relationship
 
-**MAY** · Check: review · Why: [labels and relationships](mermaid-best-practices-r1.1.9.md#labels-and-relationships)
+**MAY** · Check: review · Why: [labels and relationships](mermaid-best-practices-r1.1.10.md#labels-and-relationships)
 
 An edge to `SG_` claims a relationship with the group, not with each member.
 
@@ -446,7 +451,7 @@ An edge to `SG_` claims a relationship with the group, not with each member.
 
 ### MMD-STY-01: Assign classes only with `class` statements at the bottom
 
-**MUST** · Check: lint · Why: [assign classes](mermaid-best-practices-r1.1.9.md#assign-classes-with-class-statements)
+**MUST** · Check: lint · Why: [assign classes](mermaid-best-practices-r1.1.10.md#assign-classes-with-class-statements)
 
 No inline `:::`. Give an element two classes with two statements; never
 `class A c1,c2`. Every assignment names an existing element and a defined
@@ -454,28 +459,28 @@ class.
 
 ### MMD-STY-02: Keep role and status in separate classes
 
-**MUST** · Check: review · Why: [role and status](mermaid-best-practices-r1.1.9.md#role-and-status)
+**MUST** · Check: review · Why: [role and status](mermaid-best-practices-r1.1.10.md#role-and-status)
 
 A role class sets fill and text; a status class such as `statePending` sets the
 border pattern. Show status in the label too (`PLANNED`).
 
 ### MMD-STY-03: Use the default light palette
 
-**MUST** · Check: lint · Why: [choosing a palette](mermaid-best-practices-r1.1.9.md#choosing-a-palette)
+**MUST** · Check: lint · Why: [choosing a palette](mermaid-best-practices-r1.1.10.md#choosing-a-palette)
 
 Use the template colors. Use the dark canvas only when asked, and never for a
 diagram that may appear on a light page.
 
 ### MMD-STY-04: Meet the contrast thresholds
 
-**MUST** · Check: lint · Why: [choosing a palette](mermaid-best-practices-r1.1.9.md#choosing-a-palette)
+**MUST** · Check: lint · Why: [choosing a palette](mermaid-best-practices-r1.1.10.md#choosing-a-palette)
 
 Lines and borders at least 3:1 against both `#ffffff` and `#0d1117`; text at
 least 4.5:1 against its own fill.
 
 ### MMD-STY-05: Put every diagram on a white card
 
-**MUST** · Check: lint · Why: [a white card for every diagram type](mermaid-best-practices-r1.1.9.md#a-white-card-for-every-diagram-type)
+**MUST** · Check: lint · Why: [a white card for every diagram type](mermaid-best-practices-r1.1.10.md#a-white-card-for-every-diagram-type)
 
 Mermaid leaves the canvas transparent, and no `themeCSS` rule can paint it, so a
 white shape inside the diagram does. Use the card for the diagram's type, as the
@@ -502,7 +507,7 @@ shorten or wrap it and inspect the resulting drawing.
 
 ### MMD-STY-06: Build the legend inside the diagram
 
-**SHOULD** · Check: review · Why: [legends](mermaid-best-practices-r1.1.9.md#legends)
+**SHOULD** · Check: review · Why: [legends](mermaid-best-practices-r1.1.10.md#legends)
 
 With more than three node classes, add a `SG_LEGEND` of swatch nodes that reuse
 the role classes, with no invisible chain. Put it inside the white card
@@ -511,19 +516,19 @@ Explain edge patterns in a prose legend below the diagram.
 
 ### MMD-STY-07: Write `classDef` colors as named CSS colors or unquoted hex
 
-**MUST** · Check: lint · Why: [color formats](mermaid-best-practices-r1.1.9.md#color-formats-and-background-decisions)
+**MUST** · Check: lint · Why: [color formats](mermaid-best-practices-r1.1.10.md#color-formats-and-background-decisions)
 
 `rgb()` and other color functions were rejected by the parser.
 
 ### MMD-STY-08: Avoid the `>` combinator in `themeCSS`
 
-**MUST** · Check: lint · Why: [subgraph title size](mermaid-best-practices-r1.1.9.md#subgraph-title-size)
+**MUST** · Check: lint · Why: [subgraph title size](mermaid-best-practices-r1.1.10.md#subgraph-title-size)
 
 It dropped the whole rule without an error. Use descendant selectors.
 
 ### MMD-STY-09: Use emoji only as a cue beside matching text
 
-**SHOULD** · Check: lint · Why: [emoji in labels](mermaid-best-practices-r1.1.9.md#emoji-in-labels)
+**SHOULD** · Check: lint · Why: [emoji in labels](mermaid-best-practices-r1.1.10.md#emoji-in-labels)
 
 At most one, at the start of a label, from the vocabulary, with words that say
 the same thing. Never in IDs or class names, never arrow emoji, shortcodes, or
@@ -533,7 +538,7 @@ multi-part sequences.
 
 ### MMD-TYPE-01: ER diagrams
 
-**MUST** · Check: lint · Why: [ER](mermaid-best-practices-r1.1.9.md#er-headers-compartments-relationships-and-markers)
+**MUST** · Check: lint · Why: [ER](mermaid-best-practices-r1.1.10.md#er-headers-compartments-relationships-and-markers)
 
 Set `themeCSS: ".labelBkg, .edgeLabel { background-color: white; }"` so
 relationship labels stay opaque. Use the `subgraph` card (MMD-STY-05); it needs
@@ -542,14 +547,14 @@ thicken relationship lines.
 
 ### MMD-TYPE-02: Class diagrams
 
-**MUST** · Check: lint · Why: [class diagrams](mermaid-best-practices-r1.1.9.md#class-diagrams-cardinality-labels-on-dark-pages)
+**MUST** · Check: lint · Why: [class diagrams](mermaid-best-practices-r1.1.10.md#class-diagrams-cardinality-labels-on-dark-pages)
 
 Give cardinality labels an opaque background and dark text with the template's
 `themeCSS` rule.
 
 ### MMD-TYPE-03: Sequence diagrams
 
-**MUST** · Check: review · Why: [sequence](mermaid-best-practices-r1.1.9.md#sequence-native-controls-and-tested-css)
+**MUST** · Check: review · Why: [sequence](mermaid-best-practices-r1.1.10.md#sequence-native-controls-and-tested-css)
 
 Put all participants in the white `box` and the messages in a white `rect`
 region (MMD-STY-05). Show failure paths with `alt` or `opt` when readers rely
@@ -557,7 +562,7 @@ on them.
 
 ### MMD-TYPE-04: State diagrams
 
-**MUST** · Check: lint · Why: [state diagrams](mermaid-best-practices-r1.1.9.md#state-diagrams)
+**MUST** · Check: lint · Why: [state diagrams](mermaid-best-practices-r1.1.10.md#state-diagrams)
 
 Declare states as `state "Label" as STATE_ID`, all inside the `SG_CARD` wrapper
 composite (MMD-STY-05). Put parallel regions inside one composite with `--`. Never aim a transition at a state inside a nested
@@ -577,17 +582,23 @@ diagram renders or means what it should; MMD-VER-01 to 07 still apply.
 
 ### MMD-VER-01: Render every block you created or changed
 
-**MUST** · Check: render · Why: [render every block](mermaid-best-practices-r1.1.9.md#2-render-every-block-you-changed)
+**MUST** · Check: render · Why: [render every block](mermaid-best-practices-r1.1.10.md#2-render-every-block-you-changed)
 
 Run `~/.venv/bin/python mermaid/tools/render_check.py FILE` (any Python with
 Playwright; see the [toolchain setup](mermaid-toolchain-setup-r1.0.2.md)), or open
 `mermaid/tools/render-check.html` with `?github=1` and "as written + elk +
-dagre". A parse check is not a render; use it only when no browser can
-run, and say so.
+dagre".
+
+**Lint-only mode** is the exception: the user asks for it, keeping the visual
+check for themselves, or no renderer can run here (say which). In that mode,
+lint every block and fix every MUST finding, review meaning (MMD-VER-05), and
+leave MMD-VER-02 to 04 and every rule checked only by rendering to the user,
+through the report (MMD-VER-07). Every renderer here, including a parser such
+as `mmdc`, needs a browser, so never call a lint or a parse a render.
 
 ### MMD-VER-02: Reach zero layout problems under the declared engine
 
-**MUST** · Check: render · Why: [layout](mermaid-best-practices-r1.1.9.md#layout)
+**MUST** · Check: render · Why: [layout](mermaid-best-practices-r1.1.10.md#layout)
 
 0 edges through nodes and 0 edges through title text. 0 crossings. The render
 check reports edges that meet where they reach a shared node, such as two
@@ -600,7 +611,7 @@ The dagre copy of a flowchart is judged by MMD-LAYOUT-12, not here.
 
 ### MMD-VER-03: Treat any error as a failure
 
-**MUST** · Check: render · Why: [errors that exit 0](mermaid-best-practices-r1.1.9.md#errors-that-exit-0)
+**MUST** · Check: render · Why: [errors that exit 0](mermaid-best-practices-r1.1.10.md#errors-that-exit-0)
 
 `FAILED`, `CHECK` (a negative size), a printed `Error`, or a console error fails
 the block even when a picture appears; the render check reports a console error
@@ -609,7 +620,7 @@ drawing after an error.
 
 ### MMD-VER-04: Look at the drawing on white and on `#0d1117`
 
-**MUST** · Check: render · Why: [render every block](mermaid-best-practices-r1.1.9.md#2-render-every-block-you-changed)
+**MUST** · Check: render · Why: [render every block](mermaid-best-practices-r1.1.10.md#2-render-every-block-you-changed)
 
 A `clean` result does not replace looking: the counts do not see every problem.
 Open every `LOOK` render too: label overlaps, text outside the white card
@@ -618,25 +629,27 @@ or a collapsed loop. If you cannot view images, say the drawing was not inspecte
 
 ### MMD-VER-05: Check meaning against the source of truth
 
-**MUST** · Check: review · Why: [review before sharing](mermaid-best-practices-r1.1.9.md#review-before-sharing)
+**MUST** · Check: review · Why: [review before sharing](mermaid-best-practices-r1.1.10.md#review-before-sharing)
 
 Compare every arrow and transition with the code, configuration, or system, and
 with the surrounding prose. Check that the layout kept every node in its group.
 
 ### MMD-VER-06: Make images only with a browser
 
-**MUST** · Check: review · Why: [render every block](mermaid-best-practices-r1.1.9.md#2-render-every-block-you-changed)
+**MUST** · Check: review · Why: [render every block](mermaid-best-practices-r1.1.10.md#2-render-every-block-you-changed)
 
 Deliver SVG from a Mermaid renderer and PNG from a browser render or screenshot.
 Never convert the SVG with a non-browser tool: labels disappear.
 
 ### MMD-VER-07: Report what you verified
 
-**MUST** · Check: review · Why: [report what you verified](mermaid-best-practices-r1.1.9.md#5-report-what-you-verified)
+**MUST** · Check: review · Why: [report what you verified](mermaid-best-practices-r1.1.10.md#5-report-what-you-verified)
 
 Name each renderer and Mermaid version, which blocks were rendered or only
 parsed, which checks passed, which rule IDs were waived and why, and what you
-could not check.
+could not check. In lint-only mode, begin with "Linted, not rendered", then
+give the user the visual checks left to them, as the `mermaid-diagram` skill's
+lint-only report lists them.
 
 ## Templates
 

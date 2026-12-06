@@ -12,6 +12,22 @@ Until 2026-12-04, each evaluation had its own folder (`mermaid/eval-r1.1.2/` to
 was never tracked. Paths such as `renders/github/` below name those folders.
 Each section ends with the command that shows its original write-up.
 
+## 2026-12-06: lint-only mode (r2.5.1)
+
+Not an evaluation: a workflow change at the user's request, for users who
+would rather check the drawing themselves than spend tokens on rendering, and
+for machines with only Python. MMD-VER-01 now allows lint-only mode, when the
+user asks or nothing can render; the lint (every MUST finding fixed) and the
+meaning review still apply, and MMD-VER-07 has the report begin with "Linted,
+not rendered" and hand the visual checks to the user. The skill gains a mode
+choice (step 0) and a lint-only report whose checklist names the 9 rules the
+standard checks by rendering (MMD-VER-01 to 04, MMD-LAYOUT-09, 11 to 14);
+`test_lint.py` fails if the checklist drops one (checked by removing
+MMD-LAYOUT-14). No rule about drawing changed, so nothing was re-rendered and
+the matrix was not re-recorded; `test_lint.py` passes. The guide adds "Lint
+only, by choice" (r1.1.10). Not tested: an agent following the mode on a real
+request.
+
 ## 2026-12-06: review 04 release follow-up
 
 **Meaning.** The review's UPS initial states, composite guard, reverse class
@@ -473,7 +489,7 @@ From the test 11 entry below. MMD-LAYOUT-12 now also says:
 - check a hub with `render_check.py --version 11.16.1` as well. Its dagre copy
   and that run should show no edges through nodes and no label overlaps.
 
-The rationale guide's [hubs under dagre](../mermaid-best-practices-r1.1.9.md#hubs-under-dagre-outcomes-on-edges)
+The rationale guide's [hubs under dagre](../mermaid-best-practices-r1.1.10.md#hubs-under-dagre-outcomes-on-edges)
 section gives the evidence. The skill, the flowchart template's checks, and the
 root `CLAUDE.md` follow it. The suite was recorded as r2.2.0. Every result
 matches r2.1.0, and test 11 is clean on all four renderers.
@@ -1069,7 +1085,7 @@ tests. The templates, which carry the same cards, were measured on both on
 ## 2026-12-04: r2.0.0 templates and white cards
 
 This tested the five templates in `../templates/` that
-`mermaid-standard-r2.0.0` (now archived; see the current [standard](../mermaid-standard-r2.5.0.md)) tells agents to start
+`mermaid-standard-r2.0.0` (now archived; see the current [standard](../mermaid-standard-r2.5.1.md)) tells agents to start
 from, plus one variant:
 
 - `flowchart`: the r1.1.4 starter template.

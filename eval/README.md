@@ -1,6 +1,6 @@
 # Mermaid evaluation suite
 
-The evidence behind the [Mermaid standard](../mermaid-standard-r2.5.0.md): test
+The evidence behind the [Mermaid standard](../mermaid-standard-r2.5.1.md): test
 diagrams kept current with the standard, what each evaluation found, and how each
 test renders per host and revision.
 
