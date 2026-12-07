@@ -85,7 +85,7 @@ gpage = re.search(r'^````html\n(.*?)^````', guide[guide.index('## Appendix: Port
 check(gpage == (TOOLS / 'render-check.html').read_text(encoding='utf-8'), 'tools/render-check.html matches the guide appendix')
 
 # 6. The skill's lint-only checklist covers every rule checked by rendering.
-skill = (MERMAID.parent / '.claude' / 'skills' / 'mermaid-diagram' / 'SKILL.md').read_text(encoding='utf-8')
+skill = (MERMAID / '.claude' / 'skills' / 'mermaid-diagram' / 'SKILL.md').read_text(encoding='utf-8')
 report = skill[skill.index('### Lint-only report'):]
 render_rules = {r for r in known if re.search(rf'^### {r}:[^\n]*\n\n\*\*\w+\*\* · Check: [^·\n]*render', standard, re.M)}
 missing = sorted(r for r in render_rules if r not in report)

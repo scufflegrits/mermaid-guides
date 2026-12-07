@@ -10,8 +10,8 @@ checks are patterns over the source, not a parser: a clean lint is necessary,
 not proof that the rule is met, and review still applies.
 
 ```text
-python3 mermaid/tools/lint_mermaid.py FILE.md [MORE.md ...]
-python3 mermaid/tools/lint_mermaid.py --json FILE.md
+python3 tools/lint_mermaid.py FILE.md [MORE.md ...]
+python3 tools/lint_mermaid.py --json FILE.md
 ```
 
 - Reads every ```` ```mermaid ```` block of a Markdown file, or a whole `.mmd` file.
@@ -41,7 +41,7 @@ standard.
 Renders every block and checks its layout (MMD-VER-01 to 04).
 
 ```text
-~/.venv/bin/python mermaid/tools/render_check.py --out OUT_DIR FILE.md
+~/.venv/bin/python tools/render_check.py --out OUT_DIR FILE.md
 ```
 
 Run it, and every tool in `eval/`, with a Python that has Playwright:
@@ -155,7 +155,7 @@ card, and what a detail looks like magnified. Each takes `FILE`, `--block N`
 ## Pinned Mermaid versions
 
 The render check and the harness render offline with three Mermaid copies under
-`mermaid/node_modules`, all installed by `npm ci` from `package.json`:
+`node_modules`, all installed by `npm ci` from `package.json`:
 
 | Copy | Stands for | Used by |
 | -- | -- | -- |
@@ -167,7 +167,6 @@ When an `info` block shows GitHub on a new version, install it the same way and
 point the defaults at it, for example for 12.4.0:
 
 ```bash
-cd mermaid
 npm install --save-dev --save-exact "mermaid-12.4.0@npm:mermaid@12.4.0"
 ```
 
@@ -184,7 +183,7 @@ lint, render, review, and report.
 ## tests/test_lint.py
 
 ```text
-python3 mermaid/tools/tests/test_lint.py
+python3 tools/tests/test_lint.py
 ```
 
 Checks that:
@@ -205,7 +204,7 @@ Run it after changing the standard, a template, the linter, or the skill.
 ## tests/test_render.py
 
 ```text
-~/.venv/bin/python mermaid/tools/tests/test_render.py [--part svg|hints|expect] [--update]
+~/.venv/bin/python tools/tests/test_render.py [--part svg|hints|expect] [--update]
 ```
 
 Needs Playwright, like the render check. It runs three parts:

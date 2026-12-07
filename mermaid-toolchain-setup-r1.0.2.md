@@ -2,7 +2,7 @@
 
 This document installs everything the repository's tools need: Python with
 mdformat and Playwright, a Chromium-based browser, Node.js and npm, and the
-pinned Mermaid copies under `mermaid/node_modules`. Each step is given for Debian
+pinned Mermaid copies under `node_modules`. Each step is given for Debian
 13 (Bash) and Windows 11 (PowerShell 7 or Windows PowerShell 5.1).
 
 For the Mermaid CLI (`mmdc`) and its Puppeteer browser, use the
@@ -24,23 +24,22 @@ repeat it.
 
 | Tool | Needs |
 | -- | -- |
-| `tools/check_anchors.py`, `check_xlinks.py`, `gen_toc.py`, and the other repository checks | Python 3 only (standard library) |
-| `mermaid/tools/lint_mermaid.py`, `mermaid/tools/tests/test_lint.py`, `mermaid/eval/matrix/*.py` | Python 3 only |
+| `tools/lint_mermaid.py`, `tools/tests/test_lint.py`, `eval/matrix/*.py` | Python 3 only |
 | `mdformat` (run after every Markdown edit) | `mdformat`, `mdformat-gfm`, `mdformat-frontmatter` |
-| `mermaid/tools/render_check.py` | Playwright, a Chromium-based browser, and `npm ci` in `mermaid/` |
-| `mermaid/tools/eval/evaluate.py` and the rest of `mermaid/tools/eval/` | Playwright, a browser set in `BROWSER`, and `npm ci` in `mermaid/` |
-| `mermaid/scripts/audit_mermaid.py` | Playwright and PyYAML |
+| `tools/render_check.py` | Playwright, a Chromium-based browser, and `npm ci` in the repository root |
+| `tools/eval/evaluate.py` and the rest of `tools/eval/` | Playwright, a browser set in `BROWSER`, and `npm ci` in the repository root |
+| `scripts/audit_mermaid.py` | Playwright and PyYAML |
 | `mmdc` | Node.js, npm, Puppeteer; see the [Mermaid installation guide](mermaid-install-r1.0.1.md) |
 
 Version floors: Python 3.10 or later (3.13 tested); Node.js 22.12 or later (the
 Mermaid 12 packages refuse older versions; 24 tested).
 
 The render tools need no network once installed: `npm ci` puts Mermaid 12.2.0,
-12.3.0, and 11.16.1 under `mermaid/node_modules` (see
+12.3.0, and 11.16.1 under `node_modules` (see
 [Pinned Mermaid versions](tools/README.md#pinned-mermaid-versions)).
 
 Python packages go in one virtual environment at `~/.venv`, the path the
-repository's `CLAUDE.md` uses. Use either the standard `venv` module with `pip`,
+examples use. Use either the standard `venv` module with `pip`,
 or `uv`; both give the same result.
 
 ## Debian 13
@@ -121,7 +120,6 @@ node --version               # 22.12 or later
 From the repository root:
 
 ```bash
-cd mermaid
 npm ci
 ```
 
@@ -240,7 +238,6 @@ works like `nvm` on Linux; it is optional.
 From the repository root:
 
 ```powershell
-Set-Location mermaid
 npm ci
 ```
 
@@ -263,14 +260,12 @@ missing, `mdformat` damages tables and front matter; do not use it until both
 are there.
 
 ```bash
-~/.venv/bin/mdformat --check mermaid/README.md
-~/.venv/bin/python tools/check_anchors.py mermaid/README.md
-~/.venv/bin/python mermaid/tools/tests/test_lint.py
-~/.venv/bin/python mermaid/tools/render_check.py --out OUT_DIR mermaid/templates/flowchart.md
+~/.venv/bin/mdformat --check README.md
+~/.venv/bin/python tools/tests/test_lint.py
+~/.venv/bin/python tools/render_check.py --out OUT_DIR templates/flowchart.md
 ```
 
-Expect: no output from the `mdformat` check; `OK` from the anchor check;
-`0 failure(s)` from the linter tests; and two `clean` lines from the render check,
+Expect: no output from the `mdformat` check; `0 failure(s)` from the linter tests; and two `clean` lines from the render check,
 which says `rendered with Mermaid 12.3.0`. `OUT_DIR` is any scratch folder; the
 screenshots go there.
 
@@ -278,7 +273,7 @@ Run `mdformat` from inside the repository: its `.mdformat.toml` (compact tables)
 applies only to files under the repository root, so a copy formatted elsewhere
 comes out different.
 
-Optionally, the harness on one test, from `mermaid/eval/`:
+Optionally, the harness on one test, from `eval/`:
 
 ```bash
 mkdir -p renders
@@ -287,7 +282,7 @@ mkdir -p renders
 
 Each of its four lines names a renderer (`m12 v12.2.0` twice, `m12-github v12.3.0`,
 `m11-noelk v11.16.1`) with no `error`. A warning that a pinned version was not
-found means `npm ci` has not been run in `mermaid/`.
+found means `npm ci` has not been run in the repository root.
 
 ## Using the standard from another project
 
@@ -301,46 +296,46 @@ standard version, so a version bump does not break it.
 
 Create `~/.claude/skills/mermaid-standard/SKILL.md` (Windows:
 `$HOME\.claude\skills\mermaid-standard\SKILL.md`), replacing
-`/path/to/guides` with the clone's path:
+`/path/to/mermaid-guides` with the clone's path:
 
 ```markdown
 ---
 name: mermaid-standard
-description: Create, edit, or review a Mermaid diagram in a Markdown file outside the guides repository by its Mermaid standard. Use whenever a task adds or changes a mermaid block or .mmd file.
+description: Create, edit, or review a Mermaid diagram in a Markdown file outside the Mermaid repository by its Mermaid standard. Use whenever a task adds or changes a mermaid block or .mmd file.
 ---
 
-The Mermaid standard lives in the guides clone at /path/to/guides (GUIDES).
+The Mermaid standard lives in the Mermaid clone at /path/to/mermaid-guides (GUIDES).
 Read GUIDES/.claude/skills/mermaid-diagram/SKILL.md and follow it, with these
 changes:
 
 - Its paths are relative to GUIDES. Run its tools from this project, on this
   project's files:
-  python3 GUIDES/mermaid/tools/lint_mermaid.py FILE
-  ~/.venv/bin/python GUIDES/mermaid/tools/render_check.py --out "$(mktemp -d)" FILE
-- Find the current standard and templates through GUIDES/mermaid/README.md,
+  python3 GUIDES/tools/lint_mermaid.py FILE
+  ~/.venv/bin/python GUIDES/tools/render_check.py --out "$(mktemp -d)" FILE
+- Find the current standard and templates through GUIDES/README.md,
   not a version number written here.
-- Format Markdown the way this project does; the guides repository's
+- Format Markdown the way this project does; the Mermaid repository's
   mdformat settings apply only inside it.
 - Do not change anything in GUIDES: it is the reference, not the work.
 ```
 
-On Windows, write the tool lines as `python GUIDES\mermaid\tools\lint_mermaid.py FILE`
-and `$HOME\.venv\Scripts\python.exe GUIDES\mermaid\tools\render_check.py --out OUT_DIR FILE`,
+On Windows, write the tool lines as `python GUIDES\tools\lint_mermaid.py FILE`
+and `$HOME\.venv\Scripts\python.exe GUIDES\tools\render_check.py --out OUT_DIR FILE`,
 with `OUT_DIR` a scratch folder such as one from `New-Item -ItemType Directory`
 under `$env:TEMP`.
 
 The skill is named `mermaid-standard`, not `mermaid-diagram`, so it never
 competes with the repository's own skill when Claude Code runs inside the
-clone. The tools find the standard, the templates, and `mermaid/node_modules`
+clone. The tools find the standard, the templates, and `node_modules`
 from their own location, so they need no copy in the other project; the setup
-above (`~/.venv`, a browser, `npm ci` in the clone's `mermaid/`) is all they
+above (`~/.venv`, a browser, `npm ci` in the clone root) is all they
 need.
 
 Before diagram work in another project, update the clone and check it:
 
 ```bash
-git -C /path/to/guides pull
-~/.venv/bin/python /path/to/guides/mermaid/tools/tests/test_lint.py
+git -C /path/to/mermaid-guides pull
+~/.venv/bin/python /path/to/mermaid-guides/tools/tests/test_lint.py
 ```
 
 If the clone is behind, the agent follows an older standard without knowing it.
@@ -361,7 +356,7 @@ the `chromium` package brings in the libraries any Chromium needs.
 
 ### `node_modules/mermaid-12.3.0 ... not found; loading Mermaid 12.3.0 from jsDelivr`
 
-`npm ci` has not been run in `mermaid/`, so the tool fell back to downloading
+`npm ci` has not been run in the repository root, so the tool fell back to downloading
 Mermaid. Run it; the tools then work offline.
 
 ### npm or `activate` fails with "running scripts is disabled on this system" (Windows)
@@ -398,7 +393,7 @@ Node.js is older than 22.12. On Debian, check that `nvm`'s Node.js comes first o
 
 With `uv`: `VIRTUAL_ENV=~/.venv uv pip install --upgrade ...` (Windows:
 set `$env:VIRTUAL_ENV` first). After a `git pull` that changes
-`mermaid/package-lock.json`, run `npm ci` in `mermaid/` again. To move the pinned
+`package-lock.json`, run `npm ci` in the repository root again. To move the pinned
 Mermaid versions, see
 [Pinned Mermaid versions](tools/README.md#pinned-mermaid-versions).
 
@@ -420,7 +415,7 @@ the execution policy was set, so that is now part of step 4. The verification
 commands all passed with Edge as `BROWSER`, and with Playwright's own Chromium
 (`render_check.py` with `BROWSER` unset, and `evaluate.py` with `BROWSER` set by
 the `chrome.exe` lookup). Test 01 measured as on Debian. The test found two
-problems in `mermaid/eval/matrix/record.py`, fixed on the same day: it could not
+problems in `eval/matrix/record.py`, fixed on the same day: it could not
 read a metrics file written by a PowerShell 5.1 `>` redirect (UTF-16), and it
 and `gen.py` wrote CRLF line endings on Windows.
 

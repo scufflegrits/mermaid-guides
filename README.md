@@ -3,7 +3,7 @@
 ## Making a diagram
 
 New and edited diagrams follow the standard. Agents in this repository use the
-`mermaid-diagram` Claude Code skill (`../.claude/skills/mermaid-diagram/`),
+`mermaid-diagram` Claude Code skill (`.claude/skills/mermaid-diagram/`),
 which runs this workflow.
 
 | Document | Purpose |
@@ -17,12 +17,12 @@ which runs this workflow.
 The standard, templates, tools, and the Claude Code skill all come with the
 clone; the toolchain behind the tools does not. Once per machine:
 
-1. **Clone** the repository: `git clone git@github.com:scufflegrits/guides.git`.
+1. **Clone** the repository: `git clone git@github.com:scufflegrits/mermaid-guides.git`.
    On Windows, set LF line endings first
    ([Windows step 1](mermaid-toolchain-setup-r1.0.2.md#1-git-with-lf-line-endings)).
 1. **Install the toolchain**: Python in `~/.venv` with mdformat (and its two
    plugins) and Playwright, a Chromium-based browser, Node.js, and `npm ci` in
-   `mermaid/`, by the [toolchain setup](mermaid-toolchain-setup-r1.0.2.md) for
+   the repository root, by the [toolchain setup](mermaid-toolchain-setup-r1.0.2.md) for
    [Debian 13](mermaid-toolchain-setup-r1.0.2.md#debian-13) or
    [Windows 11](mermaid-toolchain-setup-r1.0.2.md#windows-11-powershell). The
    linter needs only Python; rendering needs the rest. With Python alone, use
@@ -46,12 +46,12 @@ Then, to draw a diagram:
   viewer. A machine with only Python works this way too.
 - **By hand, without Claude Code:** copy the block from the right
   [template](templates/), then run
-  `python3 mermaid/tools/lint_mermaid.py FILE` and
-  `~/.venv/bin/python mermaid/tools/render_check.py --out OUT_DIR FILE` from
+  `python3 tools/lint_mermaid.py FILE` and
+  `~/.venv/bin/python tools/render_check.py --out OUT_DIR FILE` from
   the repository root, and look at the screenshots in `OUT_DIR`.
 
-Keep the clone current: `git pull`, then `npm ci` in `mermaid/` if
-`package-lock.json` changed, and `python3 mermaid/tools/tests/test_lint.py`. An
+Keep the clone current: `git pull`, then `npm ci` in the repository root if
+`package-lock.json` changed, and `python3 tools/tests/test_lint.py`. An
 old clone means an old standard.
 
 ## Using it from another project
@@ -72,7 +72,7 @@ the step-by-step workflow, and this README is only a map.
 
    ```bash
    cd /path/to/widgetcoder
-   claude --add-dir /path/to/guides
+   claude --add-dir /path/to/mermaid-guides
    ```
 
    This repository is outside your project, so without `--add-dir` Claude Code
@@ -80,20 +80,20 @@ the step-by-step workflow, and this README is only a map.
    path to `permissions.additionalDirectories` in the project's
    `.claude/settings.json`.
 
-1. **Paste the request**, replacing three things: `/path/to/guides` with where
+1. **Paste the request**, replacing three things: `/path/to/mermaid-guides` with where
    this repository is cloned, `docs/build.md` with the document that should
    hold the diagram, and the first line with what to draw.
 
    ```text
    Add a diagram of the widget build pipeline to docs/build.md.
 
-   Follow the Mermaid standard in /path/to/guides, in lint-only mode:
-   read /path/to/guides/.claude/skills/mermaid-diagram/SKILL.md and do what it
-   says. Its paths are relative to /path/to/guides. Run the linter on this
+   Follow the Mermaid standard in /path/to/mermaid-guides, in lint-only mode:
+   read /path/to/mermaid-guides/.claude/skills/mermaid-diagram/SKILL.md and do what it
+   says. Its paths are relative to /path/to/mermaid-guides. Run the linter on this
    project's file:
-     python3 /path/to/guides/mermaid/tools/lint_mermaid.py docs/build.md
+     python3 /path/to/mermaid-guides/tools/lint_mermaid.py docs/build.md
    Get the facts from this project's code, not from memory. Put the mermaid
-   block in docs/build.md, don't change anything in /path/to/guides, and end
+   block in docs/build.md, don't change anything in /path/to/mermaid-guides, and end
    with the lint-only report.
    ```
 
@@ -129,12 +129,12 @@ docs/build.md" is enough:
 ```markdown
 ## Diagrams
 
-Mermaid diagrams follow the standard in /path/to/guides. For any task that
+Mermaid diagrams follow the standard in /path/to/mermaid-guides. For any task that
 adds or changes a mermaid block, read
-/path/to/guides/.claude/skills/mermaid-diagram/SKILL.md and follow it in
+/path/to/mermaid-guides/.claude/skills/mermaid-diagram/SKILL.md and follow it in
 lint-only mode (I check the drawing myself). Its paths are relative to
-/path/to/guides; run its linter on this project's files. Facts come from this
-project. Never edit /path/to/guides.
+/path/to/mermaid-guides; run its linter on this project's files. Facts come from this
+project. Never edit /path/to/mermaid-guides.
 ```
 
 **For every project on the machine,** add the personal skill in
@@ -145,7 +145,7 @@ lint-only mode unless I ask for a render." to it.
 ### Why the wording matters
 
 The skill and the standard describe themselves as being for this repository.
-"Its paths are relative to /path/to/guides" and "facts come from this project"
+"Its paths are relative to /path/to/mermaid-guides" and "facts come from this project"
 tell the AI to use them on your project's files. Without that, it may hesitate,
 or put the diagram in this repository. To test whether these instructions
 still work, see [Trial the workflow from another project](eval/README.md#trial-the-workflow-from-another-project).

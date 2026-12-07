@@ -71,7 +71,7 @@ Source files must have distinct filename stems within one invocation.
 The one-off guide/example generators and renderers from the r1.0.7 work moved
 to `mermaid/99_Archive/scripts-archive/` (untracked; git history keeps them).
 They held intermediate draft logic, not the final documents. Use the reusable
-tools above, or `mermaid/tools/` for the current standard.
+tools above, or `tools/` for the current standard.
 
 The pre-existing `check_styles.py` and `zta-render-from-terminal.sh` were preserved.
 `check_mermaid_css.py` is the reusable checker for this CSS-guide trial.
@@ -130,5 +130,5 @@ Run deterministic helper checks with:
 
 These tests exercise extraction/section mapping, color-format violations, duplicate
 IDs, missing classes, invalid references, unmatched groups, and opaque-SVG content
-preservation. They do not establish visual correctness. See the
-[r1.0.7 audit](../mermaid-guide-audit-r1.0.7.md) for actual render results and limits.
+preservation. They do not establish visual correctness. The historical r1.0.7 audit recorded render results and limits; its report is
+not included in this repository.

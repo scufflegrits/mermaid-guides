@@ -575,7 +575,7 @@ regions.
 
 **MUST** · Check: review · Why: [the linter](tools/README.md)
 
-Run `python3 mermaid/tools/lint_mermaid.py FILE` and fix every MUST finding
+Run `python3 tools/lint_mermaid.py FILE` and fix every MUST finding
 before rendering. It checks every rule marked `Check: lint` and prints each
 failure as `file:line: RULE-ID LEVEL message`. A clean lint does not prove the
 diagram renders or means what it should; MMD-VER-01 to 07 still apply.
@@ -584,9 +584,9 @@ diagram renders or means what it should; MMD-VER-01 to 07 still apply.
 
 **MUST** · Check: render · Why: [render every block](mermaid-best-practices-r1.1.10.md#2-render-every-block-you-changed)
 
-Run `~/.venv/bin/python mermaid/tools/render_check.py FILE` (any Python with
+Run `~/.venv/bin/python tools/render_check.py FILE` (any Python with
 Playwright; see the [toolchain setup](mermaid-toolchain-setup-r1.0.2.md)), or open
-`mermaid/tools/render-check.html` with `?github=1` and "as written + elk +
+`tools/render-check.html` with `?github=1` and "as written + elk +
 dagre".
 
 **Lint-only mode** is the exception: the user asks for it, keeping the visual

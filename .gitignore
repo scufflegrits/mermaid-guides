@@ -1,0 +1,131 @@
+# Deny everything first — allowlist/whitelist pattern.
+# Nothing is tracked unless explicitly re-included below with a ! rule.
+*
+
+# =============================================================================
+# Reference — files blocked by * above
+# Most important ones for backups/personal projects.
+# These are already ignored by the * rule above.
+# To explicitly track any of them, add a ! re-include rule in the sections below.
+# =============================================================================
+# .env                   # secrets, API keys, passwords
+# .env.*
+# *.key
+# *.pem
+# *.secret
+# credentials.json
+
+# =============================================================================
+# Allow Git to traverse into all directories (this is essential!)
+# Without this, * would also block directory traversal and git would never
+# descend into subdirectories to find re-included files.
+# Note: re-includes ALL directories (including hidden ones like .claude/).
+# Files inside are still ignored unless they match a re-include rule below.
+# =============================================================================
+!*/
+
+# =============================================================================
+# Re-include file types tracked everywhere (applies recursively to all dirs).
+# Order matters — later rules override earlier ones within this file.
+# =============================================================================
+!*.md
+report-*.md
+audit_*.md
+!*.json
+!*.conf
+!*.sh
+!*.py
+!*.txt
+!*.tsv
+# Matches files whose name ends with .bash_aliases or .bashrc (e.g. my.bashrc)
+!*.bash_aliases
+!*.bashrc
+!*.bats
+!*.bash
+!.editorconfig
+!.mdformat.toml
+
+# Specific files without an extension (glob patterns above won't match these)
+!bash_aliases
+
+# Always track .gitignore itself so ignore rules are version-controlled
+!.gitignore
+
+# Always track .gitattributes to prevent CRLF line endings
+!.gitattributes
+
+# =============================================================================
+# Explicitly tracked directories
+# Re-including a directory here ensures it is never blocked by the * rule,
+# even if its name starts with a dot or would otherwise be ambiguous.
+# Files inside are only tracked if they also match a re-include rule above.
+# =============================================================================
+!.claude/
+# .claude/settings.local.json is per-machine (personal permissions, local paths);
+# ignore it explicitly, after the !*.json re-include above.
+**/.claude/settings.local.json
+
+# =============================================================================
+# Explicitly ignored directories
+# These must appear AFTER !*/ above to override the traversal re-include.
+# =============================================================================
+# Ignore directories named 99_Archive at any depth in this repository.
+99_Archive/
+
+# Generated output of bundle_portable.sh — regenerate, don't track.
+dist/
+
+# npm dependencies (e.g. mermaid/node_modules) — restore with `npm ci` from the
+# tracked package.json / package-lock.json; the *.md / *.json re-includes above
+# would otherwise pull hundreds of package files into the repo.
+node_modules/
+
+# Python virtual environments and caches: the !*.py re-include above would
+# otherwise pull every library file of an in-repo venv into the repository.
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+
+# Personal scratch notes at the repository root; never tracked.
+/scratch/
+
+# Mermaid evaluation screenshots and raw metrics: regenerate with
+# mermaid/tools/eval/evaluate.py. The numbers that matter are recorded in
+# eval/matrix/results.jsonl, which is tracked below.
+eval/renders/
+
+# Private Mermaid work: prompts for outside reviewers and their output. Never
+# tracked.
+private/
+
+# =============================================================================
+# Explicitly tracked files
+# Use these to re-include specific files by name — overrides the * deny rule.
+# Useful for files that don't match any extension rule above, or to document
+# intentional exceptions clearly.
+#
+# Wildcard patterns:
+#   *        matches any string of characters (excluding /)
+#   ?        matches any single character
+#   [abc]    matches any one of the characters listed
+#
+# Examples:
+#   !request-apt.md          # exact filename match
+#   !*.log                   # all files with .log extension
+#   !config.*                # any file named config with any extension
+#   !*-template*             # any file whose name contains -template-
+#   !report-????-??.md       # e.g. report-2026-04.md (fixed-length date pattern)
+# =============================================================================
+
+# Mermaid test matrix data (.jsonl is not in the extension allowlist above).
+!eval/matrix/results.jsonl
+!eval/matrix/model-runs.jsonl
+# Standalone Mermaid render-check page (the only tracked .html file)
+!tools/render-check.html
+
+# =============================================================================
+# Never track scratch request files: any file or directory whose name begins
+# with "request". Last on purpose, so no re-include rule above can override it.
+# =============================================================================
+[Rr]equest*
