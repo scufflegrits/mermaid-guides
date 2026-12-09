@@ -161,8 +161,8 @@ still work, see [Trial the workflow from another project](eval/README.md#trial-t
 | [Engineering examples](mermaid-engineering-examples.md) | A gallery of diagram types; the examples predate the standard |
 | [Text diagram tools](diagrams-reference.md) | Graph-Easy and PlantUML examples, compared with Mermaid image output |
 
-Worked diagrams live in [architecture/](architecture/) and [flowchart/](flowchart/);
-they predate the standard and keep their own conventions. The
+Worked diagrams in [flowchart/](flowchart/) predate the standard and keep
+their own conventions. The
 [2026 MLB playoff bracket](flowchart/mlb-playoff-2026.md) is the large
 multi-section example (nested subgraphs with their own directions, an in-diagram
 rules row, and a legend built from sample nodes); it pins dagre because its
