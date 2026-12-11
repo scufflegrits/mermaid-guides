@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for lint_mermaid.py. Run: python3 tools/tests/test_lint.py (from mermaid/).
+"""Tests for lint_mermaid.py. Run: python3 tools/tests/test_lint.py (from the repository root).
 
 1. Every template lints clean.
 2. Each fixture in fixtures/ raises at least the rule IDs in its
@@ -91,6 +91,47 @@ render_rules = {r for r in known if re.search(rf'^### {r}:[^\n]*\n\n\*\*\w+\*\* 
 missing = sorted(r for r in render_rules if r not in report)
 check(render_rules and not missing, f'the skill\'s lint-only report names all {len(render_rules)} rules checked by rendering'
       + (f': missing {missing}' if missing else ''))
+
+# 7. Paths in the repository's own files point at files that exist. The repository was once the
+# mermaid/ folder of a larger one: current files must not use that layout. History keeps it
+# (eval/FINDINGS.md, the r2.5.0 roadmap), and so does `git show COMMIT:mermaid/...`, which is still right.
+import subprocess  # noqa: E402
+tracked = subprocess.run(['git', '-C', str(MERMAID), 'ls-files'], capture_output=True, text=True).stdout.split()
+HISTORY = ('eval/FINDINGS.md', 'roadmap/r2.5.0-release-roadmap-')
+current = [f for f in tracked if not f.startswith(HISTORY) and f != 'package-lock.json'
+           and f.endswith(('.md', '.py', '.html', '.sh', '.js', '.json')) and (MERMAID / f).is_file()]
+OLD = re.compile(r'(?<![\w/.:-])mermaid/(?:eval|tools|templates|scripts|private|node_modules|roadmap|README|\.claude)')
+old = [f'{f}:{i}' for f in current for i, l in enumerate((MERMAID / f).read_text(encoding='utf-8', errors='replace').splitlines(), 1)
+       if OLD.search(l)]
+check(not old, 'no current file uses the old mermaid/ folder layout' + (f': {old}' if old else ''))
+LINK = re.compile(r'\]\(([^)\s#]+)(?:#[^)]*)?\)')
+TICK = re.compile(r'`((?:tools|eval|templates|scripts|roadmap)/[\w./-]+)`')
+broken, missing = [], []
+for f in tracked:
+    if not f.endswith('.md') or not (MERMAID / f).is_file():
+        continue
+    text = (MERMAID / f).read_text(encoding='utf-8', errors='replace')
+    prose = re.sub(r'^(```+).*?^\1', '', text, flags=re.S | re.M)
+    for m in LINK.finditer(prose):
+        u = m.group(1)
+        if not re.match(r'[a-z]+:', u) and not u.startswith('/') and not ((MERMAID / f).parent / u).exists():
+            broken.append(f'{f} -> {u}')
+    if f.startswith(HISTORY):
+        continue
+    for m in TICK.finditer(text):
+        q = m.group(1).rstrip('.')
+        # A test cited by number (eval/tests/26) names the file that starts with it.
+        if not any((base / q).exists() or any((base / q).parent.glob((base / q).name + '*'))
+                   for base in (MERMAID, (MERMAID / f).parent)):
+            missing.append(f'{f}: {q}')
+check(not broken, 'every relative Markdown link resolves' + (f': {broken}' if broken else ''))
+check(not missing, 'every `tools/`, `eval/`, `templates/`, `scripts/`, `roadmap/` path in current docs exists'
+      + (f': {missing}' if missing else ''))
+rc_src = (TOOLS / 'render_check.py').read_text(encoding='utf-8')
+hinted = re.search(r"f'(\w+)/\{t\}\.md'", rc_src)
+kinds = set(re.findall(r"'(\w+)'(?=[,}])", rc_src[rc_src.index('kinds = {'):rc_src.index('}', rc_src.index('kinds = {')) + 1]))
+absent = sorted(k for k in kinds if not hinted or not (MERMAID / hinted.group(1) / f'{k}.md').exists())
+check(hinted and not absent, 'render_check.py points to template files that exist' + (f': not {absent}' if absent else ''))
 
 print(f'\n{len(failures)} failure(s)')
 sys.exit(1 if failures else 0)

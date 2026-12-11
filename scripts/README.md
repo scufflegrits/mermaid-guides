@@ -1,6 +1,6 @@
 # Mermaid authoring helpers
 
-Run these commands from the repository's `mermaid/` directory. The helpers require Python 3.
+Run these commands from the repository root. The helpers require Python 3.
 Rendering also requires a working Mermaid CLI and its browser. CSS inspection
 requires Python's `playwright` package and an installed Chromium browser.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for render_check.py. Run with the Python that has Playwright, from mermaid/:
+"""Tests for render_check.py. Run with the Python that has Playwright, from the repository root:
 
     ~/.venv/bin/python tools/tests/test_render.py [--part svg|hints|expect] [--update]
 

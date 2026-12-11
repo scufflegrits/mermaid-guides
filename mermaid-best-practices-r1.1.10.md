@@ -840,7 +840,7 @@ Under ELK, an ER relationship label sits at the middle of a short line and
 covers the bar of the cardinality marker at one end, so `}|` (one or more) reads
 as `}` and `|o` as `o`. The render check measures each marker's reach along its
 line (`markerWidth` and `refX`, times the stroke width) and reports a label over
-it as `LOOK`. Measured with Mermaid 12.3.0 (`mermaid/eval/FINDINGS.md`, "ER
+it as `LOOK`. Measured with Mermaid 12.3.0 (`eval/FINDINGS.md`, "ER
 markers and labels on the card edge"):
 
 | Diagram | ELK | dagre, card without `direction` | dagre, card with `direction TB` |
@@ -874,7 +874,7 @@ marker end and reports a marker that points away from its own class as `LOOK`.
 r2.4.0 required dagre for every class self-relationship, from five diagrams.
 All five had a diamond. Outside review 03 then drew a directed association with
 itself (a device's uplink to another device) under ELK, and it was attached.
-Measured again with Mermaid 12.3.0 (`mermaid/eval/FINDINGS.md`, "outside review
+Measured again with Mermaid 12.3.0 (`eval/FINDINGS.md`, "outside review
 03"), each kind on the class template and on test 16:
 
 | Self-relationship | Diagrams | ELK |
@@ -918,7 +918,7 @@ No relationship order that keeps every Mermaid 11 loop clear was found.
 A state that transitions to itself, such as a certificate renewal that fails
 and retries, draws as a loop beside the state. Under ELK the loop's size
 depends on the direction of the block that holds the state: its composite, or
-the diagram's top level. Measured with Mermaid 12.3.0 (`mermaid/eval/FINDINGS.md`,
+the diagram's top level. Measured with Mermaid 12.3.0 (`eval/FINDINGS.md`,
 "outside review 03"):
 
 | Where the self-transition is | Placements | ELK |
@@ -950,7 +950,7 @@ without the ELK loader, such as the open-source SharePoint Mermaid web parts, wh
 load Mermaid 11.12 and 11.15 or later without ELK), it depends on one choice: whether the replies and failures that
 end a path are nodes or edges.
 
-Two matched pairs, each differing only in that choice (`mermaid/eval/`, tests
+Two matched pairs, each differing only in that choice (`eval/`, tests
 09 and 10, variants 09b and 10b, December 4, 2026):
 
 | Diagram | Outcomes drawn as | 12.3.0 as written | 12.2.0 ELK | 12.2.0 dagre | 11.16.1 without ELK |
@@ -963,7 +963,7 @@ Two matched pairs, each differing only in that choice (`mermaid/eval/`, tests
 Agents drawing the DNS hub in a model comparison showed the same split: all
 eight that drew the outcomes as nodes had edges through nodes under dagre, and
 the two that drew them as edges were clean everywhere
-(`mermaid/eval/FINDINGS.md`, "hubs under the dagre fallback").
+(`eval/FINDINGS.md`, "hubs under the dagre fallback").
 
 **Why:** dagre ranks the outcome nodes between the hub and the group it talks to,
 so it places that group beside the hub's group, in a row, instead of below it.
@@ -990,7 +990,7 @@ hub does the same if the edges' order ranks it there. The first node of an edge
 ranks above the second (MMD-LAYOUT-07). So writing every exchange hub first
 (`PBS_SERVER_01 <--> PVE_NODE_01`) puts the spokes below the hub, next to the
 hub's datastore. Written spoke first, the spokes sit above the hub and the
-datastore below it. A backup hub (`mermaid/eval/`, test 11 and variants 11b
+datastore below it. A backup hub (`eval/`, test 11 and variants 11b
 and 11c, December 5, 2026), with three clients, a datastore, and a datastore-full
 failure edge:
 
@@ -1486,7 +1486,7 @@ left the canvas transparent.
 
 A white shape inside the diagram works instead. Each type has one, measured on
 GitHub (12.3.0), in the VS Code 1.149.0 preview, and locally under ELK
-(`mermaid/eval/FINDINGS.md`, the r2.0.0 section):
+(`eval/FINDINGS.md`, the r2.0.0 section):
 
 | Type | Card | Layout under ELK | Notes |
 | -- | -- | -- | -- |
@@ -1525,13 +1525,13 @@ simulations are useful regression checks, not certification of those hosts.
 This is optional, repository-specific tooling; nothing else in this guide needs
 it. The [render-check page](#appendix-portable-render-check-page) covers parse,
 render, both engines, GitHub mode, and layout counts on any system. This
-repository also keeps a regression set in `mermaid/eval/` (test diagrams kept
+repository also keeps a regression set in `eval/` (test diagrams kept
 current with the standard, and every evaluation's findings), run with the harness
-in `mermaid/tools/eval/` (`evaluate.py`, a page-driving test, and a GitHub gist
-harness) and summarized across revisions in `mermaid/eval/matrix/TEST-MATRIX.md`;
+in `tools/eval/` (`evaluate.py`, a page-driving test, and a GitHub gist
+harness) and summarized across revisions in `eval/matrix/TEST-MATRIX.md`;
 re-run it when the guide
 or the local Mermaid changes, or when an `info` block shows GitHub on a new
-version. From this repository's `mermaid/`
+version. From this repository's root
 directory, with Python Playwright, PyYAML, Chromium, and a local full Mermaid
 install available:
 
@@ -1826,7 +1826,7 @@ themeCSS: ".messageText, .loopText, .loopText tspan { paint-order: stroke; strok
 `.loopText tspan` is needed because Mermaid's own stylesheet sets `stroke: none`
 on a fragment label's tspan, which overrides a stroke inherited from
 `.loopText`; review 03's rule without it left every fragment label crossed. The
-width matters. Measured with `tools/diag/lifeline_text.py` (`mermaid/eval/FINDINGS.md`,
+width matters. Measured with `tools/diag/lifeline_text.py` (`eval/FINDINGS.md`,
 "outside review 03"), the line showed in 98% of the rows inside the template's
 crossed labels with no halo and 5% with the 8 px halo on Mermaid 12.3.0, and in
 19% of them in VS Code 1.149.0's drawing, whose font leaves wider gaps between
@@ -2027,7 +2027,7 @@ To adapt the template:
 ## Worked example: network overlay
 
 This light-card flowchart is the transport view from the
-[Tailscale on Debian 13 guide](../remote-access/tailscale-debian-13.md#transport-view),
+Tailscale on Debian 13 guide (kept in another repository, not this one),
 reduced to what it teaches. Where the [starter template](#starter-template) shows
 site boundaries and role classes, this one shows the patterns from
 [labels and relationships](#labels-and-relationships) together:
@@ -2621,7 +2621,7 @@ lint-only mode the standard adds in r2.5.1, for users who keep the visual
 check for themselves.
 
 **r1.1.9 (Dec. 5, 2026).** Three lessons, from outside review 03
-(`mermaid/eval/FINDINGS.md`, "outside review 03"):
+(`eval/FINDINGS.md`, "outside review 03"):
 
 - [Class self-relationships: dagre for a diamond](#class-self-relationships-dagre-for-a-diamond):
   the r1.1.8 evidence was five diamonds. Measured by kind, a diamond loop
@@ -2638,7 +2638,7 @@ check for themselves.
   template adds it.
 
 **r1.1.8 (Dec. 5, 2026).** One lesson, from outside review 02
-(`mermaid/eval/FINDINGS.md`, "outside review 02"):
+(`eval/FINDINGS.md`, "outside review 02"):
 
 - [Class self-relationships: dagre](#class-self-relationships-dagre-for-a-diamond): under ELK
   a class self-relationship's marker pointed away from the class on 5 of 5
@@ -2646,7 +2646,7 @@ check for themselves.
 
 **r1.1.7 (Dec. 5, 2026).** Two lessons, from eval tests 12 to 16 (the five
 diagrams of an outside agent's review) and the render check's new marker
-measure (`mermaid/eval/FINDINGS.md`, "ER markers and labels on the card edge"):
+measure (`eval/FINDINGS.md`, "ER markers and labels on the card edge"):
 
 - [ER diagrams: dagre by default](#er-diagrams-dagre-by-default): under ELK a
   relationship label covered a cardinality marker on every short line tried;
@@ -2658,7 +2658,7 @@ measure (`mermaid/eval/FINDINGS.md`, "ER markers and labels on the card edge"):
   The standard adds it to MMD-STY-05.
 
 **r1.1.6 (Dec. 5, 2026).** One lesson, from eval test 11 and its variants
-(`mermaid/eval/FINDINGS.md`, "test 11, home-lab backups, added"):
+(`eval/FINDINGS.md`, "test 11, home-lab backups, added"):
 
 - [Hubs under dagre](#hubs-under-dagre-outcomes-on-edges) adds the spokes'
   side: a hub's spokes go on one side of it and its other neighbours on the
@@ -2666,7 +2666,7 @@ measure (`mermaid/eval/FINDINGS.md`, "ER markers and labels on the card edge"):
   edge of its own. The standard extends MMD-LAYOUT-12 (r2.2.0).
 
 **r1.1.5 (Dec. 4, 2026).** One lesson, from eval tests 09 and 10 and their
-variants (`mermaid/eval/FINDINGS.md`, "hubs under the dagre fallback"):
+variants (`eval/FINDINGS.md`, "hubs under the dagre fallback"):
 
 - New section [hubs under dagre](#hubs-under-dagre-outcomes-on-edges): a hub
   whose replies and failures are drawn as nodes puts edges through nodes under
@@ -2677,7 +2677,7 @@ variants (`mermaid/eval/FINDINGS.md`, "hubs under the dagre fallback"):
 **r1.1.4 (Dec. 4, 2026).** ELK becomes the default. On December 4, 2026, GitHub
 reported Mermaid 12.3.0 and drew `layout: elk` with ELK, which removed r1.1.3's
 reason for dagre. Every r1.1.3 test diagram was measured on GitHub under both
-engines (`mermaid/eval/FINDINGS.md`, the r1.1.3 section): ELK had no crossings and no
+engines (`eval/FINDINGS.md`, the r1.1.3 section): ELK had no crossings and no
 edges through nodes, at the cost of edges through group titles and longer
 routes; dagre needed a state composite split out and a node regrouped.
 
@@ -2693,7 +2693,7 @@ routes; dagre needed a state composite split out and a node regrouped.
   splitting. New warning: a state diagram with `layout: elk` fails to render on
   Mermaid 11 without ELK (11.4.0 through 11.17.2, tested), unlike the other
   diagram types, which fall back to dagre; use dagre and the split for such
-  hosts (`mermaid/eval/FINDINGS.md`, the r1.1.4 section).
+  hosts (`eval/FINDINGS.md`, the r1.1.4 section).
 - Every diagram type now gets a white card (state wrapper composite, class
   `namespace`, ER `subgraph`, sequence `box`), because no `themeCSS` rule can
   paint the canvas. New section:
@@ -2706,7 +2706,7 @@ routes; dagre needed a state composite split out and a node regrouped.
 - Render-check page: `?github=1` loads 12.3.0; new `?noelk=1` for a Mermaid 11
   host without ELK. The review checklist asks for `elk` or a recorded reason.
 
-**r1.1.3 (Dec. 3, 2026).** Changes from the r1.1.2 evaluation (`mermaid/eval/FINDINGS.md`, the r1.1.2 section,
+**r1.1.3 (Dec. 3, 2026).** Changes from the r1.1.2 evaluation (`eval/FINDINGS.md`, the r1.1.2 section,
 in this repository), which rendered ten test diagrams with Mermaid 12.2.0 under
 both engines and with 11.16.1 as GitHub ran it:
 

@@ -59,8 +59,8 @@ in eval/expected.json.
 
 Needs Python Playwright (pip install playwright) and a Chromium-based browser:
 set BROWSER to its executable, or run "playwright install chromium" once.
-Mermaid loads from mermaid/node_modules/mermaid-<version> (12.3.0 is installed
-by npm ci in mermaid/), so no network is needed; any other --version loads from
+Mermaid loads from node_modules/mermaid-<version> (12.3.0 is installed
+by npm ci at the repository root), so no network is needed; any other --version loads from
 cdn.jsdelivr.net.
 """
 import argparse
@@ -480,7 +480,7 @@ def main(argv=None):
     except ImportError:
         print(f'Python Playwright is not installed for {sys.executable}. Run this with a Python that has it '
               '(~/.venv/bin/python in this repository; see mermaid-toolchain-setup), or use the render-check page '
-              'instead: mermaid/tools/render-check.html', file=sys.stderr)
+              'instead: tools/render-check.html', file=sys.stderr)
         return 2
     a.out.mkdir(parents=True, exist_ok=True)
     jobs = []
@@ -572,7 +572,7 @@ def main(argv=None):
     tpls = sorted({kinds[dtype(src)] for _, _, src in jobs if dtype(src) in kinds})
     if tpls:
         print('Look at every screenshot, light and dark, against "Checks for this type" in '
-              + ', '.join(f'mermaid/templates/{t}.md' for t in tpls) + ' (MMD-VER-04).', file=sys.stderr)
+              + ', '.join(f'templates/{t}.md' for t in tpls) + ' (MMD-VER-04).', file=sys.stderr)
     return 1 if failed else 0
 
 

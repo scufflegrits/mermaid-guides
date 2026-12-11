@@ -33,6 +33,25 @@ rule is in [eval/FINDINGS.md](eval/FINDINGS.md), newest first.
   `effective_engine` in its JSON; `tools/tests/test_render.py` with
   `eval/expected.json`; `tools/diag/lifeline_text.py` for sequence text.
 
+## Since the release (to 2026-12-10)
+
+- **Standalone repository** (`b942ecc`): this was once the `mermaid/` folder
+  of a larger repository. Current files and tools now use root-relative paths.
+  `tools/tests/test_lint.py` (section 7) fails if a current file uses the old
+  `mermaid/` layout, a relative link breaks, or a cited `tools/`, `eval/`,
+  `templates/`, `scripts/` or `roadmap/` path is missing. FINDINGS and
+  the r2.5.0 roadmap keep the old paths as history. `flowchart/` (worked diagrams that
+  predate the standard) moved to the ignored `99_Archive/`.
+- **State start dot** (PR #1, `b0a511b`): a report that the outer start dot
+  was buried mid-diagram was not reproduced. The original diagram is not
+  available: it was drawn on another machine by another agent using this
+  project. In fixtures, ELK placed the start at the top every time. Only a
+  synthetic case under dagre was off (a corner, with a crossed entry arrow).
+  Labeling the start arrow stays optional; the guidance is ELK, or compare
+  engines when the start is hard to find. Trial notes, measurements and the
+  measuring script are in `private/state-start-trial/`. Open: a reader test.
+  Do not strengthen the label advice without new evidence.
+
 ## The release is closed
 
 The roadmap's "Stop after release" applies: no further broad review round is
@@ -85,7 +104,7 @@ Recorded with evidence in FINDINGS and, for tracked diagrams, in
 
 1. `git status` and `git log -3` in the repository root.
 1. Run `python3 tools/tests/test_lint.py` and
-   `~/.venv/bin/python tools/tests/test_render.py` from `mermaid/`. Both
+   `~/.venv/bin/python tools/tests/test_render.py` from the repository root. Both
    should pass; if not, something changed since `c46266c`.
 1. Check GitHub's Mermaid version with an `info` block if host behavior
    matters (see [tools/README.md](tools/README.md), "Pinned Mermaid versions").

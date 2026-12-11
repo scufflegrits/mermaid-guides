@@ -2,7 +2,7 @@
 Mermaid build, and render one block of a file into it.
 
 Each script takes FILE, an optional --block N (1-based, default 1), and
---version (default 12.3.0, the copy in mermaid/node_modules). Run them with a
+--version (default 12.3.0, the copy in node_modules). Run them with a
 Python that has Playwright: ~/.venv/bin/python in this repository.
 """
 import argparse
@@ -29,7 +29,7 @@ def parser(description):
     ap = argparse.ArgumentParser(description=description)
     ap.add_argument('file', type=Path, help='Markdown file with ```mermaid blocks, or a .mmd file')
     ap.add_argument('--block', type=int, default=1, help='which block, counting from 1 (default 1)')
-    ap.add_argument('--version', default='12.3.0', help='Mermaid version in mermaid/node_modules (default 12.3.0)')
+    ap.add_argument('--version', default='12.3.0', help='Mermaid version in node_modules (default 12.3.0)')
     return ap
 
 
@@ -46,7 +46,7 @@ def page(version, scale=1, background='#ffffff'):
     from playwright.sync_api import sync_playwright
     local = TOOLS.parent / f'node_modules/mermaid-{version}/dist/mermaid.min.js'
     if not local.exists():
-        sys.exit(f'{local} not found: run npm ci in mermaid/')
+        sys.exit(f'{local} not found: run npm ci at the repository root')
     with sync_playwright() as p:
         exe = os.environ.get('BROWSER') or next((x for x in ('/opt/brave.com/brave/brave', '/usr/bin/chromium',
                                                               '/usr/bin/google-chrome') if Path(x).exists()), None)

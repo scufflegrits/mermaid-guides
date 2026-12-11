@@ -135,7 +135,7 @@ def main():
     t, calls = transcript(a.transcript)
     cmds = [i.get('command', '') for n, i in calls if n == 'Bash']
     files = changed(work)
-    tests = [f for f in files if re.match(r'mermaid/eval/tests/(variants/)?\d\d[a-z]?-.*\.md$', f)]
+    tests = [f for f in files if re.match(r'eval/tests/(variants/)?\d\d[a-z]?-.*\.md$', f)]
     test = str(Path(work) / tests[0]) if tests else None
     name = Path(test).name if test else ''
     first_render = next((k for k, (n, i) in enumerate(calls) if n == 'Bash'
@@ -148,7 +148,7 @@ def main():
     rec = {'prompt': info['prompt'], 'prompt_sha256': info['prompt_sha256'], 'docs_commit': info['docs_commit'],
            'standard': info['standard'], 'date': a.date, 'model': a.model, 'run': a.run, **t,
            'steps': {k: any(runs(s, c) for c in cmds) for k, s in STEPS.items()},
-           'findings_entry': 'mermaid/eval/FINDINGS.md' in files,
+           'findings_entry': 'eval/FINDINGS.md' in files,
            'fixed_after_render': fixed,
            'screens': {'light': sum('light' in n for n in shots), 'dark': sum('dark' in n for n in shots),
                        'files': shots},
