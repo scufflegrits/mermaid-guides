@@ -86,7 +86,8 @@ Recorded with evidence in FINDINGS and, for tracked diagrams, in
 - After changing the render check, a template, or a test:
   `~/.venv/bin/python tools/tests/test_render.py`. A `CHANGED` result means
   look at the screenshots, then `--update` and give each entry a reason. After
-  changing the linter, standard, or templates: `python3 tools/tests/test_lint.py`.
+  changing the linter, standard, templates, or any other Markdown file:
+  `python3 tools/tests/test_lint.py` (it checks links and paths in every doc).
 - A rule changes only with evidence: a test or variant in `eval/tests/`, then
   a lesson in the guide, then the standard with a version bump (rename the
   file, archive the old one, update references, including the root

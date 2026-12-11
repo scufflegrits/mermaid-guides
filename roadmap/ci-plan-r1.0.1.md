@@ -1,6 +1,10 @@
 # Plan: continuous integration for the Mermaid standard (r1.0.1)
 
-Status: proposed, 2026-12-10. Nothing here is built yet.
+Status: not pursued, 2026-12-10. The value was judged too small for a repository
+this quiet: its main gap, Markdown edits outside the standard, templates and tools
+going unchecked, is closed instead by a rule in `CLAUDE.md` to run
+`test_lint.py` after changing any Markdown file. Kept for reference if pushes
+become frequent or other people start contributing.
 
 Changes from r1.0.0: two jobs instead of three. The render-expect job (every
 test, variant and template rendered against `eval/expected.json`) is deferred:
