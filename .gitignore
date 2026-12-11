@@ -44,6 +44,10 @@ audit_*.md
 !*.bash
 !.editorconfig
 !.mdformat.toml
+# Standalone Mermaid diagrams (the mermaid-diagram skill accepts .mmd files).
+!*.mmd
+# GitHub Actions workflows (only under .github/workflows/).
+!.github/workflows/*.yml
 
 # Specific files without an extension (glob patterns above won't match these)
 !bash_aliases

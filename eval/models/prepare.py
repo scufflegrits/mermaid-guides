@@ -3,9 +3,9 @@
 Usage: python prepare.py PROMPT_ID RUN_DIR [COMMIT]   (for example B1-p1)
 
 Creates RUN_DIR/work, a snapshot of COMMIT (default HEAD) as a fresh
-git repository with one commit and no remote, without mermaid/eval/models/ and
-matrix/model-runs.jsonl, so the agent cannot read the answer key or earlier
-runs. Links mermaid/node_modules to this checkout's, creates RUN_DIR/tmp, and
+git repository with one commit and no remote, without eval/models/ and
+eval/matrix/model-runs.jsonl, so the agent cannot read the answer key or earlier
+runs. Links node_modules to this checkout's, creates RUN_DIR/tmp, and
 writes RUN_DIR/prompt.txt (the prompt sent, placeholders filled) and
 RUN_DIR/run.json (what score.py needs). Prints the prompt.
 
@@ -16,8 +16,7 @@ import hashlib, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MERMAID = HERE.parent.parent
-REPO = MERMAID.parent
+REPO = HERE.parent.parent
 RUNS = HERE.parent / 'matrix' / 'model-runs.jsonl'
 
 
@@ -54,14 +53,14 @@ def main():
                             capture_output=True, text=True, check=True).stdout.strip()
     arch = subprocess.run(['git', '-C', str(REPO), 'archive', rev], capture_output=True, check=True).stdout
     subprocess.run(['tar', '-x', '-C', str(work)], input=arch, check=True)
-    shutil.rmtree(work / 'mermaid/eval/models', ignore_errors=True)
-    (work / 'mermaid/eval/matrix/model-runs.jsonl').unlink(missing_ok=True)
+    shutil.rmtree(work / 'eval/models', ignore_errors=True)
+    (work / 'eval/matrix/model-runs.jsonl').unlink(missing_ok=True)
     git = ['git', '-C', str(work), '-c', 'user.name=snapshot', '-c', 'user.email=snapshot@localhost']
     subprocess.run(git + ['init', '-q', '-b', 'main'], check=True)
     subprocess.run(git + ['add', '-A'], check=True)
     subprocess.run(git + ['commit', '-q', '-m', f'snapshot of {commit}'], check=True)
-    (work / 'mermaid/node_modules').symlink_to(MERMAID / 'node_modules')
-    std = sorted(p.name for p in (work / 'mermaid').glob('mermaid-standard-r*.md'))
+    (work / 'node_modules').symlink_to(REPO / 'node_modules')
+    std = sorted(p.name for p in work.glob('mermaid-standard-r*.md'))
     prompt = tpl.replace('{WORK}', str(work)).replace('{TMP}', str(tmp))
     (run_dir / 'prompt.txt').write_text(prompt + '\n', encoding='utf-8')
     info = {'prompt': prompt_id, 'prompt_sha256': h, 'docs_commit': commit,

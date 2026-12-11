@@ -69,7 +69,7 @@ By default Graph-Easy lays edges out left-to-right, which is fine for a
 short chain but reads awkwardly once edge labels get long — a
 multi-hop architecture diagram with descriptive link labels (protocol,
 encapsulation, etc.) wants to read top-to-bottom instead, the same shape
-as the diagram in [`flowchart/test.md`](flowchart/test.md). Add a `graph { flow: down; }`
+as a hand-built UTF-8 topology diagram. Add a `graph { flow: down; }`
 attribute line ahead of the node/edge list to switch orientation; the rest
 of the syntax is unchanged:
 
@@ -111,9 +111,8 @@ echo 'graph { flow: down; }
 └─────────────────────────────────────────────────┘
 ```
 
-This is the same L2TPv3-over-WAN topology used as the worked example in
-`flowchart/test.md` — there it was hand-built with a short Python script for
-exact alignment; here Graph-Easy lays it out automatically. Trade-offs
+This L2TPv3-over-WAN topology was first drawn as a UTF-8 diagram, built
+with a short Python script for exact alignment; here Graph-Easy lays it out automatically. Trade-offs
 against the hand-built version: auto-layout gets box width and spacing
 right for free, but Graph-Easy quotes any edge label containing spaces,
 uses `∨`/`^` instead of `▼`/`▲` for down/up arrows, and — as seen above —

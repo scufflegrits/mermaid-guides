@@ -49,7 +49,7 @@ Run it, and every tool in `eval/`, with a Python that has Playwright:
 The linter and `tests/test_lint.py` need only the standard library, so any
 `python3` runs them. `OUT_DIR` is any scratch folder that git does not track: a session
 scratchpad, a `mktemp -d` folder, or an ignored folder in the repository such as
-`mermaid/private/`.
+`private/`.
 
 - Renders each block as written with Mermaid 12.3.0 from
   `node_modules/mermaid-12.3.0` (GitHub's version; `--version` changes it, and a
@@ -105,7 +105,7 @@ scratchpad, a `mktemp -d` folder, or an ignored folder in the repository such as
 - Exits 1 if any as-written render fails or is `CHECK`. `LOOK` and the
   comparison copy are reported but never fail the run.
 - Needs Python Playwright and a Chromium-based browser (`BROWSER`, or
-  `playwright install chromium`), and `npm ci` run once in `mermaid/`. No
+  `playwright install chromium`), and `npm ci` run once at the repository root. No
   network is needed for the default version.
 
 The counts are heuristics; look at every flagged drawing.
@@ -122,7 +122,7 @@ titles, with no names, clips, loops, markers, or labels.
 ## eval/: the evaluation harness
 
 The tools behind the [evaluation suite](../eval/README.md) and its
-[test matrix](../eval/matrix/TEST-MATRIX.md), run from `mermaid/eval/` (see its
+[test matrix](../eval/matrix/TEST-MATRIX.md), run from `eval/` (see its
 README for the commands):
 
 | Tool | Does |

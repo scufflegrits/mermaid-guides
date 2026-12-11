@@ -26,9 +26,9 @@ tagged with the revision they ran against.
 Python Playwright, a Chromium-based browser (`BROWSER`, default
 `/opt/brave.com/brave/brave`), and the local Mermaid copies in `../node_modules`
 are needed: 12.2.0, plus 12.3.0 and 11.16.1 installed as the npm aliases
-`mermaid-12.3.0` and `mermaid-11.16.1` (`npm ci` in `mermaid/` installs all
+`mermaid-12.3.0` and `mermaid-11.16.1` (`npm ci` at the repository root installs all
 three). No network is needed; a pinned version that is missing loads from
-jsDelivr instead, with a warning. From `mermaid/eval/`:
+jsDelivr instead, with a warning. From `eval/`:
 
 ```bash
 python3 ../tools/lint_mermaid.py tests/*.md tests/variants/*.md ../templates/*.md
@@ -37,7 +37,7 @@ mkdir -p renders
 ```
 
 Include the templates: they are recorded with the tests. The same run from
-`mermaid/`, with the GitHub and site runs, is in the matrix's
+the repository root, with the GitHub and site runs, is in the matrix's
 [recording a new run](matrix/TEST-MATRIX.md#recording-a-new-run). The lint must
 exit 0. `evaluate.py` renders each block with local Mermaid 12.2.0 forced to
 ELK and to dagre, and as written with 12.3.0 (the GitHub approximation) and
@@ -98,7 +98,7 @@ measures their drawings. Paste only fictitious test diagrams.
 
 ## Record a run
 
-From `mermaid/`, with the standard's revision:
+From the repository root, with the standard's revision:
 
 ```bash
 ~/.venv/bin/python eval/matrix/record.py --rev r2.5.0 eval/renders/metrics.jsonl [eval/renders/github/metrics.jsonl ...]
@@ -204,7 +204,7 @@ and by which models; the runs are in the matrix's "Model runs" table.
 A change to the documentation the agents read shows as a new `Docs` commit in
 the table; a change to the prompt, as a new prompt version. Compare runs only
 within one prompt version and one docs commit. To compare prompts, pin the docs: give
-`prepare.py` the earlier runs' commit. From `mermaid/eval/`:
+`prepare.py` the earlier runs' commit. From `eval/`:
 
 ```bash
 python3 models/prepare.py B1-p1 RUN_DIR [COMMIT]   # then give RUN_DIR/prompt.txt to the agent

@@ -6,8 +6,8 @@ Renderers: Mermaid 12.2.0 (local) with layout forced to elk and to dagre;
 Mermaid 12.3.0 as written (approximates GitHub, Dec. 2026); and Mermaid 11.16.1
 with no ELK loader, as written (a host that falls back to dagre, as GitHub did
 in Aug. 2026).
-All three load from mermaid/node_modules (12.3.0 and 11.16.1 are the npm aliases
-mermaid-12.3.0 and mermaid-11.16.1 in package.json; run npm ci in mermaid/), so
+All three load from node_modules (12.3.0 and 11.16.1 are the npm aliases
+mermaid-12.3.0 and mermaid-11.16.1 in package.json; run npm ci at the repository root), so
 no network is needed. A version that is not installed loads from jsDelivr.
 Needs Python Playwright and a Chromium-based browser (BROWSER env var).
 """
@@ -25,7 +25,7 @@ def pinned(version):
     f = NODE_MODULES / f'mermaid-{version}/dist/mermaid.min.js'
     if f.exists():
         return {'path': str(f)}
-    print(f'evaluate.py: {f} not found (run npm ci in mermaid/); loading Mermaid {version} from jsDelivr',
+    print(f'evaluate.py: {f} not found (run npm ci at the repository root); loading Mermaid {version} from jsDelivr',
           file=sys.stderr)
     return {'url': f'https://cdn.jsdelivr.net/npm/mermaid@{version}/dist/mermaid.min.js'}
 

@@ -32,7 +32,7 @@ counts mostly apply to flowcharts and state diagrams.
 | GitHub, layout: elk | r1.1.3 only: its diagrams with `layout: dagre` changed to `layout: elk`, on a second secret gist, to see what an ELK default would give. From r1.1.4, ELK is the default and the GitHub column measures it as written. |
 | VS Code preview | From r1.1.4: the Markdown preview of a real VS Code (1.149.0 with Mermaid 12.2.0; 1.144.0 with Mermaid 11.17.2 is in the evaluation), run under Xvfb with a throwaway profile by `../../tools/eval/vscode/preview.py`. Five tests only (01, 03, 05, 06, 07). |
 | GitHub approx. | Mermaid from jsDelivr, as written: 11.16.1 with no ELK loader through r1.1.3 (GitHub's version in Aug. 2026), 12.3.0 from r1.1.4. The history table uses it only where real GitHub was not measured (marked ≈). |
-| Local dagre | The repository's local Mermaid (`mermaid/node_modules`), layout forced to dagre. |
+| Local dagre | The repository's local Mermaid (`node_modules`), layout forced to dagre. |
 | mermaidviewer.com | Public online editor; the source is pasted and the site's own drawing is measured. Light page. From the r1.1.4 run it draws into a fixed canvas, so its sizes are not the diagram's. |
 | mermaid-drawing.com | Public online editor, dark page. Showed `#nbsp;` title padding as literal text. |
 | Local ELK | Local Mermaid with layout forced to ELK (opt-in in r1.1.3, the default from r1.1.4). |
@@ -214,7 +214,7 @@ One agent per row, given a frozen prompt from `../models/prompts/` and the repos
 
 ## Recording a new run
 
-From `mermaid/`, after changing the standard or the tests, upgrading the local
+From the repository root, after changing the standard or the tests, upgrading the local
 Mermaid, or seeing GitHub on a new version (see [../README.md](../README.md) for
 the GitHub and VS Code runs):
 
