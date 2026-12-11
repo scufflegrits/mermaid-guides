@@ -1124,6 +1124,15 @@ observations are from `mmdc` 12.0.0 bundling Mermaid 12.2.0, Chrome for Testing 
 - **`classDef` and `class` work on states.** A `classDef stateTerminal stroke-dasharray:6 4` drew a dashed border on the assigned state under both
   engines.
 
+- **Check where the start lands.** In the rendered diagram at reading size,
+  confirm the reader can find the filled start dot and follow its arrow. In
+  test renders with Mermaid 12.3.0, ELK put the outer start on the first row
+  of every lifecycle tried, including ones with many return paths. Dagre once
+  put it in a top corner, with a return path crossing its arrow. If the entry
+  is hard to spot, compare ELK and dagre on the target host. Labeling the
+  start transition with its actual trigger, as in `[*] --> Idle: power on`,
+  is optional. Whether it helps readers find the entry is untested.
+
 - **Several labelled starts in one region are fine:** `[*] --> VIEW_GALAXY: start-up`
   and `[*] --> VIEW_ERROR: links could not load` both drew.
 
