@@ -26,4 +26,4 @@
 *.pdf    binary
 
 # Generated test matrix data: collapse its diffs on GitHub
-mermaid/eval/matrix/results.jsonl linguist-generated=true
+eval/matrix/results.jsonl linguist-generated=true

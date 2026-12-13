@@ -150,6 +150,75 @@ tell the AI to use them on your project's files. Without that, it may hesitate,
 or put the diagram in this repository. To test whether these instructions
 still work, see [Trial the workflow from another project](eval/README.md#trial-the-workflow-from-another-project).
 
+## Used by other projects
+
+Some projects copy a few files from this repository instead of using a clone as
+above: for example, a converter that draws Mermaid diagrams and lints them. Such a project records the commit
+it copied from and uses git to see what changed since then. There are no
+version numbers, manifest, or changelog.
+
+**Files to copy:**
+
+- `tools/lint_mermaid.py`, the linter
+- the current standard, `mermaid-standard-r*.md`
+- `templates/*.md`, the starting block for each diagram type
+- Mermaid's `dist/mermaid.min.js`, from the pinned npm package
+- [LICENSE](LICENSE), this repository's MIT licence, kept with the copied files
+
+**The linter's layout:** it reads rule IDs from the standard one folder above
+itself, by the standard's exact file name. Keep `tools/lint_mermaid.py` one
+folder below the standard, or pass `--standard PATH`. If it cannot find the
+standard, it warns and lints without checking its rule IDs.
+
+**Where `mermaid.min.js` comes from:** it is not in git. After `npm ci` it is at
+`node_modules/mermaid-12.3.0/dist/mermaid.min.js`. The pinned version is in
+[package.json](package.json), and `package-lock.json` records the exact
+package.
+
+**Licences:** the linter, standard, and templates are covered by this
+repository's [LICENSE](LICENSE). `mermaid.min.js` is MIT-licensed but bundles
+code from its whole dependency tree, about 114 packages, some under other
+licences: elkjs (EPL-2.0 or GPL-3.0-or-later) and DOMPurify (MPL-2.0 or
+Apache-2.0) among them. Only a few of their notices survive in the minified
+file. A project that ships `mermaid.min.js` must include those notices itself,
+for example by collecting them with an npm licence tool from the same
+`package-lock.json`. This repository does not generate them.
+
+**What changed since the commit you copied from** (replace `COMMIT`):
+
+```bash
+git diff --stat COMMIT..origin/main -- tools/lint_mermaid.py \
+  'mermaid-standard-r*.md' templates/ package.json package-lock.json LICENSE
+git log --oneline COMMIT..origin/main -- tools/lint_mermaid.py \
+  'mermaid-standard-r*.md' templates/ package.json package-lock.json LICENSE
+```
+
+Two traps:
+
+- The standard's file name changes with its version (r2.5.1 becomes r2.6.0).
+  Use the glob above, and replace the old copy rather than updating it under
+  its old name.
+- A Mermaid upgrade shows only as a change to `package.json` or
+  `package-lock.json`, never to `mermaid.min.js`, so keep both in the list.
+
+**Breaking changes:** a commit that can make a previously clean diagram fail a
+MUST rule says so in its message, with the rule IDs (for example "Breaking for
+existing diagrams: MMD-LAYOUT-15"). The `git log` command above lists only the
+commits that touched copied files.
+
+**Not meant to be copied:**
+
+- [check-workflow.md](check-workflow.md) describes this repository's own checks
+  (`test_render.py`, `eval/expected.json`, this repository's `CLAUDE.md` and
+  `HANDOFF.md`), none of which exist in a consuming project.
+- `.claude/skills/mermaid-diagram/SKILL.md`, `tools/render_check.py`, and
+  `tools/diag/`: the skill refers to paths that exist only here, and the render
+  tools depend on this repository's `node_modules` layout. To use them, work
+  from a clone as in [Using it from another project](#using-it-from-another-project).
+
+Don't edit copied files while this repository is maintained; report
+problems here instead.
+
 ## Background
 
 | Document | Purpose |
