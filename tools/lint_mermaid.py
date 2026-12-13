@@ -7,6 +7,9 @@ Usage:
 FILE is a Markdown file (every ```mermaid block is checked) or a .mmd file.
 Each finding is printed as  path:line: RULE-ID LEVEL message.
 Exit status: 1 if any MUST rule fails, 2 on a usage or internal error, else 0.
+The linter also checks that every rule ID it reports is in the standard, read
+from --standard (default: the standard one folder above this script). If that
+file is missing, it warns on stderr and lints without that check.
 
 Only rules whose check is "lint" are tested here; "render" and "review" rules
 need the render-check page and a human or agent reading the diagram. The
@@ -630,6 +633,11 @@ def main(argv=None):
     ap.add_argument('--standard', type=Path, default=DEFAULT_STANDARD, help='the standard whose rule IDs are checked')
     a = ap.parse_args(argv)
     known = standard_rules(a.standard) if a.standard.exists() else None
+    if known is None:
+        # The rule-ID check needs the standard; keep linting without it, but say so.
+        print(f'warning: standard not found at {a.standard}; skipping the check that every rule ID '
+              'is in the standard (keep the standard one folder above this script, or pass --standard)',
+              file=sys.stderr)
     findings, nblocks = [], 0
     for f in a.files:
         if not f.exists():

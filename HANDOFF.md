@@ -98,6 +98,10 @@ Recorded with evidence in FINDINGS and, for tracked diagrams, in
 - Secret gists for GitHub checks only with the user's authorization, fictitious
   diagrams only, deleted afterwards. Record host and version in FINDINGS and
   the matrix (`eval/matrix/record.py --rev rX.Y.Z`).
+- A commit that changes a file other projects copy (the list in README.md,
+  "Used by other projects") and can make a previously clean diagram fail a
+  MUST rule says so in its message, for example "Breaking for existing
+  diagrams: MMD-LAYOUT-15", so other projects find it with `git log`.
 - Commit and push only when the user asks. Stage the root `CLAUDE.md` only with
   the user's approval.
 

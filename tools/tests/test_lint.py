@@ -123,9 +123,12 @@ for f in tracked:
         # A test cited by number (eval/tests/26) names the file that starts with it.
         if not any((base / q).exists() or any((base / q).parent.glob((base / q).name + '*'))
                    for base in (MERMAID, (MERMAID / f).parent)):
-            missing.append(f'{f}: {q}')
+            # A folder git ignores (eval/renders/, roadmap/99_Archive/) is absent from a fresh
+            # clone, but citing it is still right.
+            if subprocess.run(['git', '-C', str(MERMAID), 'check-ignore', '-q', q]).returncode != 0:
+                missing.append(f'{f}: {q}')
 check(not broken, 'every relative Markdown link resolves' + (f': {broken}' if broken else ''))
-check(not missing, 'every `tools/`, `eval/`, `templates/`, `scripts/`, `roadmap/` path in current docs exists'
+check(not missing, 'every `tools/`, `eval/`, `templates/`, `scripts/`, `roadmap/` path in current docs exists or is ignored by git'
       + (f': {missing}' if missing else ''))
 rc_src = (TOOLS / 'render_check.py').read_text(encoding='utf-8')
 hinted = re.search(r"f'(\w+)/\{t\}\.md'", rc_src)
@@ -161,6 +164,25 @@ for f in (TOOLS / 'lint_mermaid.py', TESTS / 'test_lint.py'):
                     if q == quotes[-1] or '\\' in tok.string:
                         old.append(f'line {tok.start[0]}: a string inside an f-string reuses its quote or has a backslash')
     check(not old, f'{f.name} runs on Python 3.9' + (f': {old}' if old else ''))
+
+# 9. Without the standard, the linter warns and lints anyway, with the same exit status.
+import contextlib  # noqa: E402
+import io  # noqa: E402
+import tempfile  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    bad = Path(tmp) / 'self-loop.md'
+    bad.write_text('```mermaid\nclassDiagram\n  ROUTE *-- ROUTE\n```\n', encoding='utf-8')
+    for f in (MERMAID / 'templates' / 'state.md', bad):
+        runs = []
+        for std in ([], ['--standard', str(Path(tmp) / 'no-such-standard.md')]):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                code = lm.main(std + [str(f)])
+            runs.append((code, err.getvalue()))
+        (code, err), (code2, err2) = runs
+        check('warning: standard not found' not in err and 'warning: standard not found' in err2
+              and 'no-such-standard.md' in err2 and code == code2,
+              f'missing standard: warns and keeps exit status {code} ({f.name})' + ('' if code == code2 else f', got {code2}'))
 
 print(f'\n{len(failures)} failure(s)')
 sys.exit(1 if failures else 0)
