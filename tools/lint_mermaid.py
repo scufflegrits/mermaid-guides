@@ -272,7 +272,7 @@ def lint_block(b):
                 arrow = re.match(r'\s*(?:"[^"]*"\s*)?(\S+)', l.strip()[len(m.group(1)):]).group(1)
                 if re.fullmatch(r'[*o](?:--|\.\.).*|.*(?:--|\.\.)[*o]', arrow):
                     kind = 'composition' if '*' in arrow else 'aggregation'
-                    b.add('MMD-LAYOUT-13', 'MUST', i, f'{m.group(1)} has {'an' if kind[0] == 'a' else 'a'} {kind} with itself ({arrow}): use layout: dagre, '
+                    b.add('MMD-LAYOUT-13', 'MUST', i, f'{m.group(1)} has {"an" if kind[0] == "a" else "a"} {kind} with itself ({arrow}): use layout: dagre, '
                           'with the reason in a comment; ELK draws the diamond pointing away from the class')
                     break
 

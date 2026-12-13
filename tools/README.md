@@ -1,7 +1,8 @@
 # Mermaid tools
 
-Tools for [mermaid-standard-r2.5.1](../mermaid-standard-r2.5.1.md). Python 3.9 or
-later, standard library only.
+Tools for [mermaid-standard-r2.5.1](../mermaid-standard-r2.5.1.md). `lint_mermaid.py`
+needs Python 3.9 or later and the standard library only; the render tools need
+more (see the [toolchain setup](../mermaid-toolchain-setup-r1.0.2.md)).
 
 ## lint_mermaid.py
 

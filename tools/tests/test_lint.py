@@ -133,5 +133,34 @@ kinds = set(re.findall(r"'(\w+)'(?=[,}])", rc_src[rc_src.index('kinds = {'):rc_s
 absent = sorted(k for k in kinds if not hinted or not (MERMAID / hinted.group(1) / f'{k}.md').exists())
 check(hinted and not absent, 'render_check.py points to template files that exist' + (f': not {absent}' if absent else ''))
 
+# 8. The linter and this test run on Python 3.9 (tools/README.md). Python 3.12+ accepts an f-string
+# that reuses its own quote inside {...} (PEP 701) whatever feature_version says, so a run on a new
+# Python cannot catch one: look for it in the tokens. FSTRING_START exists from 3.12; an older
+# Python would fail to import such a file before reaching this check.
+import ast  # noqa: E402
+import tokenize  # noqa: E402
+for f in (TOOLS / 'lint_mermaid.py', TESTS / 'test_lint.py'):
+    try:
+        ast.parse(f.read_text(encoding='utf-8'), feature_version=(3, 9))
+        old = []
+    except SyntaxError as e:
+        old = [f'line {e.lineno}: {e.msg}']
+    if hasattr(tokenize, 'FSTRING_START'):
+        with f.open('rb') as fh:
+            quotes = []
+            for tok in tokenize.tokenize(fh.readline):
+                body = tok.string.lstrip('fFrRbBuU')
+                if tok.type == tokenize.FSTRING_START:
+                    if quotes and quotes[-1] == body:
+                        old.append(f'line {tok.start[0]}: nested f-string reuses its quote')
+                    quotes.append(body)
+                elif tok.type == tokenize.FSTRING_END:
+                    quotes.pop()
+                elif quotes and tok.type == tokenize.STRING:
+                    q = body[:3] if body[:3] in ('"""', "'''") else body[:1]
+                    if q == quotes[-1] or '\\' in tok.string:
+                        old.append(f'line {tok.start[0]}: a string inside an f-string reuses its quote or has a backslash')
+    check(not old, f'{f.name} runs on Python 3.9' + (f': {old}' if old else ''))
+
 print(f'\n{len(failures)} failure(s)')
 sys.exit(1 if failures else 0)

@@ -31,7 +31,8 @@ repeat it.
 | `scripts/audit_mermaid.py` | Playwright and PyYAML |
 | `mmdc` | Node.js, npm, Puppeteer; see the [Mermaid installation guide](mermaid-install-r1.0.1.md) |
 
-Version floors: Python 3.10 or later (3.13 tested); Node.js 22.12 or later (the
+Version floors: Python 3.10 or later (3.13 tested) for the toolchain as a whole;
+the linter alone runs on 3.9 or later; Node.js 22.12 or later (the
 Mermaid 12 packages refuse older versions; 24 tested).
 
 The render tools need no network once installed: `npm ci` puts Mermaid 12.2.0,
