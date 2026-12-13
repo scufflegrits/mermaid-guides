@@ -216,7 +216,8 @@ commits that touched copied files.
   tools depend on this repository's `node_modules` layout. To use them, work
   from a clone as in [Using it from another project](#using-it-from-another-project).
 
-Never edit copied files; report problems here instead.
+Don't edit copied files while this repository is maintained; report
+problems here instead.
 
 ## Background
 
